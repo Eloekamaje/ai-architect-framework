@@ -715,6 +715,35 @@ def validate_knowledge_integrity_r07(
                     f"[MANIFEST_BROKEN_REF] framework/manifest.json catalogs.{cat_key}.modules -> {mod_p!r}"
                 )
 
+    templates_meta = fw_manifest.get("templates")
+    if isinstance(templates_meta, dict):
+        readme_p = templates_meta.get("readme")
+        if readme_p is not None and (not isinstance(readme_p, str) or not (repo_root / readme_p).is_file()):
+            errors.append(f"[MANIFEST_BROKEN_REF] framework/manifest.json templates.readme -> {readme_p!r}")
+        for tpl_id, tpl_p in (templates_meta.get("items") or {}).items():
+            if not isinstance(tpl_p, str) or not (repo_root / tpl_p).is_file():
+                errors.append(
+                    f"[MANIFEST_BROKEN_REF] framework/manifest.json templates.items.{tpl_id} -> {tpl_p!r}"
+                )
+
+    skills_meta = fw_manifest.get("skills")
+    if isinstance(skills_meta, dict):
+        for sk in skills_meta.get("items") or []:
+            if not isinstance(sk, dict):
+                continue
+            sk_name = sk.get("name")
+            sk_path = sk.get("path")
+            if not isinstance(sk_path, str) or not (repo_root / sk_path).is_file():
+                errors.append(
+                    f"[MANIFEST_BROKEN_REF] framework/manifest.json skills.{sk_name}.path -> {sk_path!r}"
+                )
+            for list_key in ("references", "assets"):
+                for ref_p in sk.get(list_key) or []:
+                    if not isinstance(ref_p, str) or not (repo_root / ref_p).is_file():
+                        errors.append(
+                            f"[MANIFEST_BROKEN_REF] framework/manifest.json skills.{sk_name}.{list_key} -> {ref_p!r}"
+                        )
+
     for pack in fw_manifest.get("optional_provider_packs") or []:
         if pack.get("loaded_by_default") is not False:
             errors.append(

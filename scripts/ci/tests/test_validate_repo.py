@@ -30,7 +30,7 @@ import validate_repo  # noqa: E402
 def _make_temp_repo_copy() -> tuple[tempfile.TemporaryDirectory[str], pathlib.Path]:
     tmpdir = tempfile.TemporaryDirectory(prefix="repo-validate-test-")
     dst = pathlib.Path(tmpdir.name)
-    for rel in ("framework", "profiles", "providers", ".github", "scripts"):
+    for rel in ("framework", "profiles", "providers", "evals", ".github", "scripts"):
         shutil.copytree(REPO_ROOT / rel, dst / rel)
     shutil.copytree(REPO_ROOT / "docs" / "architecture", dst / "docs" / "architecture")
     for rel_file in ("README.md", "AGENTS.md", ".gitleaks.toml", ".gitignore"):
