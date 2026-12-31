@@ -626,6 +626,8 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
                 "cleanup",
                 "--eval-dir",
                 str(unrelated),
+                "--expected-session",
+                session,
                 "--repo-root",
                 str(self.synthetic_repo),
                 "--tmp-base",
@@ -661,6 +663,8 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
                 "cleanup",
                 "--eval-dir",
                 str(self.synthetic_repo),
+                "--expected-session",
+                session,
                 "--repo-root",
                 str(self.synthetic_repo),
                 "--tmp-base",
@@ -686,6 +690,273 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
         )
         self.assertEqual(ok_cleanup.returncode, 0, msg=ok_cleanup.stderr)
         self.assertFalse(eval_dir.exists())
+
+    def test_rejects_agentic_mode_with_synthetic_manual_profile(self) -> None:
+        prep = self._run_runner(
+            [
+                "prepare",
+                "--mode",
+                "agentic",
+                "--profile",
+                "synthetic-manual",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertNotEqual(prep.returncode, 0)
+        self.assertIn("synthetic-agentic", prep.stderr)
+        self.assertEqual(list(self.tmp_base.iterdir()), [])
+
+        run_proc = self._run_runner(
+            [
+                "run",
+                "--mode",
+                "agentic",
+                "--profile",
+                "synthetic-manual",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertNotEqual(run_proc.returncode, 0)
+        self.assertFalse(self.launch_log.exists())
+
+    def test_rejects_manual_mode_with_synthetic_agentic_profile(self) -> None:
+        prep = self._run_runner(
+            [
+                "prepare",
+                "--mode",
+                "manual",
+                "--profile",
+                "synthetic-agentic",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertNotEqual(prep.returncode, 0)
+        self.assertIn("synthetic-manual", prep.stderr)
+        self.assertEqual(list(self.tmp_base.iterdir()), [])
+
+        run_proc = self._run_runner(
+            [
+                "run",
+                "--mode",
+                "manual",
+                "--profile",
+                "synthetic-agentic",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertNotEqual(run_proc.returncode, 0)
+        self.assertFalse(self.launch_log.exists())
+
+    def test_rejects_inconsistent_workspace_marker_before_launch(self) -> None:
+        eval_dir, session = self._prepare_agentic()
+        marker = eval_dir / ".eval-sandbox-marker"
+        original_marker = marker.read_text(encoding="utf-8")
+
+        # 1. Tamper marker to inconsistent mode/profile pair (agentic + synthetic-manual)
+        marker.write_text(
+            original_marker.replace("PROFILE=synthetic-agentic", "PROFILE=synthetic-manual"),
+            encoding="utf-8",
+        )
+        launch1 = self._run_runner(
+            [
+                "launch",
+                "--eval-dir",
+                str(eval_dir),
+                "--expected-session",
+                session,
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertNotEqual(launch1.returncode, 0)
+        self.assertIn("mode/profil", launch1.stderr.lower())
+        self.assertFalse(self.launch_log.exists())
+
+        # 2. Tamper marker to duplicate EVAL_SANDBOX_SESSION field
+        marker.write_text(
+            original_marker + f"EVAL_SANDBOX_SESSION={session}\n",
+            encoding="utf-8",
+        )
+        launch2 = self._run_runner(
+            [
+                "launch",
+                "--eval-dir",
+                str(eval_dir),
+                "--expected-session",
+                session,
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertNotEqual(launch2.returncode, 0)
+        self.assertFalse(self.launch_log.exists())
+
+    def test_failed_preparation_does_not_reuse_preexisting_session_variables(self) -> None:
+        # Remove mandatory template so prepare fails, while caller already has stale variables set.
+        (self.synthetic_repo / "framework/templates/G01_framing.md").unlink()
+        shell_snippet = (
+            'export EVAL_DIR="/tmp/stale-previous-eval-dir"\n'
+            'export EVAL_SESSION="stale-previous-session-token"\n'
+            "unset EVAL_DIR EVAL_SESSION PREP_OUT\n"
+            f'if PREP_OUT="$("{RUNNER_SCRIPT}" prepare --mode manual '
+            f'--repo-root "{self.synthetic_repo}" --tmp-base "{self.tmp_base}")"; then\n'
+            '  EVAL_DIR="$(printf "%s\\n" "$PREP_OUT" | sed -n "s/^EVAL_DIR=//p")"\n'
+            '  EVAL_SESSION="$(printf "%s\\n" "$PREP_OUT" | sed -n "s/^EVAL_SESSION=//p")"\n'
+            '  if [ -n "$EVAL_DIR" ] && [ -n "$EVAL_SESSION" ]; then\n'
+            '    echo "Répertoire manuel isolé et vérifié : $EVAL_DIR"\n'
+            "  else\n"
+            "    unset EVAL_DIR EVAL_SESSION\n"
+            "    false\n"
+            "  fi\n"
+            "else\n"
+            '  printf "STATE_AFTER_FAILURE:DIR=%s:SESSION=%s\\n" "${EVAL_DIR:-}" "${EVAL_SESSION:-}"\n'
+            "  false\n"
+            "fi\n"
+        )
+        proc = subprocess.run(
+            ["bash", "-c", shell_snippet],
+            cwd=str(self.synthetic_repo),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(proc.returncode, 0, "Preparation failure must propagate to caller")
+        self.assertNotIn("Répertoire manuel isolé et vérifié", proc.stdout)
+        self.assertNotIn("stale-previous-eval-dir", proc.stdout)
+        self.assertNotIn("stale-previous-session-token", proc.stdout)
+        self.assertIn("STATE_AFTER_FAILURE:DIR=:SESSION=", proc.stdout)
+
+    def test_rejects_missing_session_identifier_for_launch_and_cleanup(self) -> None:
+        eval_dir, _ = self._prepare_agentic()
+
+        for extra in ([], ["--expected-session", ""]):
+            launch = self._run_runner(
+                [
+                    "launch",
+                    "--eval-dir",
+                    str(eval_dir),
+                    *extra,
+                    "--repo-root",
+                    str(self.synthetic_repo),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                    "--claude-cmd",
+                    str(self.fake_claude),
+                ]
+            )
+            self.assertNotEqual(launch.returncode, 0)
+            self.assertIn("expected-session", launch.stderr)
+            self.assertFalse(self.launch_log.exists())
+
+            cleanup = self._run_runner(
+                [
+                    "cleanup",
+                    "--eval-dir",
+                    str(eval_dir),
+                    *extra,
+                    "--repo-root",
+                    str(self.synthetic_repo),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                ]
+            )
+            self.assertNotEqual(cleanup.returncode, 0)
+            self.assertIn("expected-session", cleanup.stderr)
+            self.assertTrue(eval_dir.exists())
+
+    def test_rejects_incorrect_and_regex_session_identifier_for_launch_and_cleanup(self) -> None:
+        eval_dir, session = self._prepare_agentic()
+
+        # Verify both ordinary wrong tokens and regex metacharacters (exact literal equality required)
+        for bad_session in ("wrong-session-token", ".*", "[a-f0-9]+", f"{session}.*"):
+            launch = self._run_runner(
+                [
+                    "launch",
+                    "--eval-dir",
+                    str(eval_dir),
+                    "--expected-session",
+                    bad_session,
+                    "--repo-root",
+                    str(self.synthetic_repo),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                    "--claude-cmd",
+                    str(self.fake_claude),
+                ]
+            )
+            self.assertNotEqual(launch.returncode, 0, msg=f"bad_session={bad_session!r}")
+            self.assertFalse(self.launch_log.exists())
+
+            cleanup = self._run_runner(
+                [
+                    "cleanup",
+                    "--eval-dir",
+                    str(eval_dir),
+                    "--expected-session",
+                    bad_session,
+                    "--repo-root",
+                    str(self.synthetic_repo),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                ]
+            )
+            self.assertNotEqual(cleanup.returncode, 0, msg=f"bad_session={bad_session!r}")
+            self.assertTrue(eval_dir.exists())
+
+        # Also verify run --keep-workspace emits WORKSPACE_KEPT and a working CLEANUP_CMD
+        keep_proc = self._run_runner(
+            [
+                "run",
+                "--mode",
+                "agentic",
+                "--keep-workspace",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertEqual(keep_proc.returncode, 0, msg=keep_proc.stderr)
+        kv = _parse_kv_stdout(keep_proc.stdout)
+        kept_dir = pathlib.Path(kv["WORKSPACE_KEPT"])
+        self.assertTrue(kept_dir.is_dir())
+        cleanup_cmd = kv["CLEANUP_CMD"]
+        self.assertIn("--expected-session", cleanup_cmd)
+        run_cleanup = subprocess.run(
+            ["bash", "-c", cleanup_cmd],
+            cwd=str(self.synthetic_repo),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(run_cleanup.returncode, 0, msg=run_cleanup.stderr)
+        self.assertFalse(kept_dir.exists())
 
 
 if __name__ == "__main__":

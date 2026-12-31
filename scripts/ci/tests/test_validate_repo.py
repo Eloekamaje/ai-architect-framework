@@ -515,6 +515,15 @@ class TestSemanticConsistencyR09ToR13(unittest.TestCase):
         errors = self._run()
         self.assertTrue(any("[EVAL_ISOLATION_VIOLATION]" in e for e in errors), errors)
 
+    def test_rejects_unsafe_eval_command_substitution_in_demo_guide(self) -> None:
+        p = self.tmp_root / "evals/human-protocols/frame-mandate-demo-guide.md"
+        p.write_text(
+            p.read_text(encoding="utf-8") + '\n```bash\neval "$(./evals/human-protocols/run-isolated-frame-mandate-eval.sh prepare)"\n```\n',
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[EVAL_ISOLATION_VIOLATION]" in e and "eval" in e for e in errors), errors)
+
     # --- REV-R13: Adaptive questioning & direct synthesis ---
 
     def test_rejects_mandatory_three_decisive_questions_in_g01(self) -> None:

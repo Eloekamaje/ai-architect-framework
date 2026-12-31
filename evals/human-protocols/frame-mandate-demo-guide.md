@@ -42,14 +42,27 @@ Vous devez obtenir `error_count: 0`.
 Ce mode évalue la qualité méthodologique pure de la compétence et des catalogues sans dépendre d'aucun modèle de langage.
 
 ### Étape 1 — Préparer un répertoire temporaire unique vérifié
-Depuis la racine du dépôt `ai-architect-framework` :
+Depuis la racine du dépôt `ai-architect-framework` (sans `eval`, avec remise à zéro préalable des variables de session et propagation stricte de toute erreur) :
 
 ```bash
-eval "$(./evals/human-protocols/run-isolated-frame-mandate-eval.sh prepare --mode manual)"
-echo "Répertoire manuel isolé et vérifié : $EVAL_DIR"
+unset EVAL_DIR EVAL_SESSION PREP_OUT
+if PREP_OUT="$(./evals/human-protocols/run-isolated-frame-mandate-eval.sh prepare --mode manual)"; then
+  EVAL_DIR="$(printf '%s\n' "$PREP_OUT" | sed -n 's/^EVAL_DIR=//p')"
+  EVAL_SESSION="$(printf '%s\n' "$PREP_OUT" | sed -n 's/^EVAL_SESSION=//p')"
+  if [ -n "$EVAL_DIR" ] && [ -n "$EVAL_SESSION" ]; then
+    echo "Répertoire manuel isolé et vérifié : $EVAL_DIR"
+  else
+    unset EVAL_DIR EVAL_SESSION
+    echo "Erreur : sortie de préparation incomplète." >&2
+    false
+  fi
+else
+  echo "Erreur : la préparation a échoué (aucune variable de session réutilisée)." >&2
+  false
+fi
 ```
 
-*(Si une ressource obligatoire manque ou si une vérification d'isolation échoue, le script échoue avec un code non nul, nettoie le dossier partiel et n'affiche aucun chemin exploitable.)*
+*(Si une ressource obligatoire manque ou si une vérification d'isolation échoue, le code d'erreur est propagé à l'appelant, `EVAL_DIR` et `EVAL_SESSION` restent vides — empêchant toute réutilisation d'une séance précédente — et aucun succès n'est annoncé.)*
 
 ### Étape 2 — Choisir un scénario synthétique
 Ouvrez [`evals/behavioral/frame-mandate/scenarios.md`](../behavioral/frame-mandate/scenarios.md) (côté évaluateur humain) et sélectionnez un scénario (ex. **`FM-S01`**, **`FM-S03`**, **`FM-S05`** ou **`FM-S07`**). Si vous testez un scénario mentionnant explicitement AWS (`FM-S01`), ajoutez `--include-aws` à la commande `prepare`.
@@ -105,7 +118,25 @@ Le script garantit mécaniquement l'enchaînement fail-closed suivant :
 4. vérification post-préparation : présence et lisibilité de toutes les ressources obligatoires, absence totale d'`evals/`, `docs/`, `.git/` et `oracles/`, absence de tout lien symbolique inattendu ;
 5. changement de répertoire explicite (`cd`) et vérification de `pwd -P` **avant** d'invoquer `claude` (sans jamais passer `--add-dir`). En cas d'échec à n'importe quelle étape, le lancement est bloqué et le dossier partiel est nettoyé en toute sécurité.
 
-*(Si vous souhaitez inspecter `$EVAL_DIR` avant le lancement, vous pouvez séparer en deux étapes : `eval "$(./evals/human-protocols/run-isolated-frame-mandate-eval.sh prepare --mode agentic)"` puis `./evals/human-protocols/run-isolated-frame-mandate-eval.sh launch --eval-dir "$EVAL_DIR" --expected-session "$EVAL_SESSION"`.)*
+*(Si vous souhaitez inspecter le bac à sable avant le lancement en deux étapes séparées — sans `eval`, en nettoyant d'abord toute ancienne session :)*
+
+```bash
+unset EVAL_DIR EVAL_SESSION PREP_OUT
+if PREP_OUT="$(./evals/human-protocols/run-isolated-frame-mandate-eval.sh prepare --mode agentic)"; then
+  EVAL_DIR="$(printf '%s\n' "$PREP_OUT" | sed -n 's/^EVAL_DIR=//p')"
+  EVAL_SESSION="$(printf '%s\n' "$PREP_OUT" | sed -n 's/^EVAL_SESSION=//p')"
+  if [ -n "$EVAL_DIR" ] && [ -n "$EVAL_SESSION" ]; then
+    ./evals/human-protocols/run-isolated-frame-mandate-eval.sh launch \
+      --eval-dir "$EVAL_DIR" \
+      --expected-session "$EVAL_SESSION"
+  else
+    unset EVAL_DIR EVAL_SESSION
+    false
+  fi
+else
+  false
+fi
+```
 
 ### Étape 3 — Soumettre uniquement l'amorce utilisateur du scénario
 
@@ -131,13 +162,17 @@ Répondez comme un vrai commanditaire (y compris avec des réponses partielles �
 - **Preuves 5D, espaces de noms (`REV-R10`) & clôture :** zéro invention (`REV-R02`), `G01_framing.md` en statut `proposed`, **0 à 3 questions décisives ouvertes**, et demande explicite de confirmation humaine ?
 
 ### Étape 5 — Consigner les résultats réels et exécuter le nettoyage sécurisé
-1. Remplissez une copie de [`frame-mandate-evaluation-rubric.md`](./frame-mandate-evaluation-rubric.md) (`Type d'exécution: live_agentic_run`) avec vos observations factuelles (en archivant si besoin `$EVAL_DIR/mandate/revisions/R1/G01_framing.md` hors dépôt Git).
-2. Vérifiez que le dépôt Git est intact (`git status` propre) et exécutez la commande `CLEANUP_CMD` affichée par `--keep-workspace` (ou sans `--keep-workspace`, le nettoyage sécurisé s'exécute automatiquement à la fin de `run`) :
+1. Lorsque vous quittez Claude Code après `run --keep-workspace`, le script affiche sur le terminal deux lignes explicites :
+   - `WORKSPACE_KEPT=<chemin>` : utilisez ce chemin exact pour consulter et archiver hors dépôt Git `<WORKSPACE_KEPT>/mandate/revisions/R1/G01_framing.md` et remplir une copie de [`frame-mandate-evaluation-rubric.md`](./frame-mandate-evaluation-rubric.md) (`Type d'exécution: live_agentic_run`).
+   - `CLEANUP_CMD=...` : commande prête à exécuter portant les arguments exacts `--eval-dir`, `--expected-session` (obligatoire) et `--tmp-base`.
+2. Vérifiez que le dépôt Git est intact (`git status` propre), puis exécutez **la commande `CLEANUP_CMD` exacte affichée à l'issue de `run --keep-workspace`** (sans `--keep-workspace`, le nettoyage sécurisé s'exécute automatiquement dès la sortie de Claude Code) :
 
 ```bash
+# Copier-coller et exécuter la valeur exacte affichée sur la ligne CLEANUP_CMD= :
 ./evals/human-protocols/run-isolated-frame-mandate-eval.sh cleanup \
-  --eval-dir "$EVAL_DIR" \
-  --expected-session "$EVAL_SESSION"
+  --eval-dir "<WORKSPACE_KEPT>" \
+  --expected-session "<EVAL_SESSION>" \
+  --tmp-base "/tmp"
 ```
 
-*(Le sous-programme `cleanup` vérifie le préfixe, le répertoire parent temporaire autorisé, le marqueur de session unique et l'absence de lien symbolique, et refuse de supprimer tout autre répertoire.)*
+*(Le sous-programme `cleanup` exige un `--expected-session` non vide, vérifie par égalité littérale exacte le jeton de session et le marqueur `.eval-sandbox-marker`, le préfixe, le répertoire parent temporaire autorisé et l'absence de lien symbolique, et refuse de supprimer tout autre répertoire.)*

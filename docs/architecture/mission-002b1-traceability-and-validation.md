@@ -24,7 +24,7 @@ Ce document trace les livrables de la **Mission 002B-1** (`A2-01` et première p
 
 - **PR #1** (`docs/mission-001-architecture-bootstrap`) fusionnée dans `main` (`2026-12-31T15:23:52Z`).
 - **PR #2** (`feat/mission-002a-framework-foundations`) ré-ciblée et fusionnée dans `main` (`2026-12-31T15:23:56Z`).
-- **Branche de travail :** `feat/mission-002b1-mandate-discovery` (commits revus : `30b833c`, `9c3985a`).
+- **Branche de travail :** `feat/mission-002b1-mandate-discovery` (commits revus : `30b833c`, `9c3985a`, `c3cd5c5`).
 
 ---
 
@@ -34,11 +34,11 @@ Ce document trace les livrables de la **Mission 002B-1** (`A2-01` et première p
 
 | Commande | Résultat réel | Détail observé |
 |---|---|---|
-| `python3 scripts/ci/validate_repo.py --base-ref main` | **Exit `0`** | `40` Markdown, `233` liens relatifs, `105` références `conception/`, `2` JSON, `20` YAML, `3` CSV, `290` liens pattern↔risque, `2` profils `REV-R06`/`REV-R06.1`, contrôles `REV-R09`–`REV-R13`/`REV-R12.1` (`20` fichiers, `177` réf. patterns, `22` libellés canoniques, `213` réf. `RSK-`/`REV-`, `12` dimensions `REV-R11`, `6` contrôles `REV-R12`/`REV-R12.1`, `4` contrôles `REV-R13`), `conception/` intact, `0` erreur. |
+| `python3 scripts/ci/validate_repo.py --base-ref main` | **Exit `0`** | `40` Markdown, `233` liens relatifs, `105` références `conception/`, `2` JSON, `20` YAML, `3` CSV, `290` liens pattern↔risque, `2` profils `REV-R06`/`REV-R06.1`, contrôles `REV-R09`–`REV-R13`/`REV-R12.1` (`20` fichiers, `177` réf. patterns, `22` libellés canoniques, `213` réf. `RSK-`/`REV-`, `12` dimensions `REV-R11`, `7` contrôles `REV-R12`/`REV-R12.1`, `4` contrôles `REV-R13`), `conception/` intact, `0` erreur. |
 | `PATH="$PATH:/tmp/skills-ref-venv/bin" python3 scripts/ci/validate_skills.py --skills-dir framework/skills` | **Exit `0`** | `skills_count: 1`, `frame-mandate` → **`Valid skill: framework/skills/frame-mandate`**, `error_count: 0`. |
-| `python3 -m unittest scripts/ci/tests/test_validate_repo.py -v` | **Exit `0`** | **`45 / 45` tests OK** (`11` `REV-R07` + `21` `REV-R06`/`REV-R06.1` + `13` `REV-R09`–`REV-R13`/`REV-R12.1`). |
-| `python3 -m unittest scripts/ci/tests/test_isolated_eval_runner.py -v` | **Exit `0`** | **`12 / 12` tests shell réels OK** (`REV-R12.1` : nominal, gabarit manquant/copie échouée, profil manquant, `evals/`, `docs/`, `.git/`, échec `cd`, liens symboliques, `mktemp`/`mkdir`/`chmod`/`--add-dir`, nettoyage sécurisé ; faux exécutable `claude`). |
-| `PATH="$PATH:/tmp/skills-ref-venv/bin" python3 -m unittest scripts/ci/tests/test_validate_skills.py -v` | **Exit `0`** | **`7 / 7` tests OK** (`REV-R05`, **`64 / 64` tests de régression au total** via `unittest discover -s scripts/ci/tests -v`). |
+| `python3 -m unittest scripts/ci/tests/test_validate_repo.py -v` | **Exit `0`** | **`46 / 46` tests OK** (`11` `REV-R07` + `21` `REV-R06`/`REV-R06.1` + `14` `REV-R09`–`REV-R13`/`REV-R12.1`). |
+| `python3 -m unittest scripts/ci/tests/test_isolated_eval_runner.py -v` | **Exit `0`** | **`18 / 18` tests shell réels OK** (`REV-R12.1` + cohérence mode/profil, marqueur incohérent, variables préexistantes après échec, session absente/erronée/regex, `WORKSPACE_KEPT`/`CLEANUP_CMD` ; faux exécutable `claude`). |
+| `PATH="$PATH:/tmp/skills-ref-venv/bin" python3 -m unittest scripts/ci/tests/test_validate_skills.py -v` | **Exit `0`** | **`7 / 7` tests OK** (`REV-R05`, **`71 / 71` tests de régression au total** via `unittest discover -s scripts/ci/tests -v`). |
 | `gitleaks detect --source . --config .gitleaks.toml --no-git` | **Exit `0`** | `no leaks found`. |
 | `git diff main -- docs/design/conception/` | **Vide** | Archive de conception v0.68 intégralement préservée. |
 

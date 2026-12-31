@@ -185,17 +185,7 @@ safe_cleanup_dir() {
   fi
 
   local marker_file="${target_real}/.eval-sandbox-marker"
-  if [ ! -f "$marker_file" ] || [ -L "$marker_file" ]; then
-    die "Refus de nettoyage : marqueur d'isolation absent ou invalide (${marker_file})."
-  fi
-  if ! grep -qx "CREATED_BY=${SCRIPT_NAME}" "$marker_file"; then
-    die "Refus de nettoyage : le répertoire n'a pas été créé par ${SCRIPT_NAME}."
-  fi
-  if [ -n "$expected_session" ]; then
-    if ! grep -qx "EVAL_SANDBOX_SESSION=${expected_session}" "$marker_file"; then
-      die "Refus de nettoyage : jeton de session incohérent pour ${target_real}."
-    fi
-  fi
+  verify_marker_identity "$marker_file" "$expected_session" "nettoyage"
 
   # Never run chmod -R u+w on a tree containing symlinks.
   assert_no_symlinks_in_tree "$target_real" "nettoyage"
@@ -222,10 +212,64 @@ trap cleanup_on_exit EXIT
 read_marker_field() {
   local marker_file="$1"
   local key="$2"
+  local matches=()
   local line=""
-  line="$(grep -m1 "^${key}=" "$marker_file" || true)"
-  [ -n "$line" ] || return 1
-  printf '%s\n' "${line#*=}"
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [[ "$line" == "${key}="* ]]; then
+      matches+=("${line#*=}")
+    fi
+  done < "$marker_file"
+  [ "${#matches[@]}" -eq 1 ] || return 1
+  [ -n "${matches[0]}" ] || return 1
+  printf '%s\n' "${matches[0]}"
+}
+
+validate_mode_profile_pair() {
+  local mode="$1"
+  local profile="$2"
+  local context="${3:-exécution}"
+  case "$mode" in
+    manual)
+      if [ "$profile" != "synthetic-manual" ]; then
+        die "Incohérence mode/profil (${context}) : le mode 'manual' exige exclusivement le profil 'synthetic-manual' (reçu : '${profile}')."
+      fi
+      ;;
+    agentic)
+      if [ "$profile" != "synthetic-agentic" ]; then
+        die "Incohérence mode/profil (${context}) : le mode 'agentic' exige exclusivement le profil 'synthetic-agentic' (reçu : '${profile}')."
+      fi
+      ;;
+    *)
+      die "Mode non pris en charge (${context}) : '${mode}' (attendu : manual ou agentic)."
+      ;;
+  esac
+}
+
+verify_marker_identity() {
+  local marker_file="$1"
+  local expected_session="$2"
+  local context="$3"
+
+  if [ -z "$expected_session" ]; then
+    die "Jeton de session attendu obligatoire et non vide (${context})."
+  fi
+  if [ ! -f "$marker_file" ] || [ -L "$marker_file" ]; then
+    die "Marqueur d'isolation absent ou lien symbolique (${context}) : ${marker_file}"
+  fi
+
+  local actual_creator=""
+  actual_creator="$(read_marker_field "$marker_file" "CREATED_BY")" \
+    || die "Champ CREATED_BY absent ou dupliqué (${context}) dans ${marker_file}."
+  if [ "$actual_creator" != "$SCRIPT_NAME" ]; then
+    die "Marqueur non reconnu (${context}) : créé par '${actual_creator}' != '${SCRIPT_NAME}'."
+  fi
+
+  local actual_session=""
+  actual_session="$(read_marker_field "$marker_file" "EVAL_SANDBOX_SESSION")" \
+    || die "Champ EVAL_SANDBOX_SESSION absent ou dupliqué (${context}) dans ${marker_file}."
+  if [ "$actual_session" != "$expected_session" ]; then
+    die "Jeton de session incohérent (${context}) pour ${marker_file}."
+  fi
 }
 
 verify_workspace() {
@@ -236,6 +280,11 @@ verify_workspace() {
   local expected_session="$5"
   local tmp_base_real="$6"
   local repo_root_real="$7"
+
+  validate_mode_profile_pair "$mode" "$profile" "vérification"
+  if [ "$include_aws" != "true" ] && [ "$include_aws" != "false" ]; then
+    die "Valeur INCLUDE_AWS invalide dans l'espace d'évaluation : '${include_aws}'."
+  fi
 
   if [ -z "$eval_dir" ] || [ -L "$eval_dir" ] || [ ! -d "$eval_dir" ]; then
     die "Répertoire d'évaluation absent, invalide ou lien symbolique : ${eval_dir}"
@@ -250,21 +299,22 @@ verify_workspace() {
   if [ "$(dirname -- "$eval_dir_real")" != "$tmp_base_real" ]; then
     die "Isolation rompue : ${eval_dir_real} doit être créé directement sous ${tmp_base_real}."
   fi
-  if [[ ! "$(basename -- "$eval_dir_real")" =~ ^eval-frame-mandate-(manual|agentic)-.+ ]]; then
-    die "Isolation rompue : nom de répertoire temporaire inattendu (${eval_dir_real})."
+  if [[ ! "$(basename -- "$eval_dir_real")" =~ ^eval-frame-mandate-${mode}-.+ ]]; then
+    die "Isolation rompue : nom de répertoire temporaire incohérent avec le mode '${mode}' (${eval_dir_real})."
   fi
 
   local marker_file="${eval_dir_real}/.eval-sandbox-marker"
-  if [ ! -f "$marker_file" ] || [ -L "$marker_file" ]; then
-    die "Marqueur d'évaluation absent ou lien symbolique : ${marker_file}"
-  fi
-  if ! grep -qx "CREATED_BY=${SCRIPT_NAME}" "$marker_file"; then
-    die "Marqueur d'évaluation non reconnu dans ${marker_file}."
-  fi
-  if [ -n "$expected_session" ]; then
-    if ! grep -qx "EVAL_SANDBOX_SESSION=${expected_session}" "$marker_file"; then
-      die "Jeton de session non concordant dans ${marker_file}."
-    fi
+  verify_marker_identity "$marker_file" "$expected_session" "vérification"
+
+  local marker_mode=""
+  local marker_profile=""
+  local marker_include_aws=""
+  marker_mode="$(read_marker_field "$marker_file" "MODE")" || die "Champ MODE absent ou dupliqué dans ${marker_file}."
+  marker_profile="$(read_marker_field "$marker_file" "PROFILE")" || die "Champ PROFILE absent ou dupliqué dans ${marker_file}."
+  marker_include_aws="$(read_marker_field "$marker_file" "INCLUDE_AWS")" || die "Champ INCLUDE_AWS absent ou dupliqué dans ${marker_file}."
+  validate_mode_profile_pair "$marker_mode" "$marker_profile" "marqueur"
+  if [ "$marker_mode" != "$mode" ] || [ "$marker_profile" != "$profile" ] || [ "$marker_include_aws" != "$include_aws" ]; then
+    die "Incohérence entre les métadonnées du marqueur (${marker_mode}/${marker_profile}/${marker_include_aws}) et le contexte attendu (${mode}/${profile}/${include_aws})."
   fi
 
   # Reject forbidden paths and any unexpected symbolic link anywhere in workspace.
@@ -508,10 +558,12 @@ launch_claude_in_workspace() {
   local mode=""
   local profile=""
   local include_aws=""
-  mode="$(read_marker_field "$marker_file" "MODE")" || die "Champ MODE manquant dans ${marker_file}."
-  profile="$(read_marker_field "$marker_file" "PROFILE")" || die "Champ PROFILE manquant dans ${marker_file}."
-  include_aws="$(read_marker_field "$marker_file" "INCLUDE_AWS")" || die "Champ INCLUDE_AWS manquant dans ${marker_file}."
+  verify_marker_identity "$marker_file" "$expected_session" "lancement"
+  mode="$(read_marker_field "$marker_file" "MODE")" || die "Champ MODE manquant ou dupliqué dans ${marker_file}."
+  profile="$(read_marker_field "$marker_file" "PROFILE")" || die "Champ PROFILE manquant ou dupliqué dans ${marker_file}."
+  include_aws="$(read_marker_field "$marker_file" "INCLUDE_AWS")" || die "Champ INCLUDE_AWS manquant ou dupliqué dans ${marker_file}."
 
+  validate_mode_profile_pair "$mode" "$profile" "marqueur avant lancement"
   if [ "$mode" != "agentic" ]; then
     die "Le lancement de Claude est réservé au mode agentic (mode actuel : ${mode})."
   fi
@@ -656,9 +708,7 @@ main() {
           profile="synthetic-agentic"
         fi
       fi
-      if [ "$profile" != "synthetic-manual" ] && [ "$profile" != "synthetic-agentic" ]; then
-        die "Profil non autorisé en MVP-0A : ${profile} (seuls synthetic-manual et synthetic-agentic sont permis)."
-      fi
+      validate_mode_profile_pair "$mode" "$profile" "prepare"
       if [ "${#mandate_inputs[@]}" -gt 0 ]; then
         prepare_workspace "$mode" "$profile" "$include_aws" "$ACTIVE_REPO_ROOT_REAL" "$ACTIVE_TMP_BASE_REAL" "${mandate_inputs[@]}"
       else
@@ -670,6 +720,7 @@ main() {
       ;;
     launch)
       [ -n "$eval_dir" ] || die "Option --eval-dir obligatoire pour launch."
+      [ -n "$expected_session" ] || die "Option --expected-session obligatoire et non vide pour launch."
       if [ "${#claude_args[@]}" -gt 0 ]; then
         launch_claude_in_workspace "$eval_dir" "$expected_session" "$claude_cmd" "$ACTIVE_TMP_BASE_REAL" "$ACTIVE_REPO_ROOT_REAL" "${claude_args[@]}"
       else
@@ -683,9 +734,7 @@ main() {
       if [ -z "$profile" ]; then
         profile="synthetic-agentic"
       fi
-      if [ "$profile" != "synthetic-agentic" ]; then
-        die "Le mode agentic exige le profil synthetic-agentic (reçu : ${profile})."
-      fi
+      validate_mode_profile_pair "$mode" "$profile" "run"
       if [ "${#mandate_inputs[@]}" -gt 0 ]; then
         prepare_workspace "$mode" "$profile" "$include_aws" "$ACTIVE_REPO_ROOT_REAL" "$ACTIVE_TMP_BASE_REAL" "${mandate_inputs[@]}"
       else
@@ -712,6 +761,7 @@ main() {
       ;;
     cleanup)
       [ -n "$eval_dir" ] || die "Option --eval-dir obligatoire pour cleanup."
+      [ -n "$expected_session" ] || die "Option --expected-session obligatoire et non vide pour cleanup."
       safe_cleanup_dir "$eval_dir" "$expected_session" "$ACTIVE_TMP_BASE_REAL" "$ACTIVE_REPO_ROOT_REAL"
       printf 'CLEANED_EVAL_DIR=%s\n' "$eval_dir"
       ;;

@@ -1375,6 +1375,14 @@ def validate_semantic_consistency_r09_to_r13(
         else:
             stats["r12_isolation_checks_passed"] += 1
 
+        if re.search(r'\beval\s+"\$\(', demo_text):
+            errors.append(
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
+                "must not use unsafe `eval \"$(...)\"` command substitution (swallows prepare failures)"
+            )
+        else:
+            stats["r12_isolation_checks_passed"] += 1
+
     # REV-R13: Adaptive questioning (0 to 3 unresolved decision-changing questions + direct synthesis)
     mandatory_three_re = re.compile(
         r"(?:les\s+3\s+questions\s+d[eé]cisives|trois\s+questions\s+d[eé]cisives\s+obligatoires)",
