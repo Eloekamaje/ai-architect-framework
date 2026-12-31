@@ -45,10 +45,10 @@ enterprise_capability_constraints:
   identity_and_access:
     - capability: "Microsoft Entra ID + OIDC (modèle synthétique)"
       status: "mandatory"
-      note: "Modélise l'authentification fédérée obligatoire ; ne vaut jamais autorisation documentaire (R01)."
+      note: "Modélise l'authentification fédérée obligatoire ; ne vaut jamais autorisation documentaire (RSK-R01)."
     - capability: "Registre d'habilitations métier faisant foi (synthétique)"
       status: "mandatory"
-      note: "Source de vérité des droits documentaires courants (P03, R02)."
+      note: "Source de vérité des droits documentaires courants (P03, RSK-R02)."
   integration_and_events:
     - capability: "Apache Kafka interne existant (synthétique)"
       status: "approved"

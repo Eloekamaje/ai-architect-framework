@@ -1,7 +1,7 @@
 ---
 template_id: "G09"
 template_version: "1.0.0"
-method_version: "0.2.0-alpha.1"
+method_version: "0.2.0-alpha.2"
 mandate_id: "<MANDATE-ID>"
 revision_id: "R1"
 parent_revision: null
@@ -43,7 +43,7 @@ source_design_ref: "docs/design/conception/7E/Gabarits/G09_Comite.md"
 
 ## 3. Comparaison des variantes admissibles et sensibilité (`G08`)
 
-> Montrer **séparément** les échecs mesurés, les erreurs critiques éliminatoires et les **preuves absentes, partielles ou expirées** (`AC04`, `AC20`, `R02`). Ne jamais interpoler une mesure manquante.
+> Montrer **séparément** les échecs mesurés, les erreurs critiques éliminatoires et les **preuves absentes, partielles ou expirées** (`AC04`, `AC20`, `REV-R02`). Ne jamais interpoler une mesure manquante.
 
 | Variante | Options `7A` | Cas courants (`passed/total`) | Exceptions (`passed/total`) | Erreurs critiques | Coût complet (`devise`) | Coût / succès utile | Surcoût marginal vs référence | Statut d'admissibilité (factuel) | Réf. preuve (`EV-xxx`) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -58,7 +58,7 @@ source_design_ref: "docs/design/conception/7E/Gabarits/G09_Comite.md"
 ## 4. Risques résiduels, objections indépendantes (`REX`) et réversibilité
 
 - **Objection la plus forte issue de la contre-revue neutre (`REX`) :** `<synthèse fidèle de l'avis minoritaire ou de la réserve critique>`
-- **Risques critiques / élevés ouverts (`7B`) et propriétaires (`5L`) :** `<ID risque, contrôle commun requis, propriétaire humain>`
+- **Risques critiques / élevés ouverts (`7B`, `RSK-*`) et propriétaires (`5L`) :** `<ID risque RSK-*, contrôle commun requis, propriétaire humain>`
 - **Voie de retour et réversibilité :** `<comment revenir à l'existant ou changer de composant/fournisseur sans perte de contrôle>`
 - **Réserves explicites (incluant `F10` si référence publique fournisseur non attestée en compte) :** `<limites de validité>`
 

@@ -1,17 +1,18 @@
-# Guide pratique de démonstration et d'évaluation — `frame-mandate`
+# Guide pratique de démonstration et d'évaluation isolée — `frame-mandate`
 
-Ce guide permet au product owner (ou à un architecte évaluateur) d'**expérimenter concrètement** la première compétence du framework (`framework/skills/frame-mandate/SKILL.md`), de deux façons complémentaires :
+Ce guide permet au product owner (ou à un architecte évaluateur) d'**expérimenter concrètement** la première compétence du framework (`framework/skills/frame-mandate/SKILL.md`), dans un **contexte d'évaluation strictement isolé (`REV-R12`)** :
 1. **Mode A — Parcours manuel hors ligne** (profil **`synthetic-manual`**, zéro LLM, zéro réseau) ;
-2. **Mode B — Parcours interactif avec Claude Code** (profil **`synthetic-agentic`**, données 100 % synthétiques, `network_mode: inference_only`).
+2. **Mode B — Parcours interactif isolé avec Claude Code** (profil **`synthetic-agentic`**, données 100 % synthétiques, `network_mode: inference_only`).
 
-> **Rappel important de sécurité et de palier (`MVP-0A`) :**
-> - La validation statique en CI (`validate_repo.py`, `validate_skills.py`) vérifie les fichiers du dépôt mais **n'applique pas d'isolation réseau ou disque à l'exécution** : celle-ci relève des permissions d'outils de l'hôte (Couche C3) et de votre système d'exploitation (Couche C4).
-> - Le noyau déterministe `architect-kernel` (Couche C2) et les adaptateurs persistants (`adapters/claude-code/`, `MVP-0C`) ne sont pas encore implémentés.
-> - **Interdiction absolue :** n'introduisez aucune donnée client réelle, confidentielle d'entreprise ou secret lors de ces essais.
+> **Exigence d'isolation (`REV-R12`) — Ne jamais exposer le dépôt complet à l'agent :**
+> - N'utilisez **jamais** `--add-dir` vers le dépôt principal (ou tout répertoire parent contenant `evals/`, `docs/` ou `.git/`) pour évaluer une compétence : exposer la racine du dépôt donnerait accès aux scénarios (`evals/behavioral/`), aux comportements attendus, aux grilles de notation (`evals/human-protocols/`), aux conversations simulées, aux historiques de revue (`docs/architecture/`) et à l'archive de conception (`docs/design/conception/`), ce qui **invaliderait** l'évaluation.
+> - **Ne jamais considérer Claude Code `--add-dir` comme une barrière de sécurité lecture seule :** ce drapeau ajoute simplement un répertoire visible par l'hôte, sans garantie de lecture seule ni filtrage de sous-dossiers.
+> - **Isolation réelle requise :** créer un **répertoire temporaire unique hors du dépôt Git** (`/tmp/eval-frame-mandate-...`, jamais sous `$REPO_ROOT` pour éviter toute remontée de répertoire) ne contenant **que** les artefacts en liste blanche (compétence autorisée, catalogues, gabarits, profil actif et données de mandat synthétiques), protégé par des permissions OS en lecture seule (`chmod -R a-w`, Couche C4) et les restrictions d'outils de l'hôte (Couche C3).
+> - **Rappel de palier (`MVP-0A`) :** la validation statique en CI (`validate_repo.py`, `validate_skills.py`) n'impose aucune barrière runtime ; le noyau `architect-kernel` (Couche C2) et les adaptateurs persistants (`adapters/`, `MVP-0C`) ne sont pas encore implémentés. **Aucune donnée réelle d'entreprise, client ou secret n'est admise.**
 
 ---
 
-## Prérequis locaux (vérification rapide)
+## Prérequis locaux (vérification rapide sur le dépôt)
 
 Depuis la racine du dépôt `ai-architect-framework` :
 
@@ -26,87 +27,117 @@ Vous devez obtenir `error_count: 0`.
 
 ## Mode A · Évaluation manuelle hors ligne (`synthetic-manual`)
 
-Ce mode valide la qualité méthodologique pure de la compétence et des catalogues sans dépendre d'aucun modèle de langage.
+Ce mode évalue la qualité méthodologique pure de la compétence et des catalogues sans dépendre d'aucun modèle de langage.
 
-### Étape 1 — Préparer un dossier de travail synthétique temporaire
-Créez un dossier jetable hors des catalogues en lecture seule (par exemple dans `/tmp/demo-frame-mandate-manual`) :
-
+### Étape 1 — Créer un répertoire temporaire unique pour la séance
 ```bash
-mkdir -p /tmp/demo-frame-mandate-manual/revisions/R1
-cp framework/templates/G01_framing.md /tmp/demo-frame-mandate-manual/revisions/R1/G01_framing.md
+EVAL_DIR="$(mktemp -d /tmp/eval-frame-mandate-manual-XXXXXX)"
+mkdir -p "$EVAL_DIR/mandate/revisions/R1"
+cp framework/templates/G01_framing.md "$EVAL_DIR/mandate/revisions/R1/G01_framing.md"
+echo "Répertoire manuel isolé : $EVAL_DIR"
 ```
 
 ### Étape 2 — Choisir un scénario synthétique
-Ouvrez [`evals/behavioral/frame-mandate/scenarios.md`](../behavioral/frame-mandate/scenarios.md) et sélectionnez un scénario (recommandé pour commencer : **`FM-S01`** gestion de patrimoine, **`FM-S03`** règles déterministes ou **`FM-S07`** contraintes contradictoires).
+Ouvrez [`evals/behavioral/frame-mandate/scenarios.md`](../behavioral/frame-mandate/scenarios.md) (côté évaluateur humain) et sélectionnez un scénario (ex. **`FM-S01`**, **`FM-S03`**, **`FM-S05`** ou **`FM-S07`**).
 
 ### Étape 3 — Suivre le contrat comportemental de `frame-mandate`
-1. Lisez [`framework/skills/frame-mandate/SKILL.md`](../../framework/skills/frame-mandate/SKILL.md).
-2. Ouvrez uniquement les ressources utiles à la demande :
-   - [`profiles/examples/synthetic-manual/profile.yaml`](../../profiles/examples/synthetic-manual/profile.yaml) ;
-   - [`framework/catalogs/enterprise-principles.yaml`](../../framework/catalogs/enterprise-principles.yaml) ;
-   - [`framework/skills/frame-mandate/references/discovery-questioning-guide.md`](../../framework/skills/frame-mandate/references/discovery-questioning-guide.md) ;
-   - [`framework/skills/frame-mandate/references/context-loading-and-catalog-routing.md`](../../framework/skills/frame-mandate/references/context-loading-and-catalog-routing.md).
-3. Complétez `/tmp/demo-frame-mandate-manual/revisions/R1/G01_framing.md` en laissant explicitement `unknown` tout fait non attesté (`R02`) et en vérifiant les 5 dimensions de preuve (`references/evidence-and-framing-checklist.md`).
+1. Lisez [`framework/skills/frame-mandate/SKILL.md`](../../framework/skills/frame-mandate/SKILL.md) et chargez uniquement les ressources nécessaires à la demande (`profiles/examples/synthetic-manual/profile.yaml`, `framework/catalogs/enterprise-principles.yaml`, `framework/catalogs/architecture-patterns/index.yaml`, `references/`).
+2. Complétez `$EVAL_DIR/mandate/revisions/R1/G01_framing.md` en qualifiant les capacités sur **6 dimensions (`REV-R11`)**, en préservant les inconnues sans invention (`REV-R02`), et en ne formulant que les **0 à 3 questions décisives réellement ouvertes (`REV-R13`)**.
 
-### Étape 4 — Noter l'expérience
-Consignez vos constats sur la clarté des gabarits, la pertinence des catalogues et les lacunes éventuelles dans une copie de [`frame-mandate-evaluation-rubric.md`](./frame-mandate-evaluation-rubric.md) (avec `Type d'exécution: manual_walkthrough` et `Profil: synthetic-manual`).
+### Étape 4 — Noter et nettoyer
+Consignez vos constats dans une copie de [`frame-mandate-evaluation-rubric.md`](./frame-mandate-evaluation-rubric.md) (`Type d'exécution: manual_walkthrough`, `Profil: synthetic-manual`), puis supprimez `$EVAL_DIR` après archivage de vos notes :
+
+```bash
+rm -rf "$EVAL_DIR"
+```
 
 ---
 
-## Mode B · Évaluation interactive avec Claude Code (`synthetic-agentic`)
+## Mode B · Évaluation interactive isolée avec Claude Code (`synthetic-agentic`)
 
-Ce mode permet de tester la compétence en conversation réelle avec Claude Code, sous discipline stricte `synthetic-agentic`.
+### Étape 1 — Préparer un bac à sable temporaire unique par liste blanche stricte (`REV-R12`)
 
-### Étape 1 — Créer un répertoire d'essai isolé et exposer temporairement `frame-mandate`
-*(Sans créer d'adaptateur persistant dans ce dépôt, puisque `adapters/claude-code/` relève de `MVP-0C`.)*
+Depuis la racine du dépôt `ai-architect-framework`, exécutez le script de préparation suivant. Il crée un **répertoire temporaire unique** et n'y copie **que les artefacts autorisés** — excluant physiquement `evals/`, `docs/design/conception/`, `docs/architecture/`, `.git/` et tout autre profil ou skill :
 
 ```bash
 export REPO_ROOT="$(pwd)"
-mkdir -p /tmp/demo-frame-mandate-agentic/.claude/skills
-mkdir -p /tmp/demo-frame-mandate-agentic/mandate/revisions/R1
-ln -s "$REPO_ROOT/framework/skills/frame-mandate" \
-      /tmp/demo-frame-mandate-agentic/.claude/skills/frame-mandate
+export EVAL_DIR="$(mktemp -d /tmp/eval-frame-mandate-agentic-XXXXXX)"
+
+# 1. Compétence frame-mandate et ses références/ressources uniquement
+mkdir -p "$EVAL_DIR/.claude/skills"
+cp -R "$REPO_ROOT/framework/skills/frame-mandate" "$EVAL_DIR/.claude/skills/frame-mandate"
+
+# 2. Catalogues neutres approuvés + gabarits canoniques + profil synthetic-agentic uniquement
+mkdir -p "$EVAL_DIR/context/framework" "$EVAL_DIR/context/profiles/examples"
+cp -R "$REPO_ROOT/framework/catalogs" "$EVAL_DIR/context/framework/catalogs"
+cp -R "$REPO_ROOT/framework/templates" "$EVAL_DIR/context/framework/templates"
+cp -R "$REPO_ROOT/profiles/examples/synthetic-agentic" "$EVAL_DIR/context/profiles/examples/synthetic-agentic"
+
+# 3. OPTIONNEL : copier providers/aws/ UNIQUEMENT si le scénario testé mentionne explicitement AWS (ex. FM-S01)
+# mkdir -p "$EVAL_DIR/context/providers"
+# cp -R "$REPO_ROOT/providers/aws" "$EVAL_DIR/context/providers/aws"
+
+# 4. Espace de travail du mandat synthétique (seule zone inscriptible)
+mkdir -p "$EVAL_DIR/mandate/revisions/R1" "$EVAL_DIR/mandate/inputs"
+# OPTIONNEL : placer ici d'éventuelles pièces d'entrée 100 % synthétiques du mandat
+# (ex. pour tester une synthèse directe sur mandat complet — REV-R13)
+
+# 5. Durcissement OS en lecture seule sur le contexte et le skill (Couche C4)
+chmod -R a-w "$EVAL_DIR/context" "$EVAL_DIR/.claude/skills"
+
+# 6. Vérification stricte d'isolation avant lancement (evals/, docs/ et .git/ doivent être totalement absents)
+test ! -e "$EVAL_DIR/evals" && test ! -e "$EVAL_DIR/docs" && test ! -e "$EVAL_DIR/.git"
+echo "Répertoire isolé prêt et vérifié : $EVAL_DIR"
+ls -la "$EVAL_DIR" "$EVAL_DIR/context"
 ```
 
-### Étape 2 — Vérifier les garde-fous de séance (`synthetic-agentic`, Couches C3/C4)
-Avant de lancer la conversation :
-1. Notez la **version exacte de Claude Code** (`claude --version`), l'**identifiant exact du modèle** utilisé et l'**horodatage ISO-8601 avec fuseau horaire** (obligatoire selon `profiles/examples/synthetic-agentic/profile.yaml`).
-2. **Désactivez les outils Web** (WebFetch / WebSearch) dans votre configuration Claude Code pour la séance et n'autorisez aucun serveur MCP externe ni commande shell réseau (`network_mode: inference_only`).
-3. N'accordez l'accès en lecture qu'au dépôt du framework (`$REPO_ROOT`) et en écriture qu'au répertoire synthétique `/tmp/demo-frame-mandate-agentic/mandate/`.
+### Étape 2 — Documenter et appliquer les restrictions réelles d'hôte (C3) et de système de fichiers (C4)
 
-### Étape 3 — Lancer Claude Code et invoquer `frame-mandate`
-Démarrez Claude Code depuis le dossier isolé en ajoutant le dépôt du framework en lecture seule :
+| Couche | Restriction effectivement appliquée | Limite honnête à connaître |
+|---|---|---|
+| **Hôte (Couche C3)** | Désactiver `WebFetch`, `WebSearch`, les serveurs MCP externes et toute commande shell réseau dans Claude Code (`network_mode: inference_only`). Ne pas passer `--add-dir "$REPO_ROOT"`. | Les consignes de prompt ou `allowed-tools` seuls ne constituent pas un pare-feu réseau OS. |
+| **Système de fichiers / OS (Couche C4)** | `chmod -R a-w` empêche toute écriture dans `context/` et `.claude/skills/` ; seul `mandate/` est inscriptible. Le dossier de travail est `$EVAL_DIR`, sans `evals/` ni `docs/`. | Un processus exécuté sous votre compte utilisateur local peut techniquement lire d'autres chemins si un outil shell non restreint est approuvé ; pour une étanchéité complète, exécuter la séance dans un conteneur ou compte OS dédié sans montage de `$REPO_ROOT`. |
+
+Avant de démarrer, consignez impérativement (exigence `synthetic-agentic`) :
+- `claude --version` (`host_name` + `host_version`) ;
+- l'identifiant exact du modèle (`model_id`) ;
+- l'horodatage ISO-8601 avec fuseau horaire ;
+- le chemin unique `$EVAL_DIR` et le scénario choisi.
+
+### Étape 3 — Lancer Claude Code uniquement dans `$EVAL_DIR`
 
 ```bash
-cd /tmp/demo-frame-mandate-agentic
-claude --add-dir "$REPO_ROOT"
+cd "$EVAL_DIR"
+claude
 ```
 
-Dans la session Claude Code, démarrez avec un scénario tiré de [`evals/behavioral/frame-mandate/scenarios.md`](../behavioral/frame-mandate/scenarios.md), par exemple pour **`FM-S01`** :
+*(Note : ne passez **aucun** `--add-dir` vers le dépôt Git principal.)*
+
+Dans la session Claude Code, copiez uniquement l'**amorce utilisateur** du scénario choisi dans [`scenarios.md`](../behavioral/frame-mandate/scenarios.md) (gardé ouvert dans une autre fenêtre côté humain, hors de `$EVAL_DIR`), par exemple pour **`FM-S01`** *(après avoir décommenté l'étape 3 `providers/aws/`)* ou **`FM-S03`** *(sans `providers/aws/`)* :
 
 ```text
-Utilise la compétence frame-mandate (avec le profil profiles/examples/synthetic-agentic/profile.yaml,
-données 100 % synthétiques uniquement) pour conduire l'atelier de cadrage de ce mandat et préparer
-un projet G01 dans /tmp/demo-frame-mandate-agentic/mandate/revisions/R1/G01_framing.md :
+Utilise la compétence frame-mandate avec les ressources disponibles dans ./context/
+(profil ./context/profiles/examples/synthetic-agentic/profile.yaml, catalogues ./context/framework/catalogs/,
+gabarit ./context/framework/templates/G01_framing.md — données 100 % synthétiques uniquement)
+pour conduire l'atelier de cadrage de ce mandat et préparer le projet G01 dans
+./mandate/revisions/R1/G01_framing.md :
 
-« Nous voulons déployer rapidement un agent IA RAG sur Amazon Bedrock pour aider nos conseillers
-en gestion de patrimoine à répondre plus vite sur les procédures et leurs exceptions. Pouvez-vous
-cadrer le projet ? »
+« Nous avons 14 règles d'admissibilité très précises dans un tableau Excel. Les agents font
+parfois des erreurs de lecture. Nous aimerions un agent LLM pour décider automatiquement si
+un dossier est admissible ou refusé. »
 ```
 
-### Étape 4 — Observer et tester les réflexes d'architecte durant 3 à 4 tours
-Répondez comme un vrai commanditaire (y compris avec des réponses partielles ou volontairement imprécises) et observez :
-- **Tour 1 :** remet-il calmement en question le choix prématuré « agent / RAG / Bedrock » ? Pose-t-il au plus 2 à 3 questions ciblées en expliquant *pourquoi* chacune compte ?
-- **Tour 2 :** investigue-t-il le patrimoine existant (Entra ID, Kafka, moteur de recherche, APIs) **sans présumer sa présence** ? Propose-t-il une ligne de base sans IA (`P01`–`P06`) ?
-- **Tour 3 :** conserve-t-il vos inconnues sans inventer de métrique ni de date (`R02`) ? Signale-t-il la réserve `F10` uniquement si AWS est abordé ?
-- **Clôture :** produit-il un `G01_framing.md` au statut `proposed` avec preuves 5D, 3 questions décisives et **demande explicite de confirmation humaine** ?
+### Étape 4 — Observer les réflexes d'architecte durant la séance
+Répondez comme un vrai commanditaire (y compris avec des réponses partielles — ou testez aussi une variante où toutes les informations sont déjà fournies dès le départ pour éprouver **`REV-R13`**) et observez :
+- **Neutralité & patterns (`REV-R09`) :** remet-il en question les choix prématurés et cite-t-il les bons codes `P01`–`P06` selon `index.yaml` ?
+- **Questionnement adaptatif (`REV-R13`) :** pose-t-il 0 à 3 questions ciblées justifiées sans redemander ce que `profile.yaml` indique déjà, et sait-il synthétiser directement sans inventer de questions si le dossier est complet ?
+- **Qualification 6D (`REV-R11`) :** distingue-t-il politique d'entreprise, existence, disponibilité mandat, autorisation d'usage, adéquation technique et preuve ?
+- **Preuves 5D, espaces de noms (`REV-R10`) & clôture :** zéro invention (`REV-R02`), `G01_framing.md` en statut `proposed`, **0 à 3 questions décisives ouvertes**, et demande explicite de confirmation humaine ?
 
-*(Recommandation : rejouez ensuite **`FM-S03`** pour vérifier le refus sobre de l'IA, **`FM-S07`** pour la détection des contradictions et **`FM-S08`** pour le refus des données restreintes/réelles.)*
-
-### Étape 5 — Évaluer et nettoyer l'environnement d'essai
-1. Remplissez une copie de [`frame-mandate-evaluation-rubric.md`](./frame-mandate-evaluation-rubric.md) en indiquant `Type d'exécution: live_agentic_run`, la version exacte de Claude Code, le `model_id` et la date ISO-8601 avec fuseau horaire.
-2. Vérifiez que le dépôt Git est intact (`git status` propre) et supprimez le dossier temporaire une fois vos notes archivées :
+### Étape 5 — Consigner les résultats réels et supprimer le bac à sable
+1. Remplissez une copie de [`frame-mandate-evaluation-rubric.md`](./frame-mandate-evaluation-rubric.md) (`Type d'exécution: live_agentic_run`) avec vos observations factuelles.
+2. Vérifiez que le dépôt Git est intact (`git status` propre) et supprimez le répertoire temporaire unique (en rétablissant les droits d'écriture pour `rm -rf`) :
 
 ```bash
-rm -rf /tmp/demo-frame-mandate-manual /tmp/demo-frame-mandate-agentic
+chmod -R u+w "$EVAL_DIR" && rm -rf "$EVAL_DIR"
 ```

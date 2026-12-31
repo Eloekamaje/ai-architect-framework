@@ -1,7 +1,7 @@
 ---
 template_id: "H01"
 template_version: "1.0.0"
-method_version: "0.2.0-alpha.1"
+method_version: "0.2.0-alpha.2"
 mandate_id: "<MANDATE-ID>"
 source_revision_id: "R1"
 source_state_version: 1

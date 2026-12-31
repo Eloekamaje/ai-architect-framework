@@ -1,7 +1,7 @@
 {
   "manifest_version": "1.0",
   "framework_id": "ai-architect-framework",
-  "method_version": "0.2.0-alpha.1",
+  "method_version": "0.2.0-alpha.2",
   "increment": "MVP-0A-A2-part1",
   "design_baseline": "docs/design/conception/ (v0.68, read-only)",
   "last_reviewed": "2026-12-31",
@@ -54,7 +54,7 @@
     }
   },
   "templates": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "source_design": ["7E", "13", "ADR-002", "06-agent-and-skill-implementation-strategy"],
     "readme": "framework/templates/README.md",
     "items": {
@@ -65,7 +65,7 @@
     }
   },
   "skills": {
-    "version": "0.2.0-alpha.1",
+    "version": "0.2.0-alpha.2",
     "standard": "agentskills.io (portable subset per ADR-004)",
     "items": [
       {

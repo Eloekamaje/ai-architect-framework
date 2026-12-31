@@ -8,7 +8,7 @@ description: >-
   Profil synthétique destiné aux évaluations sur hôtes agentiques réels (Claude Code,
   GitHub Copilot CLI) : démonstration qualitative MVP-0A, qualification multi-hôtes
   complète AC17 (MVP-0C) et évaluations comportementales EDD (MVP-1A). Données 100 %
-  synthétiques uniquement ; n'accorde JAMAIS un accès réseau non restreint (R01).
+  synthétiques uniquement ; n'accorde JAMAIS un accès réseau non restreint (REV-R01).
 
 data_constraints:
   allowed_data_classes:
@@ -57,7 +57,7 @@ execution_and_network_policy:
     scope: >-
       Accès Web sortant (navigation, curl, webfetch, recherche Web) strictement interdit
       pendant l'exécution d'un mandat synthétique afin de préserver la reproductibilité
-      et d'empêcher toute exfiltration (R01).
+      et d'empêcher toute exfiltration (REV-R01).
   arbitrary_external_tool_execution:
     status: "forbidden"
     scope: "Aucun serveur MCP tiers, aucun téléchargement de paquet ni outil externe non qualifié."
@@ -77,10 +77,10 @@ enterprise_capability_constraints:
   identity_and_access:
     - capability: "Microsoft Entra ID + OIDC (modèle synthétique)"
       status: "mandatory"
-      note: "Fédération d'identité obligatoire dans les scénarios ; distincte des droits documentaires (R01)."
+      note: "Fédération d'identité obligatoire dans les scénarios ; distincte des droits documentaires (RSK-R01)."
     - capability: "Registre d'habilitations métier faisant foi (synthétique)"
       status: "mandatory"
-      note: "Requis pour tout contrôle de droit courant (P03, R02)."
+      note: "Requis pour tout contrôle de droit courant (P03, RSK-R02)."
   integration_and_events:
     - capability: "Apache Kafka interne existant (synthétique)"
       status: "approved"

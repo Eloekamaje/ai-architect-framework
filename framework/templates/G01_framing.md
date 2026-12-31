@@ -1,7 +1,7 @@
 ---
 template_id: "G01"
-template_version: "1.0.0"
-method_version: "0.2.0-alpha.1"
+template_version: "1.1.0"
+method_version: "0.2.0-alpha.2"
 mandate_id: "<MANDATE-ID>"
 revision_id: "R1"
 parent_revision: null
@@ -20,7 +20,7 @@ source_design_ref: "docs/design/conception/7E/Gabarits/G01_Cadrage.md"
 # G01 · Fiche de cadrage de mandat
 
 > **Statut : `proposed` — En attente de confirmation humaine explicite (`L01` / `L22`).**
-> Aucun choix technologique, fournisseur ou passage en pilote n'est acté tant que les autorités humaines désignées n'ont pas validé ce cadrage. Les inconnues et hypothèses doivent demeurer visibles telles quelles (ne jamais inventer de donnée ou de date — règle `R02`).
+> Aucun choix technologique, fournisseur ou passage en pilote n'est acté tant que les autorités humaines désignées n'ont pas validé ce cadrage. Les inconnues et hypothèses doivent demeurer visibles telles quelles (ne jamais inventer de donnée ou de date — règle `REV-R02`). Les définitions canoniques des patterns `P01`–`P18` font foi dans `framework/catalogs/architecture-patterns/index.yaml`.
 
 ---
 
@@ -64,17 +64,17 @@ source_design_ref: "docs/design/conception/7E/Gabarits/G01_Cadrage.md"
 
 ---
 
-## 4. Patrimoine d'entreprise existant et contraintes de capacité (`EAP-01`..`EAP-09`)
+## 4. Qualification des capacités d'entreprise existantes (`EAP-01`..`EAP-09`, `REV-R11`)
 
-> Ne jamais présumer la présence d'une technologie. Utiliser uniquement les 5 statuts normalisés : `mandatory` | `approved` | `preferred` | `unknown` | `forbidden`.
+> **Règle `REV-R11` :** ne jamais confondre une technologie **approuvée** par la politique d'entreprise avec une capacité **existante**, **disponible pour ce mandat**, **autorisée pour cet usage et cette classe** ou **techniquement adaptée**. Séparer les **6 dimensions** ci-dessous et réutiliser directement les statuts déjà connus du profil actif sans les redemander inutilement.
 
-| Domaine | Capacité / Plateforme investiguée | Statut | Propriétaire & source datée | Impact sur le mandat |
-|---|---|---|---|---|
-| **Identité et accès** | `<ex. Microsoft Entra ID / OIDC, registre d'habilitations métier>` | `unknown` | `<propriétaire / date>` | `<authentification vs autorisation documentaire>` |
-| **Intégration et événements** | `<ex. Apache Kafka, bus d'événements, APIs métier existantes>` | `unknown` | `<propriétaire / date>` | `<délai de propagation, contrat, lecture seule>` |
-| **Recherche / données existantes** | `<ex. moteur de recherche interne, GED, entrepôt, référentiel>` | `unknown` | `<propriétaire / date>` | `<améliorable avant toute IA ?>` |
-| **Modèle d'hébergement** | `<local / hybride / cloud — aucune cible imposée par défaut>` | `unknown` | `<propriétaire / date>` | `<résidence, latence, souveraineté>` |
-| **Services IA qualifiés (si existants)** | `<services qualifiés L10/L18 ou aucun / unknown>` | `unknown` | `<propriétaire / date>` | `<réserve F10 si référence publique uniquement>` |
+| Domaine & Capacité | `enterprise_policy_status` (`mandatory`/`approved`/`preferred`/`unknown`/`forbidden`) | `confirmed_existence` (`confirmed`/`absent`/`unknown`) | `mandate_availability` (`available`/`unavailable`/`conditional`/`unknown`) | `usage_authorization` (`authorized`/`denied`/`pending_approval`/`unknown`) | `technical_suitability` (`suitable`/`partial`/`unsuitable`/`unassessed`) | `supporting_evidence` (`EV-xxx`, propriétaire, date) |
+|---|---|---|---|---|---|---|
+| **Identité et accès** (`<ex. Entra ID/OIDC, registre d'habilitations>`) | `unknown` | `unknown` | `unknown` | `unknown` | `unassessed` | `<EV-xxx ou unknown>` |
+| **Intégration et événements** (`<ex. Kafka, APIs métier existantes>`) | `unknown` | `unknown` | `unknown` | `unknown` | `unassessed` | `<EV-xxx ou unknown>` |
+| **Recherche / données existantes** (`<ex. moteur interne, GED, référentiel>`) | `unknown` | `unknown` | `unknown` | `unknown` | `unassessed` | `<EV-xxx ou unknown>` |
+| **Modèle d'hébergement** (`<local / hybride / cloud>`) | `unknown` | `unknown` | `unknown` | `unknown` | `unassessed` | `<EV-xxx ou unknown>` |
+| **Services IA qualifiés** (`<services L10/L18 ou aucun>`) | `unknown` | `unknown` | `unknown` | `unknown` | `unassessed` | `<EV-xxx ou unknown ; réserve F10 si référence publique>` |
 
 ---
 
@@ -88,8 +88,8 @@ source_design_ref: "docs/design/conception/7E/Gabarits/G01_Cadrage.md"
 
 ### 5.2 Exigences non fonctionnelles clés
 - **Latence et débit (nominale / p95 / pointe) :** `<valeurs ou unknown>`
-- **Disponibilité, mode dégradé et repli sans IA (`P01`/`P02`) :** `<comportement si indisponible>`
-- **Traçabilité, auditabilité et non-duplication de secrets (`R04`) :** `<exigences ou unknown>`
+- **Disponibilité, mode dégradé et repli sans IA (`P01`–`P06`) :** `<comportement si indisponible>`
+- **Traçabilité, auditabilité et non-duplication de secrets (`RSK-R04`) :** `<exigences ou unknown>`
 - **Réversibilité et sortie de fournisseur :** `<conditions de retour en arrière>`
 
 ---
@@ -99,29 +99,29 @@ source_design_ref: "docs/design/conception/7E/Gabarits/G01_Cadrage.md"
 - **Classe de sensibilité maximale des données sources :** `<unknown / synthetic_* / classe interne>`
 - **Règle sur les données dérivées (`EAP-07`) :** les prompts, extraits, embeddings, index, caches, journaux et jeux d'évaluation héritent au minimum de la classe la plus élevée des sources ingérées.
 - **Qualité, complétude et gouvernance des sources :** `<doublons, versions obsolètes, conflits de versions, propriété>`
-- **Fraîcheur requise et délai maximal d'effet d'une révocation de droits (`R02`, `R03`) :** `<SLA fraîcheur / révocation ou unknown>`
+- **Fraîcheur requise et délai maximal d'effet d'une révocation de droits (`RSK-R02`, `RSK-R03`) :** `<SLA fraîcheur / révocation ou unknown>`
 - **Exigences légales, réglementaires ou de rétention applicables :** `<identifiées à faire confirmer par L15/juridique — aucune conformité revendiquée sans attestation>`
 
 ---
 
 ## 7. Adéquation à l'IA et alternatives déterministes obligatoires (`EAP-02`, `7A`)
 
-> Tout mandat doit expliciter une **ligne de base déterministe / sans IA** (`P01`–`P06`) avant d'envisager une option prédictive, de recherche augmentée, générative ou agentique (`P07`–`P18`).
+> Tout mandat doit expliciter une **ligne de base déterministe / sans IA** (`P01`–`P06`) avant d'envisager une option prédictive, de recherche augmentée, générative ou agentique (`P07`–`P18`). Consulter les libellés canoniques dans `framework/catalogs/architecture-patterns/index.yaml`.
 
 | Tâche décomposée | Option déterministe / existante à éprouver en premier (`P01`–`P06`) | Option IA éventuellement envisageable (et condition de preuve) | Justification du recours ou non à l'IA |
 |---|---|---|---|
-| `<tâche 1>` | `<ex. P01 règles versionnées / P05 recherche lexicale filtrée>` | `<ex. aucune, ou P09 hybride si vocabulaire diverge>` | `<ce qui départage objectivement les deux>` |
+| `<tâche 1>` | `<ex. P01 / P02 / P05 — selon index.yaml>` | `<ex. aucune, ou P09 si vocabulaire diverge>` | `<ce qui départage objectivement les deux>` |
 
 - **Verdict préliminaire d'adéquation IA (proposé) :** `<non_recommandee_deterministe_suffit | a_comparer_contre_reference_sans_ia | suspendue_donnees_ou_droits_manquants>`
-- **Choix technologiques prématurés remis en question durant le cadrage :** `<ex. demande initiale d'agent/RAG/fournisseur recadrée sur le besoin et les preuves>`
+- **Choix technologiques prématurés remis en question durant le cadrage :** `<ex. demande initiale d'agent/RAG/fournisseur recadrée sur le besoin et les preuves, ou aucun>`
 
 ---
 
 ## 8. Risques préliminaires d'architecture (`7B`) et frontières de confiance
 
-| ID Risque (`7B`) | Scénario contextualisé au mandat | Frontière de confiance concernée | Autorité (`5L`) | Action préliminaire / Preuve exigée avant suite |
+| ID Risque (`RSK-*`) | Scénario contextualisé au mandat | Frontière de confiance concernée | Autorité (`5L`) | Action préliminaire / Preuve exigée avant suite |
 |---|---|---|---|---|
-| `<ex. R01 / R02 / R04 / DA01>` | `<actif, condition, événement, dommage>` | `<ex. Entra ID -> API -> Index>` | `<ex. L02, L15>` | `<contrôle ou preuve à obtenir>` |
+| `<ex. RSK-R01 / RSK-R02 / RSK-R04 / RSK-DA01>` | `<actif, condition, événement, dommage>` | `<ex. Entra ID -> API -> Registre droits -> Index>` | `<ex. L02, L15>` | `<contrôle ou preuve à obtenir>` |
 
 ---
 
@@ -130,7 +130,7 @@ source_design_ref: "docs/design/conception/7E/Gabarits/G01_Cadrage.md"
 ### 9.1 Synthèse Faits / Hypothèses / Inconnues
 - **Faits attestés :** `<liste courte avec réf. EV-xxx>`
 - **Hypothèses de travail (à vérifier) :** `<liste avec impact si fausse>`
-- **Inconnues explicites conservées :** `<ce qui manque sans être inventé>`
+- **Inconnues explicites conservées :** `<ce qui manque sans être inventé, ou aucune inconnue critique restante>`
 
 ### 9.2 Table des preuves (5 dimensions orthogonales)
 
@@ -140,21 +140,21 @@ source_design_ref: "docs/design/conception/7E/Gabarits/G01_Cadrage.md"
 
 ---
 
-## 10. Contradictions, trois questions décisives et confirmation humaine
+## 10. Contradictions, questions décisives ouvertes et confirmation humaine
 
 ### 10.1 Contradictions détectées (à arbitrer avant décision)
 - `<aucune détectée à ce stade, ou : Source A vs Source B -> autorité d'arbitrage 5L -> conclusion suspendue>`
 
-### 10.2 Trois questions qui pourraient inverser l'avis
-1. `<mesure manquante critique>`
-2. `<autorité ou droit d'accès à confirmer>`
-3. `<contrainte d'entreprise ou de classification décisive>`
+### 10.2 Questions décisives encore ouvertes (`0` à `3` maximum · `REV-R13`)
+> Lister **uniquement** les questions non résolues susceptibles de changer concrètement la décision ou l'architecture (**0 à 3 au plus**). Ne jamais inventer de question artificielle si le mandat est déjà suffisamment documenté.
+
+- `<aucune question décisive ouverte à ce stade — cadrage prêt pour confirmation humaine, OU 1 à 3 questions réelles avec responsable et impact>`
 
 ### 10.3 Conditions d'arrêt / escalade immédiate
-- Incident de sécurité ou divulgation active → arrêt immédiat et escalade `L15` / `L25`.
+- Incident de sécurité ou divulgation active → arrêt immédiat et escalade `L15` / `L25` (`RSK-R04`, `REV-R08`).
 - Finalité, population, erreur critique éliminatoire, classification ou autorité `L01`/`L02` indéterminée → le cadrage demeure `proposed` et aucun passage vers `compare-options` n'est autorisé.
 
 ### 10.4 Confirmation humaine obligatoire (ne jamais remplir automatiquement)
-- **Critère de remise (`PB-01`) :** le commanditaire sait expliquer le bénéfice attendu, l'erreur critique inacceptable, la ligne de base sans IA, les exclusions et les inconnues restantes.
+- **Critère de remise (`PB-01`) :** le commanditaire sait expliquer le bénéfice attendu, l'erreur critique inacceptable, la ligne de base sans IA, les exclusions et les éventuelles inconnues restantes.
 - **Décision humaine sollicitée (`L01` / `L22`) :** `pending` *(valeurs autorisées après décision explicite `TR24` : `approved_for_comparison` | `keep_existing_no_ai` | `needs_clarification` | `suspended`)*
 - **Décideur humain, acte `5L`, date ISO-8601 TZ et conditions :** `<à renseigner par l'autorité humaine>`
