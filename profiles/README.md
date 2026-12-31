@@ -12,8 +12,9 @@ Afin de lever définitivement l'ambiguïté réseau relevée en revue architectu
 
 | Axe (`execution_and_network_policy`) | `synthetic-manual` *(ici)* | `synthetic-agentic` *(ici)* | `enterprise-approved` *(hors dépôt public, `MVP-1C`)* |
 |---|---|---|---|
+| **`network_mode`** *(énumération normative `R06.1`)* | `offline` | `inference_only` (avec `pinned_inference_destinations` explicites par hôte) | Défini par politique privée qualifiée (`L10`) |
 | **`local_deterministic_execution`** | `allowed` (hors ligne, zéro LLM) | `allowed` (fichiers locaux synthétiques + futur CLI) | `allowed` (poste durci / CI interne approuvée) |
-| **`approved_model_inference_destinations`** | `forbidden` (aucun appel modèle) | `allowed_pinned_only` (hôte + modèle explicitement épinglés dans le rapport d'évaluation ; données synthétiques uniquement) | `allowed_qualified_only` (passerelle/endpoint interne qualifié `L10`/`L18` pour la classe exacte) |
+| **`approved_model_inference_destinations`** | `forbidden` (aucun appel modèle) | `allowed_pinned_only` (`network_mode: inference_only` + `pinned_inference_destinations` non génériques + épinglage hôte/modèle ; `notes` purement informatif) | `allowed_qualified_only` (passerelle/endpoint interne qualifié `L10`/`L18` pour la classe exacte) |
 | **`enterprise_system_connectivity`** | `forbidden` | `forbidden` | `governed_per_mandate` (lecture seule qualifiée `L02`/`L07`/`L10` ; jamais implicite) |
 | **`web_access`** | `forbidden` | `forbidden` *(aucun accès Web non restreint)* | `forbidden_by_default` (exceptions explicites hors données sensibles) |
 | **`arbitrary_external_tool_execution`** | `forbidden` | `forbidden` | `forbidden` (liste blanche d'outils qualifiés `AC15` / `L21` uniquement) |

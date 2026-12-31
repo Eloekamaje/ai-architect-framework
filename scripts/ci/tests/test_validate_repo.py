@@ -161,13 +161,70 @@ class TestProfileValidationR06(unittest.TestCase):
         errors = self._run()
         self.assertTrue(any("[PROFILE_HOST_WILDCARD]" in e for e in errors), errors)
 
-    def test_rejects_unrestricted_host_network_restriction_in_synthetic_agentic(self) -> None:
+    def test_rejects_legacy_free_text_network_restriction_reproduced_case(self) -> None:
+        """R06.1 reproduced negative test: free-text network_restriction must be rejected."""
         p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
         data = _read_yaml(p)
-        data["execution_and_network_policy"]["approved_model_inference_destinations"]["allowed_hosts"][0]["network_restriction"] = "unrestricted"
+        host = data["execution_and_network_policy"]["approved_model_inference_destinations"]["allowed_hosts"][0]
+        host["network_restriction"] = "Allow all outbound network traffic"
         _write_yaml(p, data)
         errors = self._run()
-        self.assertTrue(any("[PROFILE_HOST_NETWORK_INVALID]" in e for e in errors), errors)
+        self.assertTrue(any("[PROFILE_HOST_UNEXPECTED_FIELDS]" in e for e in errors), errors)
+
+    def test_rejects_permissive_host_network_mode_free_text_or_unknown(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        for bad_mode in ("Allow all outbound network traffic", "unrestricted", "allow_all", "offline", ""):
+            data = _read_yaml(p)
+            data["execution_and_network_policy"]["approved_model_inference_destinations"]["allowed_hosts"][0]["network_mode"] = bad_mode
+            _write_yaml(p, data)
+            errors = self._run()
+            self.assertTrue(
+                any("[PROFILE_HOST_NETWORK_MODE_INVALID]" in e for e in errors),
+                f"Expected rejection for host network_mode={bad_mode!r}, got {errors}",
+            )
+
+    def test_rejects_non_offline_network_mode_in_synthetic_manual(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-manual/profile.yaml"
+        for bad_mode in ("inference_only", "allow_all", "Allow all outbound network traffic"):
+            data = _read_yaml(p)
+            data["execution_and_network_policy"]["network_mode"] = bad_mode
+            _write_yaml(p, data)
+            errors = self._run()
+            self.assertTrue(
+                any("[PROFILE_NETWORK_MODE_INVALID]" in e for e in errors),
+                f"Expected rejection for synthetic-manual network_mode={bad_mode!r}, got {errors}",
+            )
+
+    def test_rejects_inconsistent_network_mode_in_synthetic_agentic(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        data = _read_yaml(p)
+        data["execution_and_network_policy"]["network_mode"] = "offline"
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_NETWORK_MODE_INVALID]" in e for e in errors), errors)
+        self.assertTrue(any("[PROFILE_CROSS_FIELD_CONFLICT]" in e for e in errors), errors)
+
+    def test_rejects_missing_or_permissive_pinned_inference_destinations(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        for bad_dests in ([], ["*"], ["https://*.example.invalid"], ["any"], ["Allow all outbound network traffic"]):
+            data = _read_yaml(p)
+            data["execution_and_network_policy"]["approved_model_inference_destinations"]["allowed_hosts"][0]["pinned_inference_destinations"] = bad_dests
+            _write_yaml(p, data)
+            errors = self._run()
+            self.assertTrue(
+                any("[PROFILE_PINNED_DESTINATIONS_INVALID]" in e for e in errors),
+                f"Expected rejection for pinned_inference_destinations={bad_dests!r}, got {errors}",
+            )
+
+    def test_informational_notes_are_not_parsed_normatively(self) -> None:
+        """Human-readable notes stay informational when machine-readable policy enums are valid."""
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        data = _read_yaml(p)
+        data["execution_and_network_policy"]["approved_model_inference_destinations"]["allowed_hosts"][0]["notes"] = (
+            "Informational prose only: static config validation is separate from runtime enforcement."
+        )
+        _write_yaml(p, data)
+        self.assertEqual(self._run(), [])
 
     def test_rejects_cross_field_conflict_forbidden_inference_with_destinations(self) -> None:
         p = self.tmp_root / "profiles/examples/synthetic-manual/profile.yaml"

@@ -77,6 +77,42 @@ REQUIRED_POLICY_AXES = {
     "arbitrary_external_tool_execution",
 }
 
+REQUIRED_POLICY_KEYS = {"network_mode"} | REQUIRED_POLICY_AXES
+
+ALLOWED_NETWORK_MODES = {"offline", "inference_only"}
+
+EXPECTED_NETWORK_MODE_BY_PROFILE = {
+    "synthetic-manual": "offline",
+    "synthetic-agentic": "inference_only",
+}
+
+ALLOWED_HOST_KEYS = {
+    "host_id",
+    "version_pin_required",
+    "model_id_pin_required",
+    "network_mode",
+    "pinned_inference_destinations",
+    "notes",
+}
+
+REQUIRED_HOST_KEYS = {
+    "host_id",
+    "version_pin_required",
+    "model_id_pin_required",
+    "network_mode",
+    "pinned_inference_destinations",
+}
+
+FORBIDDEN_DESTINATION_TOKENS = {
+    "*",
+    "any",
+    "all",
+    "unrestricted",
+    "allow_all",
+    "outbound",
+    "default",
+}
+
 ALLOWED_POLICY_STATUS_BY_PROFILE = {
     "synthetic-manual": {
         "local_deterministic_execution": {"allowed"},
@@ -360,21 +396,31 @@ def validate_profiles_r06(
                         f"classification level {lvl!r} must have external_transfer_allowed: false"
                     )
 
-        # 4. Five execution & network policy dimensions + strict enumerations + cross-field checks
+        # 4. Machine-readable network_mode + five execution & network policy dimensions + cross-field checks
         policy = data.get("execution_and_network_policy")
         if not isinstance(policy, dict):
             errors.append(f"[PROFILE_POLICY_MISSING] {rel}")
         else:
             policy_keys = set(policy.keys())
-            missing_keys = REQUIRED_POLICY_AXES - policy_keys
-            extra_keys = policy_keys - REQUIRED_POLICY_AXES
+            missing_keys = REQUIRED_POLICY_KEYS - policy_keys
+            extra_keys = policy_keys - REQUIRED_POLICY_KEYS
             if missing_keys:
                 errors.append(
-                    f"[PROFILE_POLICY_INCOMPLETE] {rel}: missing axes {sorted(missing_keys)}"
+                    f"[PROFILE_POLICY_INCOMPLETE] {rel}: missing keys {sorted(missing_keys)}"
                 )
             if extra_keys:
                 errors.append(
-                    f"[PROFILE_POLICY_UNKNOWN_AXES] {rel}: unexpected axes {sorted(extra_keys)}"
+                    f"[PROFILE_POLICY_UNKNOWN_AXES] {rel}: unexpected keys {sorted(extra_keys)}"
+                )
+
+            network_mode = policy.get("network_mode")
+            expected_mode = EXPECTED_NETWORK_MODE_BY_PROFILE.get(pdir.name)
+            if network_mode not in ALLOWED_NETWORK_MODES or (
+                expected_mode and network_mode != expected_mode
+            ):
+                errors.append(
+                    f"[PROFILE_NETWORK_MODE_INVALID] {rel}: network_mode={network_mode!r} "
+                    f"must be {expected_mode!r} (allowed enum: {sorted(ALLOWED_NETWORK_MODES)})"
                 )
 
             allowed_map = ALLOWED_POLICY_STATUS_BY_PROFILE.get(pdir.name)
@@ -393,10 +439,21 @@ def validate_profiles_r06(
                         f"not in allowed {sorted(allowed_map[axis])} for {pdir.name}"
                     )
 
-            # Cross-field inference checks
+            # Cross-field inference & machine-readable host policy checks (R06.1)
             inf = policy.get("approved_model_inference_destinations")
             if isinstance(inf, dict):
                 inf_status = inf.get("status")
+                if network_mode == "offline" and inf_status != "forbidden":
+                    errors.append(
+                        f"[PROFILE_CROSS_FIELD_CONFLICT] {rel}: network_mode='offline' "
+                        f"requires approved_model_inference_destinations.status='forbidden', found {inf_status!r}"
+                    )
+                if network_mode == "inference_only" and inf_status != "allowed_pinned_only":
+                    errors.append(
+                        f"[PROFILE_CROSS_FIELD_CONFLICT] {rel}: network_mode='inference_only' "
+                        f"requires approved_model_inference_destinations.status='allowed_pinned_only', found {inf_status!r}"
+                    )
+
                 if inf_status == "forbidden":
                     if inf.get("destinations"):
                         errors.append(
@@ -425,6 +482,21 @@ def validate_profiles_r06(
                             if not isinstance(host, dict):
                                 errors.append(f"[PROFILE_HOST_INVALID] {rel}: host entry must be mapping")
                                 continue
+                            host_keys = set(host.keys())
+                            unexpected_host_keys = host_keys - ALLOWED_HOST_KEYS
+                            if unexpected_host_keys:
+                                errors.append(
+                                    f"[PROFILE_HOST_UNEXPECTED_FIELDS] {rel}: host {host.get('host_id')!r} "
+                                    f"contains disallowed field(s) {sorted(unexpected_host_keys)} "
+                                    "(use machine-readable network_mode + pinned_inference_destinations; "
+                                    "informational text belongs in notes)"
+                                )
+                            missing_host_keys = REQUIRED_HOST_KEYS - host_keys
+                            if missing_host_keys:
+                                errors.append(
+                                    f"[PROFILE_HOST_FIELDS_MISSING] {rel}: host {host.get('host_id')!r} "
+                                    f"missing required field(s) {sorted(missing_host_keys)}"
+                                )
                             hid = host.get("host_id")
                             if not isinstance(hid, str) or not hid.strip() or "*" in hid or hid.lower() in {"any", "all"}:
                                 errors.append(
@@ -440,22 +512,41 @@ def validate_profiles_r06(
                                     f"[PROFILE_MODEL_PIN_MISSING] {rel}: host {hid!r} "
                                     "must set model_id_pin_required: true"
                                 )
-                            net_rest = host.get("network_restriction")
-                            net_norm = net_rest.strip().lower() if isinstance(net_rest, str) else ""
-                            is_unrestricted = (
-                                not net_norm
-                                or net_norm in {"none", "any", "full", "*", "unrestricted"}
-                                or (
-                                    "unrestricted" in net_norm
-                                    and "no unrestricted" not in net_norm
-                                    and "non-unrestricted" not in net_norm
-                                    and "not unrestricted" not in net_norm
-                                )
-                            )
-                            if is_unrestricted:
+                            host_mode = host.get("network_mode")
+                            if host_mode != "inference_only":
                                 errors.append(
-                                    f"[PROFILE_HOST_NETWORK_INVALID] {rel}: host {hid!r} "
-                                    "must declare a non-unrestricted network_restriction"
+                                    f"[PROFILE_HOST_NETWORK_MODE_INVALID] {rel}: host {hid!r} "
+                                    f"must set network_mode='inference_only', found {host_mode!r}"
+                                )
+                            pinned_dests = host.get("pinned_inference_destinations")
+                            if not isinstance(pinned_dests, list) or not pinned_dests:
+                                errors.append(
+                                    f"[PROFILE_PINNED_DESTINATIONS_INVALID] {rel}: host {hid!r} "
+                                    "must declare a non-empty pinned_inference_destinations list"
+                                )
+                            else:
+                                seen_dests: set[str] = set()
+                                for dest in pinned_dests:
+                                    if (
+                                        not isinstance(dest, str)
+                                        or not dest.strip()
+                                        or "*" in dest
+                                        or any(c.isspace() for c in dest)
+                                        or dest.strip().lower() in FORBIDDEN_DESTINATION_TOKENS
+                                    ):
+                                        errors.append(
+                                            f"[PROFILE_PINNED_DESTINATIONS_INVALID] {rel}: host {hid!r} "
+                                            f"has invalid or permissive destination {dest!r}"
+                                        )
+                                    elif dest in seen_dests:
+                                        errors.append(
+                                            f"[PROFILE_PINNED_DESTINATIONS_DUPLICATE] {rel}: host {hid!r} "
+                                            f"duplicates destination {dest!r}"
+                                        )
+                                    seen_dests.add(dest)
+                            if "notes" in host and not isinstance(host["notes"], str):
+                                errors.append(
+                                    f"[PROFILE_HOST_NOTES_INVALID] {rel}: host {hid!r} notes must be a string"
                                 )
 
         # 5. Agentic evaluation reporting requirements

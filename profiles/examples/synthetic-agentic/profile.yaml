@@ -24,6 +24,7 @@ data_constraints:
     d'entreprise ou de secrets vers l'hôte ou son fournisseur de modèle est interdit.
 
 execution_and_network_policy:
+  network_mode: "inference_only"
   local_deterministic_execution:
     status: "allowed"
     scope: "Lecture des catalogues/skills en lecture seule et écriture bornée au seul répertoire du mandat synthétique."
@@ -37,11 +38,17 @@ execution_and_network_policy:
       - host_id: "claude-code"
         version_pin_required: true
         model_id_pin_required: true
-        network_restriction: "Inference endpoint only; disable web fetch/search tools during mandate evaluation."
+        network_mode: "inference_only"
+        pinned_inference_destinations:
+          - "claude-code-native-inference-endpoint"
+        notes: "Informatif uniquement : désactiver les outils de navigation/recherche Web durant l'évaluation ; la validation statique ne remplace pas l'isolation runtime (C3/C4)."
       - host_id: "github-copilot-cli"
         version_pin_required: true
         model_id_pin_required: true
-        network_restriction: "Inference endpoint only; no unrestricted shell web access; note allowed-tools is non-blocking."
+        network_mode: "inference_only"
+        pinned_inference_destinations:
+          - "github-copilot-cli-native-inference-endpoint"
+        notes: "Informatif uniquement : allowed-tools n'est pas bloquant sur Copilot CLI ; la restriction réseau effective à l'exécution relève des couches C3/C4."
   enterprise_system_connectivity:
     status: "forbidden"
     scope: "Zéro connecteur SI d'entreprise, zéro accès cloud réel, zéro appel d'API métier."

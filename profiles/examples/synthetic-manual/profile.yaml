@@ -23,6 +23,7 @@ data_constraints:
     et servent uniquement à l'évaluation du framework.
 
 execution_and_network_policy:
+  network_mode: "offline"
   local_deterministic_execution:
     status: "allowed"
     scope: "Lecture/écriture dans un répertoire de mandat synthétique isolé et exécution hors ligne des validateurs locaux."
