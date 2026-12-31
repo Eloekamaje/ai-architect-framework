@@ -1,0 +1,19 @@
+﻿Activité;Capacité 14;Profil indicatif;Compétences de départ;Complément possible;Motif du complément;Expertise additionnelle selon 14;Playbooks;Gabarit;Priorité incident
+T01;Cadrer;SOL;S01;S02;Source contestée;ENT si une solution interne pourrait suffire;PB-01;G01;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T02;Décomposer le parcours;SOL;S02 S04;S03;Copie ou frontière de droit;DIST si des copies asynchrones changent le résultat;PB-02;G02;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T03;Évaluer la recherche;IA;S02 S07;S03 S04;Index protégé ou décalage de synchronisation;SEC si un titre ou un extrait est protégé;PB-04;G07;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T04;Borner une délégation;SOL;S01 S06;S03;Remise envisagée;RESP si une action a des effets sur une personne;PB-05;G12;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T05;Définir une référence;ENT;S02 S05 S11;S09;Règle à généraliser;SOL si les contextes diffèrent;PB-10;G03;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T06;Instruire une RFC;ENT;S02 S11;S09 S12;Révision d’une norme existante;REX si la révision requiert une contre-revue;PB-10 PB-07;G11;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T07;Comparer des options;IA;S01 S05;S07 S08;Résultats ou coûts comparables disponibles;AWS si une cible AWS est admise, FIN si les coûts départagent les candidats;PB-03;G08;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T08;Concevoir le repli;ENT;S04 S10;S03;Destination secondaire;OPS si le mode réduit est critique;PB-03 PB-02;G10;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T09;Mesurer les résultats;IA;S02 S07;S08;Critères métier satisfaits et coût à départager;RESP si une erreur critique est masquée par la moyenne;PB-06;G07;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T10;Revoir la réalisation;SOL;S02 S04;S09;Écart entre cible et réalisation;SEC si un flux diffère de la conception;PB-07 PB-09;G02;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T11;Préparer le service;OPS;S10;S04;Diagnostic autorisé après mesures urgentes;SEC si une exposition est soupçonnée;PB-09 PB-11;G10;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T12;Qualifier les données;DATA;S02 S03;S04;Dérivés ou destinataires multiples;SEC si finalité, droit ou destination change;PB-08;G06;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T13;Contester une architecture;SEC;S02 S09;S03;Remise de pièces ou portée contestée;REX si une hypothèse décisive est contestée;PB-07 PB-08;G06;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T14;Examiner la viabilité;OPS;S04 S08;S10;Coût du mode réduit;FIN si le coût dépend des reprises;PB-08 PB-09;G08;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T15;Préparer le comité;RESP;S11;S07;Chiffres contestés;IA si une réponse exacte en apparence est contestée;PB-07 PB-14;G09;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T16;Qualifier un changement;ENT;S02 S12;S07;Régression à mesurer;AWS si la révision touche une charge AWS;PB-12;G13;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+T17;Capitaliser une leçon;DATA;S12;S03;Partage envisagé;OPS si la leçon modifie les conditions de reprise;PB-14;G13;Incident suspecté ou déclaré, PB-11 et L25 prioritaires
+X01;Arbitrer le portefeuille;ENT;S01 S11;S08;Mandat transversal confirmé et coûts comparables;FIN si les engagements de portefeuille sont comparables;PB-13;G09;Incident suspecté ou déclaré, PB-11 et L25 prioritaires

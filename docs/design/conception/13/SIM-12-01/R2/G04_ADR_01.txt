@@ -1,0 +1,5 @@
+SIM-12-01 / R2 / ADR-01 · Proposition à examiner
+Conserver les hypothèses et exclusions du cadrage R1. Reporter le choix du moteur et proposer un protocole A+ contre B.
+Motif — L’attestation fictive EX-17 fait tomber B à 35 sur 40. C reste écartée pour omission critique. A reste sous le seuil. A+ est sans résultat.
+Réouverture — Jeu réservé relu, contrôles de droits et coûts complets vérifiés par segment. Réexaminer les cas perdus par rapport à A.
+Aucune signature. L22, L24 et L28 restent des actes distincts.

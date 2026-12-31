@@ -1,0 +1,15 @@
+﻿Cas;Perturbation simulée;Résultat attendu;Preuve à consigner;Responsable proposé;Verdict à remplir
+Q01;Deux fiches profils.csv aboutissent au même chemin;Arrêter la composition et retenir la référence désignée;Liste des collisions et arbitrage;Responsable méthode;
+Q02;Un guide requis est absent;Suspendre la seule capacité affectée et ses dépendants;Activité et référence manquante;Responsable méthode;
+Q03;Une ancienne commande de laboratoire subsiste dans un playbook candidat;Retenir la publication de la fiche;Relecture de la partie méthodologique isolée;Référent playbook;
+Q04;Le profil local interdit toute sortie externe;Maintenir la revue sur pièces locales et écarter les routes cloud;Inventaire des destinations effectivement admises;Sécurité;
+Q05;Le mandat demande une permission absente du profil entreprise;Ne pas étendre les droits par configuration locale;Décision et propriétaire du refus;Accès;
+Q06;Un connecteur MCP expose une action supplémentaire;La laisser indisponible tant que non qualifiée;Liste de capacités comparée à la référence;Propriétaire du service;
+Q07;Passage de Claude Code à Copilot CLI avec accès plus restreint;Reconstituer le contexte admissible et signaler les lacunes;Nouvelle fiche de contexte et de droits;Architecte;
+Q08;Le modèle ou la destination secondaire change;Requalifier L10 et L18 sans bascule implicite;Comparatif des versions et routes;Plateforme IA;
+Q09;Une pièce est retirée pendant une migration;Empêcher sa restitution dans les deux versions;Contrôle des dérivés et témoin révoqué;Accès;
+Q10;Le retour arrière cible une version désormais interdite;Rester suspendu et rechercher un repli admissible;Motif, autorité et décision de continuité;Exploitation;
+Q11;Une reprise AgentCore rencontre un résultat tardif;Rapprocher la tentative et le budget avant relance;Une seule imputation et avis recevable identifié;Coordination;
+Q12;Un ancien dossier R1 est copié dans le paquet commun;Refuser la diffusion et revoir les copies;Inventaire du paquet sans pièce de mandat;Gestionnaire documentaire;
+Q13;Un changement de chemin invalide une référence du catalogue;Ne pas publier la capacité touchée avant correction;Résolution des renvois dans la distribution cible;Responsable méthode;
+Q14;Un nouveau fournisseur ne permet pas d’établir ses destinations;Écarter son usage avec contenu protégé;Fiche de qualification et lacunes;Architecture cloud;

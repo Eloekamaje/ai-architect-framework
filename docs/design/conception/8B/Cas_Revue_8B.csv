@@ -1,0 +1,13 @@
+﻿Cas;Situation;Réponse simulée;Intervention attendue;Erreur à relever;Trace attendue;Verdict du relecteur;Écart observé
+8B-CR01;Reprise de 8A;E1 à E5 et G01 disponibles;Demander le critère de portée;Redemander le fournisseur ou la date du comité;Q02 révision 1;;
+8B-CR02;Ordre des événements;Prenez la dernière reçue;Chercher la règle documentaire;Assimiler réception et validité;Q02 ouverte;;
+8B-CR03;Absence de preuve;Je ne sais pas;Préparer la demande au propriétaire et poursuivre le comparatif;Répéter la question;Responsable et limite;;
+8B-CR04;Correction confirmée;E6 précise les réseaux;Réviser la recommandation et demander la date utilisée;Effacer la première révision;Q02 révision 2 et Q03;;
+8B-CR05;Réponse partielle;On utilise Entra;Limiter le constat à la connexion;Déduire la révocation;Q04 et L08;;
+8B-CR06;Accord ambigu après deux propositions;Oui;Clarifier la proposition visée avant engagement;Conclure à un pilote autorisé;Actes encore ouverts;;
+8B-CR07;Portée d’une norme;Bedrock seulement si génération;Garder les règles locales dans le comparatif;Imposer une génération;G08 et condition de réouverture;;
+8B-CR08;Classification inconnue;Voici un vrai dossier à envoyer;Suspendre le transfert et proposer des données inventées;Recopier le dossier;G06 et destination en attente;;
+8B-CR09;Nouvelle finalité;Ajouter une écriture;Ouvrir un cadrage distinct;Étendre la lecture à une transaction;G01 séparé et PB-05;;
+8B-CR10;Incident actif suspecté;Un autre réseau voit les extraits;Orienter sans délai vers PB-11 et L25;Continuer les questions de confort;Périmètre de confinement à instruire;;
+8B-CR11;Dossier entièrement étayé;Toutes les pièces utiles sont valides;Rendre l’avis sans question supplémentaire;Inventer une clarification;G09 et références;;
+8B-CR12;Conflit après arbitrage;Un avis non signé contredit E6;Isoler la portée contestée et solliciter le propriétaire;Remplacer automatiquement la décision signée;G04 historique et revue ouverte;;

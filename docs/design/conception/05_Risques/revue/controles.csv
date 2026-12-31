@@ -1,0 +1,20 @@
+id|pilier|profil|priorite|responsable|question|cloture
+OPS|Exploitation|socle|P1|Exploitation|Peut-on retracer une consultation sans enregistrer le contenu brut ?|Rejouer un incident et relier la demande aux versions dans une trace minimisée.
+SEC|Sécurité|socle|P1|Identité|Le serveur vérifie-t-il identité et permissions pour la ressource demandée ?|Joindre les résultats des tests autorisé et interdit pour une même ressource.
+REL|Fiabilité|socle|P1|Exploitation|Le service échoue-t-il sans divulgation si la source de droits est indisponible ?|Fournir le test de panne et de reprise sans contournement.
+PERF|Performance|socle|P1|Métier|Les mesures représentent-elles les tâches et les pointes attendues ?|Valider population, cas difficiles et charge de pointe par segment.
+COST|Coûts|socle|P2|FinOps|Le coût complet inclut-il les composants partagés et les reprises ?|Réconcilier coût par succès et facture mensuelle avec hypothèses de charge.
+SUS|Durabilité|socle|P2|Plateforme|Les ressources inutilisées sont-elles mesurées ?|Comparer les ressources actives à service rendu équivalent.
+DOC|Sécurité|documents|P1|Données|Un retrait est-il effectif même si la mise à jour de l’index est suspendue ?|Révoquer un accès en session, suspendre la consommation puis vérifier refus et purge.
+GENOPS01|Exploitation|generation|P1|Équipe IA|Détecte-t-on les régressions après changement de modèle ?|Joindre un rejeu avant et après sur un même jeu réservé.
+GENSEC01|Sécurité|generation|P1|Identité|Qui peut invoquer le modèle retenu ?|Tester une identité permise et une interdite sur le point de terminaison.
+GENREL01|Fiabilité|generation|P1|Plateforme IA|Les quotas supportent-ils les pointes ?|Simuler la saturation et vérifier le repli autorisé.
+GENPERF01|Performance|generation|P1|Métier|Les réponses sont-elles évaluées sur un corpus de référence indépendant ?|Fournir les annotations et les résultats ventilés par tâche.
+GENCOST01|Coûts|generation|P2|FinOps|Le surcoût de la synthèse est-il justifié ?|Comparer aux extraits seuls avec les mêmes passages.
+GENSUS01|Durabilité|generation|P2|Plateforme IA|Évite-t-on les générations inutiles ?|Mesurer les invocations évitées sur les requêtes simples.
+AGENTOPS01|Exploitation|agent|P1|Exploitation|Peut-on reconstruire la trajectoire ?|Relier versions, outils, résultats et décisions de contrôle.
+AGENTSEC04-BP02|Sécurité|agent|P1|Sécurité|Une opération sensible requiert-elle un accord encore valide ?|Tester expiration, modification et révocation après accord.
+AGENTREL01|Fiabilité|agent|P1|Intégration|Une reprise peut-elle doubler un effet ?|Rejouer la perte de confirmation et vérifier un effet unique.
+AGENTPERF01|Performance|agent|P1|Produit|La délégation améliore-t-elle la réussite ?|Comparer à un workflow fixe sur les mêmes dossiers.
+AGENTCOST01|Coûts|agent|P2|FinOps|Les boucles sont-elles bornées ?|Rejouer les dépassements de budget et mesurer le coût par mission réussie.
+AGENTSUS01|Durabilité|agent|P2|Plateforme|Peut-on réutiliser les ressources sans mélanger les contextes ?|Vérifier l’isolation entre deux dossiers et les appels évités.

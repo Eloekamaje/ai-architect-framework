@@ -1,0 +1,5 @@
+SIM-12-01 · R2 · Jour 2 · Projet révisé
+Décision demandée — Reporter la sélection et examiner le protocole de comparaison entre A+ et B.
+Changement depuis R1 — B réussit 35 exceptions sur 40 après rectification de EX-17. Le taux de 87,5 % échoue au seuil de 90 %. La moyenne de 94,17 % ne lève pas cet écart.
+Calcul de sensibilité — 160 CAD pour 12 succès supplémentaires donnent 13,33 CAD par succès net. Ce calcul reste indicatif. Le champ économique réservé aux variantes admissibles est sans objet dans G08.
+Suites — Relecture métier et comparaison appariée à préparer. Les contrôles d’accès restent ouverts. Aucun pilote, budget, envoi ou choix de modèle autorisé.

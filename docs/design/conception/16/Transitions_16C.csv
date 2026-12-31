@@ -1,0 +1,27 @@
+﻿ID;Objet;Départ;Événement;Garde;Arrivée;En cas de refus;Trace spécifique en complément de 11B
+TR01;Mandat;Absent;Demande reçue;Identité et périmètre de saisie admis, création conjointe du mandat, de la révision initiale et de la demande;En cadrage;Ne pas enregistrer le contenu;I01 et référence de demande
+TR02;Mandat;En cadrage;Périmètre confirmé;L01 documenté et révision identifiée;Actif;Demander la précision décisive;Révision et exclusions
+TR03;Mandat;Actif;Relève proposée;Repreneur désigné et fiche admissible;En relève;Maintenir le titulaire;I11 et lots en attente
+TR04;Mandat;En relève;Relève acceptée;L05 daté et droits propres vérifiés, lots autonomes suspendus pour réexamen L21;Actif;Suspendre le transfert de responsabilité;I11 et titulaire effectif
+TR05;Mandat;En relève;Relève refusée;Maintien du titulaire confirmé;Actif;Saisir le responsable du mandat;I11 et motif du refus
+TR06;Mandat;Actif;Clôture demandée;Tous les lots clos, charges rapprochées et réserves attribuées;Clos;Maintenir le suivi;G13 et date de clôture
+TR07;Lot;Absent;Question isolée;Mandat actif, lot unique et destinataire identifié;Proposé;Revenir au plan;I01 et compétence versionnée
+TR08;Lot;Proposé;Charge demandée;Version attendue, prérequis et TR18 validés ensemble, mandat actif et révision courante;Réservé;Différer et relire le solde;I02 et réservation
+TR09;Lot;Réservé;Remise autorisée;Mandat actif, L02 si remise, L03 pour REX, G12 et L21 si autonome, TR14 simultanée, révision courante et réservations encore engagées;En cours;Retenir le lot et les pièces;I03 I05 et tentative
+TR10;Lot;En cours;Retour reçu;Tentative courante et TR15 simultanée;Reçu;Isoler le retour;I07 et état des preuves
+TR11;Lot;Reçu;Rapport examiné;Droits courants, preuves ou lacunes explicites, toutes réservations de la demande soldées par TR20;Clos;Suspendre la restitution;I09 et limites conservées
+TR12;Lot;Proposé ou Réservé ou En cours ou Reçu;Accusé absent, retrait, relève ou incident, source hors périmètre ou demande d’arrêt;Lot dépendant identifié, TR16 si tentative en cours;En suspens;Si portée inconnue isoler les branches potentiellement touchées;I08 ou I11 et L25 si incident
+TR13;Lot;En suspens;Nouvel examen demandé;Tentative antérieure terminée ou absente, réservation soldée ou absente, nouvelle demande distincte, droits revus et L26 si incident métier, admission préalable de toute nouvelle source et nouvelle remise si requise;Proposé;Conserver la suspension;État rapproché et autorité de reprise
+TR14;Tentative;Absente;Ordre remis;TR09 simultanée et aucune autre tentative active ou incertaine du lot;En cours;Bloquer le nouvel ordre;I05 et référence de tentative
+TR15;Tentative;En cours;Retour final;Origine, tentative et révision concordantes, TR10 simultanée;Terminée;Isoler le retour et rapprocher son origine;I07 et charge déclarée
+TR16;Tentative;En cours;Accusé manquant ou arrêt demandé ou source hors périmètre;TR12 engagée ou lot déjà suspendu;Incertaine;Rapprocher sans relancer;Instant de dernière observation
+TR17;Tentative;Incertaine;État du harnais rapproché;Preuve de fin ou d’arrêt et résultat tardif isolé;Terminée;Interdire une nouvelle tentative;I07 et preuve de fin
+TR18;Réservation;Absente;Engagement proposé;L16, demande unique, solde courant suffisant et TR08 simultanée;Engagée;Différer sans débit;I02 et solde avant et après
+TR19;Réservation;Engagée;Consommation intermédiaire;Cumul vérifié sans double imputation;Engagée;Conserver le montant engagé et rapprocher;Consommé et engagement restant
+TR20;Réservation;Engagée;Fin ou abandon confirmé;Tentative terminée ou absence de départ attestée, charge finale rapprochée, lot non réservé au moment du solde, TR12 préalable si abandon avant départ;Soldée;Ne libérer aucun reliquat incertain;I02 I07 et reliquat libéré
+TR21;Lot;En suspens;Retour tardif examiné;Tentative terminée, même révision recevable, droits et auteur revus, L26 si incident métier, même lot et tentative attestée, retour non encore intégré, révision toujours courante et aucune tentative ultérieure;Reçu;Conserver le retour isolé;I07 et justification de recevabilité
+TR22;Lot;Proposé ou En suspens;Abandon motivé;Aucune tentative en attente, réservation soldée ou absente, lacune attribuée, aucune charge incertaine;Clos;Maintenir le suivi;Motif sans validation du contrôle manquant
+TR23;Décision;Absente;Proposition documentée ou avis consolidé;Périmètre, réserves et autorité attendue identifiés;Proposée;Demander les éléments manquants;I09 et référence G04
+TR24;Décision;Proposée;Acte reçu;Autorité habilitée, version et portée exactes, acte daté, visa vérifiable et issue explicite;Statuée;Maintenir la proposition;I09 et issue acceptée, rejetée ou reportée
+TR25;Décision;Statuée;Remplacement confirmé;Nouvel acte valide désignant cette décision et sa portée;Remplacée;Conserver le statut et signaler le réexamen;Référence du successeur et historique
+TR26;Mandat;Actif;Nouvelle révision soumise;Titulaire habilité, parent courant et version attendue concordants, périmètre inchangé, configuration admissible et lots antérieurs clos ou suspendus;Actif;Préserver la proposition concurrente hors version courante et exiger un rapprochement;I01 et I09, ancien et nouveau pointeurs, auteur, motif et réserves

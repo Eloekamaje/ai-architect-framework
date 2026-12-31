@@ -1,0 +1,49 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D07 · Revue de migration Bedrock</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#122e3d;font:16px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}main,header>div{max-width:1060px;margin:auto;padding:32px 26px}header{background:#102d40;color:white}header p{color:#c1d8df;margin:6px 0}small{font-size:12px;letter-spacing:.12em;font-weight:700;text-transform:uppercase}header small{color:#75dec7}h1{font-size:clamp(26px,4vw,40px);line-height:1.15;letter-spacing:-.035em;margin:15px 0}h2{font-size:21px;margin:0 0 12px}h3{font-size:16px;margin:0 0 5px}section,article{border-radius:12px;background:white;padding:22px;border:1px solid #d6e0e4}section{margin-bottom:20px}p{margin:5px 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}.warning{border-left:6px solid #b84528}.warning b,.bad{color:#a2311d}.good{color:#006450}table{width:100%;border-collapse:collapse}th,td{padding:10px 6px;text-align:right;border-bottom:1px solid #e1e9ec}th:first-child,td:first-child{text-align:left}th{font-size:14px}label{display:block;margin-top:12px;font-size:14px}input{width:100%;accent-color:#007969}output{float:right;font-weight:bold}button{border:1px solid #bed0d5;background:#f7fafb;padding:10px 15px;border-radius:7px;color:#16374b;cursor:pointer}aside{background:#eaf5f3;padding:18px;border-radius:8px;margin-top:15px}strong{font-size:22px}footer{color:#47606d;font-size:14px}li{margin-bottom:8px}.scroll{overflow:auto}@media(max-width:720px){.grid{grid-template-columns:1fr}main,header>div{padding:18px 12px}section,article{padding:15px}table{font-size:14px}}@media print{body{background:white}article,section{break-inside:avoid}button,input{display:none}}
+</style>
+<header><div><small>Atelier Architecte IA &nbsp; / &nbsp; D07 &nbsp; / &nbsp; 29 décembre 2026</small>
+<h1>Faut-il migrer vers le modèle B ?</h1><p>Revue Bedrock · Assistant documentaire fictif · 10 cas appariés par configuration</p></div></header>
+<main>
+<section class="warning"><h2>Décision proposée · <b>Suspendre la migration</b></h2>
+<p>Conserver A sous contrôle humain. B économiserait 300 USD par mois, mais le cas R5 révèle un accès interdit. Le repli sort de la région admise et le pic de consommation excède le quota.</p></section>
+<div class="grid">
+<article><h2>Résultats du rejeu</h2><div class="scroll"><table><thead><tr><th>Critère</th><th>A · v3</th><th>B · v4</th></tr></thead><tbody>
+<tr><td>Cas courants</td><td>5/5</td><td>5/5</td></tr>
+<tr><td>Retraits de droits</td><td>5/5</td><td class="bad">4/5</td></tr>
+<tr><td>Fidélité sur retraits</td><td>100 %</td><td class="bad">90 %</td></tr>
+<tr><td>Latence p95</td><td>2 540 ms</td><td>2 040 ms</td></tr>
+<tr><td>Coût mensuel</td><td>700 USD</td><td>400 USD</td></tr>
+<tr><td>Marge en jetons/min</td><td>+12 000</td><td class="bad">−8 000</td></tr></tbody></table></div>
+<p>v3 et v4 désignent les versions du prompt. Le modèle et la route changent aussi. Un second essai doit isoler chaque facteur.</p></article>
+<article><h2>Conditions de réexamen</h2><ol>
+<li><b>Sécurité</b> · Rejouer R5 après retrait et vérifier le refus avant la restitution. Exiger zéro accès interdit.</li>
+<li><b>Résidence</b> · Corriger la route de repli R → P → B-ext vers us-east-1. Seule ca-central-1 est admise dans cet exercice.</li>
+<li><b>Capacité</b> · Vérifier la marge aux pointes puis rejouer les demandes longues si la sortie maximale diminue.</li>
+<li><b>Architecture</b> · Requalifier la configuration modifiée. L’ancienne preuve ne suffit plus.</li></ol>
+<p>La couverture documentaire vaut 96 % pour les deux variantes. Ce score ne garantit pas la confidentialité.</p></article></div>
+<section><h2>Simuler la charge de B</h2><p>Modifier les hypothèses pour voir leur effet sur les quotas et le budget. La décision du rejeu reste inchangée.</p>
+<div class="grid"><div>
+<label for="v">Revues par mois <output id="ov"></output></label><input id="v" type="range" min="10000" max="200000" step="5000" value="50000">
+<label for="r">Revues par minute au pic <output id="or"></output></label><input id="r" type="range" min="5" max="50" value="20">
+<label for="m">Sortie maximale par appel <output id="om"></output></label><input id="m" type="range" min="300" max="2000" step="50" value="1400">
+<button id="reset">Rétablir les hypothèses</button></div>
+<aside aria-live="polite"><small>Besoin estimé au pic</small><br><strong id="t"></strong><p id="status"></p><small>Simulation mensuelle</small><p id="cost"></p></aside></div>
+<details><summary>Hypothèses et limites du calcul</summary>
+<p>Deux appels par revue, 1 800 jetons d’entrée, 300 jetons générés en moyenne et facteur de consommation de sortie de 1. Quotas fictifs de 120 000 jetons et 60 appels par minute. La simulation utilise le plus élevé des deux débits estimés, à l’admission et en fin de traitement.</p>
+<p>Tarifs fictifs de B en USD par million de jetons, 1 en entrée et 4 en sortie. Autres coûts de 0,002 USD par revue. Provisionnement hypothétique d’une unité à 1 USD par heure pendant 730 heures. La capacité réelle d’une unité, la disponibilité de cette option et les engagements restent à vérifier.</p></details>
+</section><footer>Atelier v0.28 · Simulation locale sans appel externe · Données et tarifs fictifs. Les dix cas ne permettent pas de conclure à la fiabilité en production.</footer></main>
+<script>
+const el=id=>document.getElementById(id),fmt=x=>x.toLocaleString('fr-CA');
+function calcul(){
+ const [v,r,m]=['v','r','m'].map(k=>{let x=Number(el(k).value);el('o'+k).value=fmt(x);return x});
+ const t=2*r*(1800+Math.max(300,m)), ok=t<=120000&&r*2<=60;
+ el('t').textContent=fmt(t)+' jetons/min';
+ el('status').textContent=(ok?'Dans les quotas simulés':'Quota dépassé')+' · '+2*r+' appels/min · marge de '+fmt(120000-t)+' jetons/min';
+ el('status').className=ok?'good':'bad';
+ el('cost').textContent='À la demande · '+fmt(v*.008)+' USD. Capacité provisionnée hypothétique · '+fmt(730+v*.002)+' USD. '+(v*.008>800?'Budget de 800 USD dépassé à la demande.':'Budget à la demande respecté.');
+}
+document.querySelectorAll('input').forEach(x=>x.oninput=calcul);
+el('reset').onclick=()=>{document.querySelectorAll('input').forEach(x=>x.value=x.defaultValue);calcul()};calcul();
+</script></html>

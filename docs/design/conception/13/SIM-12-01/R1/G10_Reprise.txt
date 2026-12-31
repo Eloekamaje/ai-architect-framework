@@ -1,0 +1,5 @@
+SIM-12-01 · Fin de séance du jour 1
+Dernière version de travail R1. Même titulaire supposé. Vérifier à nouveau l’identité, la finalité, le périmètre de fichiers et les chemins de traitement du nouvel outil.
+Lire G01 puis G08 et G09 dans R1 si ces pièces sont admises. Source initiale du comparatif dans le chapitre 12, campagne fictive SIM-12-01.
+Reprendre au contrôle des exceptions avec le métier. Distinguer une correction de notation de la modification d’une règle. Ne pas remplacer R1. Aucune session, délégation, information de connexion ou donnée réelle à transférer.
+Reste ouvert — Effet du glossaire, droits après retrait, traces et repli. Aucun travail en cours à relancer.

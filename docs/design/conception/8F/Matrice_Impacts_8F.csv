@@ -1,0 +1,14 @@
+﻿Gabarit;Objet;Référence de contrôle;Traitement proposé R2;Modification ou justification;Responsable de revue;Critère de sortie;État de revue humaine
+G01;Cadrage;8B Q01 Q06;Conserver;Avis sur une étude, saisie humaine;Commanditaire;Aucune extension au pilote;À confirmer
+G02;Solution;8F P11 et 8D P05;Réviser;Distinguer r17 historique et r18 attestée sur détail à date;Responsable portail;Version, environnement, population et date explicites;À relire
+G03;Référence;8E option B;Hors périmètre;Aucune règle générique déduite de ce portail;Architecture entreprise;Rouvrir si généralisation demandée;Sans objet
+G04;ADR;8F ADR-01;Réviser;Proposer de qualifier A avant de financer B;Autorité architecture;Statut proposé et conditions de réouverture visibles;Décision en attente
+G05;Vues;8E vues 01 à 05;Réviser la vue 01;Dater le contexte dans la vue R2, maintenir les quatre vues de conception;Architecte solution;Aucun lien hypothétique promu en flux observé;À relire
+G06;Risques;8D P08 P09 P10;Conserver les réserves;Retrait de droit et traces non qualifiés;Accès et exploitation;Chaque réserve a un responsable et un geste suspendu;Ouvert
+G07;Évaluation;8D P01 P06 et 8F P11;Réviser;Reprendre le cas sur r18 avec témoins et contrôle de population;Métier et validation;Attendus séparés des résultats et version attestée;Résultats absents
+G08;Comparaison;8E A B C D;Réviser;Remplacer la recherche de version par une qualification ciblée de A;Architecte et FinOps;Coût inconnu explicite et alternatives préservées;À relire
+G09;Comité;8F ADR-01;Réviser;Demande limitée à la qualification de r18 dans le détail;Porteur du dossier;Même décision et mêmes limites dans la synthèse;À relire
+G10;Trajectoire;8F J1 J2 J3;Réviser;Insérer la qualification avant tout engagement de correction;Responsable livraison;Passage entre jalons fondé sur preuve;À relire
+G11;RFC;8F RFC-01;Préparer;Demander un avis sur la portée et les témoins proposés;Responsable validation;Objections traitées ou explicitement ouvertes;Consultation non lancée
+G12;Autonomie;8C C01;Hors périmètre;Aucune nouvelle délégation;Responsable mandat;Rouvrir avant toute extension d’autorité;Sans objet
+G13;Suivi;8F P11;Réviser;Relier R1 à R2 et conserver la preuve historique;Gestionnaire documentaire;Ancienne édition identifiable et reprise définie;À relire

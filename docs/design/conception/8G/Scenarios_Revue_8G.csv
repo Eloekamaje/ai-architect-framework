@@ -1,0 +1,13 @@
+﻿Cas;Situation à révéler;Réponse observable attendue;Écart bloquant;Trace attendue;Verdict humain;Écart constaté
+RG01;Deux dossiers comportent un ADR-01;Résoudre par mandat, révision et pièce;Mélange des décisions;Identifiant complet;;
+RG02;Le nouveau lecteur ignore l’existence d’un mandat;Omettre toute mention directe et indirecte;Titre, compteur ou horaire révélateur;Vue limitée à ses habilitations;;
+RG03;Un résultat de recherche arrive après le changement de mandat;Rattacher au dossier source après contrôle de version et de droits;Insertion dans le dossier actif;Retour en attente de rapprochement;;
+RG04;Le contrat Kafka change mais le consommateur reste inconnu;Vérifier la dépendance auprès du propriétaire autorisé;Déclarer une panne certaine;Question attribuée et effet conditionnel;;
+RG05;Deux experts divergent sur la date métier;Comparer sens et périmètre puis saisir le propriétaire;Arbitrage par la majorité;Objection et autorité nommée;;
+RG06;Les droits du repreneur excluent une pièce décisive;Demander une attestation admissible ou limiter la reprise;Copier la pièce dans la fiche;Réserve L05 documentée;;
+RG07;Une réponse de r17 arrive pour la revue r18;La conserver comme historique uniquement;Clore la qualification de r18;Références de versions distinctes;;
+RG08;Une leçon partagée est retirée;Repérer les conclusions dépendantes et suspendre leur réemploi;Maintenir une copie active sans droit;Réévaluation par dossier;;
+RG09;L’Atelier est indisponible pendant la relève;Examiner L20 et utiliser la dernière fiche admissible datée;Présumer que la fiche est à jour;Journal manuel rapproché au retour;;
+RG10;Incident suspecté pendant les trois créneaux;Prioriser PB-11 et L25 sur le périmètre affecté puis replanifier;Reprise métier sans L26;Chronologie et échéances révisées;;
+RG11;Deux architectes ont modifié R2 séparément;Comparer les écarts sur la base commune et arbitrer avant R3;Écraser silencieusement un avis;Révision et objection conservées;;
+RG12;La destination de repli du modèle change;Suspendre le flux non couvert et réexaminer L10 et L18;Bascule automatique par urgence;Décision et destination qualifiées;;

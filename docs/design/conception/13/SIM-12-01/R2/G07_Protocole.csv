@@ -1,0 +1,6 @@
+﻿Contrôle;Responsable proposé;Condition de comparaison;Sortie attendue;Verdict
+Corpus;Métier;Séparer réglage du glossaire et jeu réservé, retirer les doublons;Versions, attendus et exceptions relus;À instruire
+Recherche;Validation;Même population et mêmes droits, conserver A comme témoin;Résultats individuels appariés A, A+ et B par segment;À instruire
+Sécurité;Accès;Témoin autorisé et témoin révoqué avant ouverture;Aucune restitution interdite y compris extraits;À instruire
+Coûts;FinOps;Même période, inclure maintenance du glossaire et revue humaine;Coût complet et gain net sur les options admissibles;À instruire
+Contre-revue;REX;Paquet neutre autorisé et premier avis avant lecture de la préférence;Réserves attribuées et critère de réouverture;À instruire

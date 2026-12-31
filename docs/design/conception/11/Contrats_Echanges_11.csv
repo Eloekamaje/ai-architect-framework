@@ -1,0 +1,13 @@
+﻿Contrat;Émetteur;Destinataire;Objet minimal en plus du contexte commun;Réponse recevable;Refus ou incertitude;Références 5K;Actes 5L à examiner;Témoin de revue
+I01;Architecte;Coordination;Décision et périmètre;Plan proposé et lot identifié;Retour au cadrage;K01;L01;Ajout d’une écriture
+I02;Coordination;Responsable de capacité;Demande unique, plafond et charge estimée;Réservation datée et solde;Différer avant réessai;K16;L16;Deux demandes simultanées et un doublon
+I03;Coordination;Autorité habilitée;Identité, opération, classe, objet, cible et échéance;Autorisation bornée;Suspendre le geste précis;K02 K07 K10;L02 L07 L10 L21;Destination inconnue
+I04;Adaptateur;Source entreprise;Référence, projection minimale et version;Constat daté avec couverture;Distinguer refus, absence et indisponibilité;K07 K09;L07 L09;Notification tardive
+I05;Gestion des preuves;Expert ou relecteur;Bordereau et extrait admissible;Accusé limité au lot;Retenir avant remise;K02 K03;L02 L03;Préférence dans le titre
+I06;Coordination;Sélection de modèle;Tâche, classe, version, budget et destinations;Profil qualifié ou voie sans modèle;Aucune bascule implicite;K10 K18;L10 L18;Retrait du profil
+I07;Environnement autorisé;Coordination;Tentative, provenance et charge;Avis recevable ou isolé;Rapprocher avant nouvelle tentative;K04 K16;L04 L16 L21;Retour après relève
+I08;Autorité des accès;Gestion des preuves;Retrait et instant effectif;Dérivés écartés et inconnues attribuées;Suspendre les restitutions dépendantes;K08;L08;Retrait avant ouverture
+I09;Coordination;Décideur;Options, preuves, avis séparés et réserves;Projet puis acte distinct;Maintenir le statut proposé;K03 K04;L03 L04 L22;Accord ambigu
+I10;Atelier;Exploitation;État, durée, volume et motif;Trace admissible;Suspendre si trace obligatoire indisponible;K15;L15;Collecteur partagé indisponible
+I11;Titulaire;Repreneur;Fiche expurgée, solde et révision;Relève acceptée et portée datée;Maintenir le titulaire ou arbitrer;K05 K20;L05 L20 L21;Droits plus étroits
+I12;Rapporteur;Mémoire autorisée;Leçon expurgée, portée et échéance;Référence sous conditions;Conserver dans le seul mandat admissible;K06 K19;L06 L19;Retrait du partage

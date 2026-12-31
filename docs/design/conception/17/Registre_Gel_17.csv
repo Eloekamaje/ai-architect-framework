@@ -1,0 +1,11 @@
+﻿ID;Perspective;Constat sur 0.61;Réponse documentaire 0.62;Condition à vérifier;Référent proposé;Statut
+F01;Logiciel;AC01 et AC13 exigent une nouvelle révision sans transition de mandat correspondante;TR26 et règle atomique en 16C;Une seule R2 courante, R1 conservée et conflit intact;Architecture logicielle;À rejouer
+F02;Agentique;La demande de source supplémentaire de 15E ne déclenche pas TR12;TR12 TR16 TR13 et AC19;Aucun accès anticipé ni double engagement;Coordination;À rejouer
+F03;Entreprise;Le profil local omet S05 exigée par T07 pour préparer G08;16E donne accès aux fiches manuelles selon besoin;T07 mobilise S01 et S05 sans délégation technique;Responsable méthode;À confirmer
+F04;Utilisateur;EX-17 manque de portée et de validité explicites;Fiche séparée et AC13 AC20;Distinguer les avis à 10 h et à 13 h;Métier GP;À rejouer
+F05;AWS;AC06 retire un modèle absent du profil local;Deux états fictifs distincts du profil local;Aucun appel ou repli implicite;Plateforme IA;À rejouer
+F06;Sécurité;I10 requiert deux instants et la restitution reste confondue avec un accusé;16B Trace et Remise, AC22;Reconstituer le retrait tardif et garder la réserve sur le dérivé;Sécurité;À rejouer
+F07;Logiciel;Abandon avant départ insuffisamment explicite;TR20 TR22 et AC21;Aucun ordre tardif accepté après libération;Coordination;À rejouer
+F08;Entreprise;Les décisions 16-01 à 16-04 sont proposées;Conserver quatre arbitrages distincts;Identifier décideur, portée et date de chaque acte;Autorité L22;Ouvert
+F09;Utilisateur;Le scénario GP ne valide pas tous les mandats de 36706;Conserver le cas MC-01 de 9E et la réserve 5M;Rapprochement avec le texte numéroté et revue métier des deux domaines;Responsable du mandat;Ouvert
+F10;AWS;Inventaire sans preuve d’applicabilité par charge;Conserver 7C 7F et 10C;Revue datée de la configuration retenue, des destinations et des replis;Référent AWS;Avant extension

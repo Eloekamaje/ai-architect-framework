@@ -1,0 +1,10 @@
+symptome|risque|hypothese|preuve|test|responsable
+revocation|R02|Le contrôle final utilise une décision antérieure|Trace de décision pour la ressource et la session au moment de l’envoi|Comparer deux lectures avant et après retrait, index identique|Identité
+revocation|DC01|La projection des droits est en retard|Horodatages source, publication, réception et application dans la projection|Comparer index à jour et en retard, contrôle courant maintenu|Intégration
+revocation|DC04|Une réponse en cache reste accessible|Identifiant technique du cache et traces du contrôle à la restitution|Comparer cache vide et alimenté avec les mêmes droits révoqués|Plateforme
+version|R03|Une ancienne version réapparaît après un rejeu|Versions des événements et marqueur de suppression|Rejouer un retrait et un événement plus ancien|Données
+version|DC05|Une restauration a réintroduit des données retirées|Version de sauvegarde et journal des retraits|Vérifier le rapprochement avant réouverture|Exploitation
+publication|DC02|Le changement source n’a pas été publié|Référence de transaction et état du relais|Rapprocher les modifications validées et les notifications|Intégration
+publication|DC03|Un événement est arrivé en double ou dans le désordre|Séquence des versions par clé|Distinguer état complet et delta puis rejouer le cas|Intégration
+agent|R10|Une opération est répétée après une confirmation perdue|Identifiant stable et état côté destinataire|Réconcilier avant toute nouvelle émission|Équipe API
+agent|R09|La confirmation portait sur un ancien contenu|Accord et version réellement exécutée|Vérifier le refus d’un accord périmé|Responsable métier

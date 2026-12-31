@@ -1,0 +1,25 @@
+﻿Dépôt;Fichier;Empreinte Git du fichier;Lien de navigation évolutif
+awslabs/aidlc-workflows;README.md;8069c6148352d23d54ba89386284c8aeec646f6a;https://github.com/awslabs/aidlc-workflows/blob/main/README.md
+awslabs/aidlc-workflows;docs/harness-engineering/00-overview.md;55eacb137f161591a0af396c705072de74eda44e;https://github.com/awslabs/aidlc-workflows/blob/main/docs/harness-engineering/00-overview.md
+awslabs/aidlc-workflows;LICENSE;09951d9f8743a65d034616e602995a40a56c5cbd;https://github.com/awslabs/aidlc-workflows/blob/main/LICENSE
+bmad-code-org/BMAD-METHOD;README.md;c3596861c81909583c88090e6488c06660bd9c70;https://github.com/bmad-code-org/BMAD-METHOD/blob/main/README.md
+bmad-code-org/BMAD-METHOD;docs/customize/add-modules.md;402196ddb6850ae064ef7b087ee08ef2a483e18e;https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/customize/add-modules.md
+bmad-code-org/BMAD-METHOD;LICENSE;557212d307dbed13aa72e8f158c9e4a626a3243a;https://github.com/bmad-code-org/BMAD-METHOD/blob/main/LICENSE
+github/spec-kit;README.md;b71d8d47713640c0e37ce7403cf9fbf2e3e60d32;https://github.com/github/spec-kit/blob/main/README.md
+github/spec-kit;pyproject.toml;66c916212b69afb2e76b240a54341f8750be43fa;https://github.com/github/spec-kit/blob/main/pyproject.toml
+github/spec-kit;LICENSE;28a50fa22639e32febe14e4ffc7a732b0ba8c90a;https://github.com/github/spec-kit/blob/main/LICENSE
+agentskills/agentskills;README.md;247e4a18e908d3bf27092f886f25c2515d84ecbc;https://github.com/agentskills/agentskills/blob/main/README.md
+agentskills/agentskills;docs/specification.mdx;d9a2db099d905da8b879a5c6f996728073985279;https://github.com/agentskills/agentskills/blob/main/docs/specification.mdx
+agentskills/agentskills;LICENSE;a20f4476df158a57a68409015ea607c738856f57;https://github.com/agentskills/agentskills/blob/main/LICENSE
+aws-samples/sample-architecture-review-agent;README.md;e98c9d85143454ed05786de4e9f32218e6eff8cb;https://github.com/aws-samples/sample-architecture-review-agent/blob/main/README.md
+aws-samples/sample-architecture-review-agent;review.py;44573e905510ac780dc281ea90b90eafd1093018;https://github.com/aws-samples/sample-architecture-review-agent/blob/main/review.py
+aws-samples/sample-architecture-review-agent;LICENSE;09951d9f8743a65d034616e602995a40a56c5cbd;https://github.com/aws-samples/sample-architecture-review-agent/blob/main/LICENSE
+strands-agents/harness-sdk;README.md;433837dd40e8aa9e1f7ecb4b02f1c1f979aef6ca;https://github.com/strands-agents/harness-sdk/blob/main/README.md
+strands-agents/harness-sdk;site/src/content/docs/user-guide/sdk/agents/hooks.mdx;c3af3e8a2ce052e4e9c1e45bc25a73ec49d24c26;https://github.com/strands-agents/harness-sdk/blob/main/site/src/content/docs/user-guide/sdk/agents/hooks.mdx
+strands-agents/harness-sdk;LICENSE.APACHE;67db8588217f266eb561f75fae738656325deac9;https://github.com/strands-agents/harness-sdk/blob/main/LICENSE.APACHE
+langchain-ai/langgraph;README.md;97c31e9cb4d8fe56be8d768ce3eb5e22400e897e;https://github.com/langchain-ai/langgraph/blob/main/README.md
+langchain-ai/langgraph;libs/langgraph/langgraph/pregel/_loop.py;d0e7320de66b885fbe4f435569f2ab30ba62b0b6;https://github.com/langchain-ai/langgraph/blob/main/libs/langgraph/langgraph/pregel/_loop.py
+langchain-ai/langgraph;LICENSE;fc0602feecdd6748623c852ab534e1ca612673c7;https://github.com/langchain-ai/langgraph/blob/main/LICENSE
+modelcontextprotocol/modelcontextprotocol;README.md;e13559c90622d52a5ac6c8c31a7c781de3323031;https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/README.md
+modelcontextprotocol/modelcontextprotocol;schema/2026-07-28/schema.ts;bcd75369ead632920ee3fe6171a15d98e54d276d;https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2026-07-28/schema.ts
+modelcontextprotocol/modelcontextprotocol;LICENSE;4a93985763241755401a10678395303de4e720ba;https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/LICENSE

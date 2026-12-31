@@ -1,0 +1,11 @@
+﻿Référence fictive;Lot 8C;Question 8B;Source 8D;Origine commune;Nature;Repère et portée fictifs;Constat ou lacune;État;Effet sur l’avis;Responsable de reprise;Réexaminer si
+P01;C02;Q07;S02;Règle A;Prescription;Clause 4, édition A, effet 1 avril 2026, détail;La date du dossier détermine la procédure;Établi dans la variante;Attendre A pour le 12 mai;Métier;Nouvelle règle ou autre réseau
+P02;C02;Q07;S01;Règle A;Copie;Wiki du 8 juillet 2026, détail;Reproduit la clause 4;Doublon;Ne pas compter comme confirmation indépendante;Documentation;Écart avec la clause source
+P03;C03;Q03;S03;Changement J;Intention;Ticket J clos le 6 juillet 2026;Le filtre doit utiliser la date du dossier;Indice;Ne prouve aucune mise en service;Produit;Livraison associée
+P04;C03;Q03;S04;Changement J;Description technique;Révision r18, détail;Correction décrite pour r18;Hors version;Ne pas attribuer la correction à r17;Applicatif;Déploiement r18 attesté
+P05;C03;Q03;S05;Livraison D;Attestation;Portail détail, fenêtre du 3 juillet 2026;Révision r17 attestée pour la fenêtre;Délimité;Rapprocher de P06;Livraison;Changement de version ou de paramètre
+P06;C03;Q03;S15;Essai T;Observation simulée;Relevé du 3 juillet 2026, r17, détail, réseau imposé dans le cas;Dossier du 12 mai, procédure de juillet retournée;Écart sur un cas;Ouvrir une analyse de cause, sans conclure au champ utilisé;Validation;Variation de version ou de population
+P07;C03;Q03;S08;Contrat K;Contrat;Schéma K2, consommateur à confirmer;La notification porte une date de réception;Insuffisant;Ne tranche pas la sélection du portail;Intégration;Contrat ou consommateur modifié
+P08;C04;Q04;S10;E2;Description;Schéma de connexion, version inconnue;Retrait de lecture après ouverture de session non documenté;Manquant;Maintenir la réserve sur le pilote;Accès;Attestation du retrait disponible
+P09;C05;Q05;S11;E5;Hypothèse;Collecteur envisagé, rétention inconnue;Destination du repli non attestée;À confirmer;Suspendre le transfert concerné;Exploitation;Cartographie du repli disponible
+P10;C05;Q05;S14;Politique à identifier;Prescription recherchée;Aucune clause fournie;Usage des traces non qualifié;Manquant;Aucune autorisation déduite;Sécurité;Grille et clause applicables confirmées

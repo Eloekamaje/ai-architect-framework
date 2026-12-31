@@ -1,0 +1,5 @@
+﻿Campagne fictive;Variante;Option 7A;Cas courants;Succès courants;Taux courant (%);Exceptions;Succès exceptions;Taux exceptions (%);Succès totaux;Taux global (%);Erreurs critiques sur 20 cas sentinelles;Autorisations et preuves dans la simulation;Coût technique CAD;Coût humain CAD;Coût complet CAD;CAD par succès;Écart de succès contre A;Surcoût CAD contre A;CAD par succès additionnel admissible;Avis sur cette campagne
+SIM-7D-01;A · Lexicale;P05;800;768;96,0;200;180;90,0;948;94,8;0;Documentées;320;800;1120;1,1814;0;0;Sans objet;Témoin admissible
+SIM-7D-01;B · Hybride;P09;800;776;97,0;200;190;95,0;966;96,6;0;Documentées;500;660;1160;1,2008;18;40;2,2222;Étude complémentaire proposée
+SIM-7D-01;C · Synthèse compacte;P12;800;776;97,0;200;186;93,0;962;96,2;1;Documentées;390;460;850;0,8836;14;-270;Sans objet;Écart critique
+SIM-7D-01;D · Synthèse étendue;P12;800;780;97,5;200;192;96,0;972;97,2;0;Repli inconnu;710;550;1260;1,2963;24;140;Sans objet;En réserve

@@ -1,0 +1,14 @@
+﻿Objet;Décision proposée;À réutiliser;Déclencheur ou condition;Réserve;Licence déclarée ou régime à vérifier
+Agent Skills;Adopter le format;SKILL.md et ressources ciblées;Tester les deux hôtes;Permissions non portables;Code Apache-2.0, documentation CC BY 4.0
+AI-DLC;Comparer par configuration;Étapes, règles, contrôles;Écart de coordination observé;Éviter une copie du moteur;MIT-0
+BMAD;Extension facultative;Module de compétences;Équipe équipée ou gain de diffusion;Désinstallation sans perte;MIT
+Spec Kit;Adapter la méthode;Spécification, plan, tâches;Divergence entre contrat et livraison;Une seule source normative;MIT
+Claude Code;Adaptateur candidat;Invocation de compétences;Profil et données admis;Vérifier droits réels;Conditions du service et du contrat
+Copilot CLI;Adaptateur candidat;Invocation de compétences;Profil et données admis;Vérifier approbations existantes;Conditions du service et du contrat
+AWS Architecture Review Agent;Référence;Règles et analyse sémantique;Revue CloudFormation pertinente;Exemple limité à sa charge;MIT-0
+AWS Lens;Référentiel;Questions de revue;Charge concernée;Applicabilité datée;Conditions de documentation AWS
+AgentCore;Différer;Politiques de passerelle;Outils AWS justifiés;Voies de contournement à examiner;Conditions AWS
+Strands;Évaluer ultérieurement;Interception des outils;Besoin multi-outil;Pas de permission implicite;Apache-2.0
+LangGraph;Évaluer ultérieurement;Reprise persistante;Attente longue observée;Idempotence à garantir;MIT
+MCP;Adopter sous condition;Interface d’outil;Plusieurs consommateurs;Autorisation côté service;Transition MIT et Apache-2.0, documentation hors spécification CC BY 4.0, SDK à examiner
+Dossier et invariants;Construire progressivement;Contrats 16 et preuves;Contrôle reproductible nécessaire;Séparer contrôles et textes;Création propre, régime à définir

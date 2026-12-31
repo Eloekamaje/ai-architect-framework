@@ -1,0 +1,11 @@
+﻿Étape;Moment;Activité 7E;Geste de l’architecte;Retour attendu de l’Atelier;Condition de sortie;Suite normale;Écart ou reprise;Guides initiaux 7E;Gabarit principal 7E
+UX01;Demande;T01;Nommer la décision et son destinataire;G01 avec limites et inconnues;Portée confirmée L01;UX02;UX01 si modification du mandat;PB-01;G01
+UX02;Existant;T02;Fournir les références admissibles;G02 avec portée et lacunes;Propriétaires et sources identifiés;UX03;UX02 si source manquante, documenter la limite;PB-02;G02
+UX03;Information;T12;Qualifier objets et flux;G06 avec transferts suspendus;Périmètre de travail admissible établi;UX04;UX02 si contradiction, UX10 si incident;PB-08;G06
+UX04;Options;T07;Comparer l’existant aux candidats;G08 avec conditions de retrait;Orientation argumentée;UX05 si comparaison requise, sinon UX06;UX01 si écriture demandée;PB-03;G08
+UX05;Évaluation;T09;Fixer les cas et seuils;G07 avec dénominateurs et limites;Protocole explicite et résultats distingués;UX06;UX04 si le candidat échoue;PB-06;G07
+UX06;Contre-revue;T13;Éprouver le choix et ses dépendances;G06 et objections attribuées;Réserves visibles et portée de décision limitée;UX07;UX03 si nouveau flux, UX04 si choix invalidé;PB-07 PB-08;G06
+UX07;Comité;T15;Présenter la décision demandée;G09 et projet G04;Acte qualifié ou report motivé;UX09 si suivi autorisé;UX06 si report, UX08 si relève;PB-07 PB-14;G09
+UX08;Relève depuis toute étape;T08;Indiquer le point de reprise;G10 avec droits et blocages;Relève acceptée L05;Étape mémorisée;UX08 si accès du repreneur inconnu;PB-03 PB-02;G10
+UX09;Retour;T17;Comparer résultats et référence;G13 avec portée de la leçon;Résultat qualifié ou mesure en attente;Clôture motivée si suivi terminé;UX03 si nouvelle portée, UX09 si mesure attendue;PB-14;G13
+UX10;Incident depuis toute étape;T11;Alerter le responsable habilité;PB-11 et dossier de confinement L25;Reprise métier autorisée L26;UX03 pour réexaminer le périmètre;UX10 tant que la reprise reste interdite;PB-09 PB-11;G10

@@ -1,0 +1,4 @@
+﻿Campagne fictive;Variante;Options 7A;Courants;Succès courants;Exceptions;Succès exceptions;Taux exceptions %;Succès totaux;Taux global %;Erreurs critiques incluses dans les échecs;Coût complet CAD;CAD par succès;Succès nets contre A;Surcoût CAD contre A;CAD par succès net admissible;Avis
+SIM-12-01 R2;A;P02 P03 P05;200;190;40;24;60,00;214;89,17;0;1200;5,61;0;0;Sans objet;Référence sous le seuil des exceptions
+SIM-12-01 R2;B;P02 P03 P09;200;191;40;35;87,50;226;94,17;0;1360;6,02;12;160;Sans objet;Seuil des exceptions non atteint
+SIM-12-01 R2;C;P02 P03 P09 P12;200;194;40;38;95,00;232;96,67;1;1300;5,60;18;100;Sans objet;Écart critique

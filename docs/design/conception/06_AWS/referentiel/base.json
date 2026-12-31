@@ -1,0 +1,637 @@
+{
+  "verification": "2026-12-29",
+  "revue": "2027-01-29",
+  "lenses": {
+    "generative": {
+      "sha256": "1cf55dc20e4d8e2cfcc193323f8eee79e78d6e8215cb27d1773cf7c65046e0cd",
+      "schema": "2021-11-01",
+      "questions": {
+        "GENOPS01": {
+          "pilier": "operationalExcellence",
+          "empreinte": "af0900ff5ee5d288a60c2975d0fb958d95d5f3396ea0659a9da3b9cccefb6d49",
+          "pratiques": {
+            "GENOPS01_BP01": "ab0bd2254bd3b9dc2f12975d6b364d22d0e033e6c38179816189c50335ba2ac5",
+            "GENOPS01_BP02": "b6072c6fb9a11685a5bea089d5a495515d53897303c6d25dcfb362c58d4d0295"
+          }
+        },
+        "GENOPS02": {
+          "pilier": "operationalExcellence",
+          "empreinte": "60fa14477a81fb87065539efec0dfa48ba90710ff62e7a1b9cab55dfd4170ed1",
+          "pratiques": {
+            "GENOPS02_BP01": "fecd74bd443281f5244ed37ff80b42a3398a87ed76ec43ef7260db7f5e9dd137",
+            "GENOPS02_BP02": "ec806d1486ded480ea549e204bb86100cd0a356c93647edd360305169a347be9",
+            "GENOPS02_BP03": "7b6228269277eac0b73ecb913e9bdbadeec25eece063b7d49bb268027d4080df"
+          }
+        },
+        "GENOPS03": {
+          "pilier": "operationalExcellence",
+          "empreinte": "f2a1ca488654e1ae5bee494acac24ed2f0e7f22a366ed89fa5fdeaef716c65fb",
+          "pratiques": {
+            "GENOPS03_BP01": "6429e0143da3d391b73818e0ae95911ec5f875813b89d9ba6d3ff18fa8fd3b3e",
+            "GENOPS03_BP02": "659533c11384a59730788c65425fa3fbb8d235dba7a985718d7fdb42f0001b46"
+          }
+        },
+        "GENOPS04": {
+          "pilier": "operationalExcellence",
+          "empreinte": "d81dc7b792dc20a7413e99dd14c1e02d923aca7eb76d489aec4b10fa5bc2f8b9",
+          "pratiques": {
+            "GENOPS04_BP01": "5de60b73307968a64bd1c7d3676126489fd6da27b308dd453e3cba40aa7b7c14",
+            "GENOPS04_BP02": "50d9b03367fa4d58f2763ed4d61df824a3db4392d12e6bde132e814b86f0d02b"
+          }
+        },
+        "GENOPS05": {
+          "pilier": "operationalExcellence",
+          "empreinte": "6258134a61f186d74ffd18b0ee058a1e399e87ddb4aaaacda1935e2ca6e5c707",
+          "pratiques": {
+            "GENOPS05_BP01": "7fce67aacbeb0019b9996a46e8283273fbddfac999697112186d3d9a8f09d3d7"
+          }
+        },
+        "GENSEC01": {
+          "pilier": "security",
+          "empreinte": "9384fb1df36af721e7a5922662dee84848a6bb234ff1034909ca8a298bf6df11",
+          "pratiques": {
+            "GENSEC01_BP01": "4cdc64fe3920c9aa9fe5f165a34c8be87a09efc4414a8c4b53cc367fd160cb1a",
+            "GENSEC01_BP02": "c06846ab804d992ba0118d34df821ee33d93bc0a6007a7f4d7194926e4723740",
+            "GENSEC01_BP03": "cb223ad0bb0f0eca4f7b86fef4b58f3b4358d4ebc929a5fc903bd50fa4ed50b5",
+            "GENSEC01_BP04": "84f666e0a54d1274a628a623914ed7c0f4db351d95c901cb595cba9f2a7e27e0"
+          }
+        },
+        "GENSEC02": {
+          "pilier": "security",
+          "empreinte": "b974df4b7a0fdbdf1efbe7914847cd129b6df6830418ab7f1b8ccf5655a5f03e",
+          "pratiques": {
+            "GENSEC02_BP01": "684515dec8ee05047f3f60617a3f40c75cabd69f4e599c5edaa92a3ef0c87e50"
+          }
+        },
+        "GENSEC03": {
+          "pilier": "security",
+          "empreinte": "31e4266c3c09b836477a1953397cc40a2a46a44955870d6db490b2b7dc068313",
+          "pratiques": {
+            "GENSEC03_BP01": "730b60054257dd62cacdb26440fc6dd936180ef6d844c21052238841332fda9b"
+          }
+        },
+        "GENSEC04": {
+          "pilier": "security",
+          "empreinte": "0793249cc1fb76e1522ecf335e302b3d3747c34993efff7ee8718eafeb72b6e9",
+          "pratiques": {
+            "GENSEC04_BP01": "d58b59023017dcde72f92d86692f6f41cc629c7c1fdff2cab24ccf5f3eb39fe5",
+            "GENSEC04_BP02": "090e856e4ed23599a83bd28580ac0fd22f063059693f71be179c7f29c94b56ad"
+          }
+        },
+        "GENSEC05": {
+          "pilier": "security",
+          "empreinte": "bdd72ec61b22ecd543532ac906990b48a0e952fefb742b505434af065a0d7f1c",
+          "pratiques": {
+            "GENSEC05_BP01": "2b5217602b4469af8ad1c6c4dc6c5d830729654f6c21fb2b47fb9f2a06d6569e"
+          }
+        },
+        "GENSEC06": {
+          "pilier": "security",
+          "empreinte": "7ccde048c9130b4c1a06b2b02c583aeda56b81dc128f030ecb87215480a70d72",
+          "pratiques": {
+            "GENSEC06_BP01": "b59d268fff991a02f55546a7ab5a638d74af50c787f9bcac1d4624b5f46ab340"
+          }
+        },
+        "GENREL01": {
+          "pilier": "reliability",
+          "empreinte": "9b2c261320cbe043a64ae58d8556ec2b0ebeeed3896fea5c293710afb6ad31ad",
+          "pratiques": {
+            "GENREL01_BP01": "bb5c657c882fa420eeb095e7ab5c5c270ff381c7d7aac0756674691b2b7b6a27"
+          }
+        },
+        "GENREL02": {
+          "pilier": "reliability",
+          "empreinte": "e348ea760145ec0f6fe25b112ff27a6ff566ad722711cce4dcbac7cfeb6f3853",
+          "pratiques": {
+            "GENREL02_BP01": "fdd2beac9117a262ff0b587451cc2d2c08ab0e60239f2f2502fb72c91143e3ef"
+          }
+        },
+        "GENREL03": {
+          "pilier": "reliability",
+          "empreinte": "e24573f74c547e39db93ce7c74e437d082438fd9e40530b918c48691651a7bd5",
+          "pratiques": {
+            "GENREL03_BP01": "2aed8eb826716b342fe9632452076ee7fa896c9da19658eddac8500e868f8aec",
+            "GENREL03_BP02": "557316aee15cf4b1e4c7989233e894bad1c9006d3b06477a4f9434f247fc537f"
+          }
+        },
+        "GENREL04": {
+          "pilier": "reliability",
+          "empreinte": "66658e63801aa6188b5af19c13cdbc4559e40526a312474c4b4bc1d1f2f2d39d",
+          "pratiques": {
+            "GENREL04_BP01": "75d2d8135ab7fa708aea1e74884dbf6693590cecf74ea525626bb5aa500f997e",
+            "GENREL04_BP02": "a4e6285acd132dfd21278cc92035aa4c38e02d65dd07f23a68585944e105b9c1"
+          }
+        },
+        "GENREL05": {
+          "pilier": "reliability",
+          "empreinte": "bac3c1e03da562e05ea87b7c12ea43f21d9656a595a1a96ac3fa67200df7de38",
+          "pratiques": {
+            "GENREL05_BP01": "14786306b207a52731e2dc311a541f58c938006ed54fe0d860dc262875658508",
+            "GENREL05_BP02": "6d6876fb666afb5df58e366d0645505644d1ec9070208fab1d99b0e69715e111",
+            "GENREL05_BP03": "1aa2122ac45909956031a704db92426386fdbf1ae6b60979100dfdf891e0aa7f"
+          }
+        },
+        "GENREL06": {
+          "pilier": "reliability",
+          "empreinte": "8da94620ea9b6ce9c6298f97cf91d74d7966ffea1bc7e87eca2cbf7be64f7efd",
+          "pratiques": {
+            "GENREL06_BP01": "ee669661e1ab79739a4d2eef5c1e42eddb141190610e469d78b3a14524772c4e"
+          }
+        },
+        "GENPERF01": {
+          "pilier": "performance",
+          "empreinte": "c616cb6f3fded9125de481676f66799e8a73effceded91c78bc2354ecc7ff8af",
+          "pratiques": {
+            "GENPERF01_BP01": "0099d35d3f4b3c7d647d57cd66fd9710b9ecd2477ed24a29fddd249c707f9f68",
+            "GENPERF01_BP02": "4a8bcfc3fe135e4e5e2ebfdddfb0faad161ffbd3822da08b691bac41260c442f"
+          }
+        },
+        "GENPERF02": {
+          "pilier": "performance",
+          "empreinte": "83c84718505e73ecc20426501fd5ad402a373289876265979ed9b89060ea41b1",
+          "pratiques": {
+            "GENPERF02_BP01": "89ee3409ae55a8ed88b47bc12d4c2b26f3905ae0a12192ec42b89ac3f351caed",
+            "GENPERF02_BP02": "393d27684cb634d5095a371b56c40805c5bdce907384f01a4df6bcf6345eabdf",
+            "GENPERF02_BP03": "c8e6c8d601cb6b39c5e45071ced686acdba4fe3075b50302becce5b80b874193"
+          }
+        },
+        "GENPERF03": {
+          "pilier": "performance",
+          "empreinte": "819380e3023ba3860c689db32e06c917bc26974a1cd09c0e145d20ac40396f0e",
+          "pratiques": {
+            "GENPERF03_BP01": "cd3519e4023a8d8cb71eb77fa2dc2583d88f7faa09208b0d4fe0ef5320159faa"
+          }
+        },
+        "GENPERF04": {
+          "pilier": "performance",
+          "empreinte": "28d159b2bf3221ff375c5b81f2394306d495d04d5e5d996889b8c9caa9226d98",
+          "pratiques": {
+            "GENPERF04_BP01": "ac9712ae46f4ffecb04b66ab2adda5d9bc4f563b44af9434992d113285900765",
+            "GENPERF04_BP02": "bc9b4148d5e640f930aee9dc0eea99f40f98dd790d46912eef913ae6b82f909d"
+          }
+        },
+        "GENCOST01": {
+          "pilier": "costOptimization",
+          "empreinte": "e2e2ecadebe244c506733c2e470080986e8988ae31d1442c614f385194fb4ac8",
+          "pratiques": {
+            "GENCOST01_BP01": "0410f05e30fd79efadc2677175d0d45443c0ca5ee9c8f11ab4b83c3456ad3c05"
+          }
+        },
+        "GENCOST02": {
+          "pilier": "costOptimization",
+          "empreinte": "6ff962a36d2e73c09c570d3458c55de3825a170d7bdd0a41a27b0a9ec2784875",
+          "pratiques": {
+            "GENCOST02_BP01": "45a4480f1462ca7f999417ff5d300675ea890efbbef531cac4e7c2b3e588ab6f",
+            "GENCOST02_BP02": "34220063034c84f26049d3c01f2634bdbf87110bb87a6fcb95c1684e2934a0d4"
+          }
+        },
+        "GENCOST03": {
+          "pilier": "costOptimization",
+          "empreinte": "ba828052c9d3581e8cba7855514c6246abc28d95e9e8ddbbcaf76c789fec1712",
+          "pratiques": {
+            "GENCOST03_BP01": "3db13d924d56a8cc3efc2be23be5efa6e717b690545269e0e155891c71ec938c",
+            "GENCOST03_BP02": "9e9a5e5485d053c4de19845c97484de2adbef9bbb15e2d3c7dafaa0121359cd9",
+            "GENCOST03_BP03": "1f260058e9527350bfc45e3b391e201709d212a83f9b66821fc18a160a634eec",
+            "GENCOST03_BP04": "b07fc320fd11cc46f70df584ef2f24bd9af16998874d1d8e8da255bd55d175cb"
+          }
+        },
+        "GENCOST04": {
+          "pilier": "costOptimization",
+          "empreinte": "1c489398e54bd23c6eb16ef5261e61de1f41dcd9292f30cb4e3272c107bf52d2",
+          "pratiques": {
+            "GENCOST04_BP01": "9765d7458f1d2712e30e5889c62c6932a06ef91b0634c0b70b4ad9ff87ff459b"
+          }
+        },
+        "GENCOST05": {
+          "pilier": "costOptimization",
+          "empreinte": "1f27f64625805267a26d8e43a53b6fe0f4c6ddd3cd8e5e438f2c297c5b8bdecd",
+          "pratiques": {
+            "GENCOST05_BP01": "b524eb120e2d96066260154eefedf962e322f3aef6488a8bdb1cb50f899413d3"
+          }
+        },
+        "GENSUS01": {
+          "pilier": "sustainability",
+          "empreinte": "6675f89c6cf701e7ecdd208f71ee4321971229880a0fd89ec013e73af09350eb",
+          "pratiques": {
+            "GENSUS01_BP01": "2bff23a3c5c2c66dd45cc67548f733752bdad7b6bf82a1887e595c43333f0fb1",
+            "GENSUS01_BP02": "e6bbd123a30ed6c4666c76e3de662a50674a159f4ef9377412a2b785f18923dd"
+          }
+        },
+        "GENSUS02": {
+          "pilier": "sustainability",
+          "empreinte": "16bed9bc06adc16089470e6b63b6d53e934936dcd4fbd8f7f03bd365d4310827",
+          "pratiques": {
+            "GENSUS02_BP01": "e792876d1d45537a3136e51522ef0d4358b1fb4ced199ff2e6f3e06274f18ebf"
+          }
+        },
+        "GENSUS03": {
+          "pilier": "sustainability",
+          "empreinte": "ffd11336657436ee651a9855ee3626f19f29082950a49467afc5442bdf6cf74a",
+          "pratiques": {
+            "GENSUS03_BP01": "0e8e23af3bdc354af5ff387b6b126299f7053d3154a7956c420217862f8a24bc"
+          }
+        }
+      },
+      "blob": "8730166950830508888bd48c861cc810dfe04878",
+      "revision_guide": "2025-11-19",
+      "json": "https://github.com/aws-samples/sample-well-architected-custom-lens/blob/main/generative-ai-lens/generative-ai-lens.json",
+      "historique": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/document-revisions.html"
+    },
+    "agentic": {
+      "sha256": "03eccd99602a4a0091f0b7d4dfbbca3dc8f926ee78301b91dd42178012d0274b",
+      "schema": "2021-11-01",
+      "questions": {
+        "AGENTOPS01": {
+          "pilier": "operationalExcellence",
+          "empreinte": "a21b12d2d40a40453fa96cd4ddc50f4407b89e5b35b340c347413dedf46dc1ad",
+          "pratiques": {
+            "AGENTOPS01_BP01": "483a26db9ea9f57d9226f65802175cfe00d7a1680d41b6a65d3b71d49b32b591",
+            "AGENTOPS01_BP02": "ef1f29cafe56492d92372c88d402807ad18705476e2c6a4189815d00493dd264",
+            "AGENTOPS01_BP03": "2bd7d31e3b46733d0a50f708ce7558d1a8ffeef88a341a45206f092e236710d1"
+          }
+        },
+        "AGENTOPS02": {
+          "pilier": "operationalExcellence",
+          "empreinte": "bcff282a9eb7eb59d1f49aa3541b5f2a5e5faeaeb8b3a5646539f4a8c7d8154a",
+          "pratiques": {
+            "AGENTOPS02_BP01": "a7b7924dd035e1dc5dd38650d4b128f48e3233ea37a3109e40e1ac91bcc7f0f2",
+            "AGENTOPS02_BP02": "56913493eb6b0fc68b1bc20231cb2d6cfeb1bbb348f1e68aab19208be5b8e03b",
+            "AGENTOPS02_BP03": "33d001ee993386a335feffeb745a1364dbc8ad02af22672b78a03d831634a6d0",
+            "AGENTOPS02_BP04": "cf53ce09d6481de45c74b2c4498e0dda71582eae1b3aea3de544d95c2fbe56b8"
+          }
+        },
+        "AGENTOPS03": {
+          "pilier": "operationalExcellence",
+          "empreinte": "39ff38be9af5852c58a004289875d23b23af599fcaf3f6bf7c6d72ab5530a7ab",
+          "pratiques": {
+            "AGENTOPS03_BP01": "bdb10cfa8d0516dc0819152d998963666c8735c346094b820dc605a2e7ebba89",
+            "AGENTOPS03_BP02": "e5c9cb605a213b5be07f05420965e7d025641de0a9b5039aa82b079fbb86dae7",
+            "AGENTOPS03_BP03": "455861289811dd716b17bc9b83f532668cb18f0965309f9f03a148d22fa5b4af",
+            "AGENTOPS03_BP04": "8047e619bc8e197240cc0b0cbe75d3b092454189af933ef10a014cdb9be0d4c6"
+          }
+        },
+        "AGENTOPS04": {
+          "pilier": "operationalExcellence",
+          "empreinte": "0ac1a46b8e8396513beb2474c2540da8d55c0485d9e0557809ddfc55fd3f0718",
+          "pratiques": {
+            "AGENTOPS04_BP01": "24bb312ddc954e7ebca7d688ef4d7c54299eba16e229e2ff408ad90ebc1cb4fa",
+            "AGENTOPS04_BP02": "c12656feb51d6b6aa590334bc8993b941a97d4e521b1567e426b8fb1d790c3c6",
+            "AGENTOPS04_BP03": "b6d2b8e5ef745c78cb2da7585934d8728c76f8ce3b55d3522279952af77905e9"
+          }
+        },
+        "AGENTOPS05": {
+          "pilier": "operationalExcellence",
+          "empreinte": "98caf68b28caf9c259f77f322235b741726e4bfd11b59e03f58f963a71d78f8e",
+          "pratiques": {
+            "AGENTOPS05_BP01": "98fd457fd688b11c0b21d6160fb8028a715c546a0b8744bb8b68c9e2e4ad90ef",
+            "AGENTOPS05_BP02": "c84eb0964a795d0d3b9aaaf024d9962d2abb4a9a4cb8fccc8038415049d3c8eb",
+            "AGENTOPS05_BP03": "541f50733f0f376d15eaace26bee8131b3ad969ca26dbfe4e82ac5b698778cb3",
+            "AGENTOPS05_BP04": "d7163fb92e98a6db90865f1a746b5036922dac3789648149e7f6a6a634dcf842",
+            "AGENTOPS05_BP05": "d20d357377c33e3d190d6befe78a1afbc5b15ae64ae8355b411c9ab2ba856a36"
+          }
+        },
+        "AGENTOPS06": {
+          "pilier": "operationalExcellence",
+          "empreinte": "62063c027fe19ba6b5e601893f0f2acef6eee272d3ece5efc27cba3b7748dd27",
+          "pratiques": {
+            "AGENTOPS06_BP01": "51a03338f452206c4ed8b415303e4dd5eef332bd41852a7fd8c586f3fedd6ea8",
+            "AGENTOPS06_BP02": "97dfc5094c33e543f1aa2625ac26779928fb87805bbb6f80618ffd748ac0a820",
+            "AGENTOPS06_BP03": "68c265d0a184b3f61a4bd4b6f9eb9ecb91ef9acc69f9d71e5149ecb5d2d56560"
+          }
+        },
+        "AGENTSEC01": {
+          "pilier": "security",
+          "empreinte": "0d7759da0cecf50d2449327dc65a5eaaf40649b4060ae1757d81341470d2034f",
+          "pratiques": {
+            "AGENTSEC01_BP01": "c04a386b8bd274934b9a7bb6ce323d3a41e44312754f28c7bdb12b471a555738",
+            "AGENTSEC01_BP02": "87f688487d22190423a14b7104fe4f3eb5e30bd40611851dc98cb913d90d9d53",
+            "AGENTSEC01_BP03": "3ccd50242040e9979fcf2ef3b37fef978c9090f0f966d329a82f983f472dd9d3"
+          }
+        },
+        "AGENTSEC02": {
+          "pilier": "security",
+          "empreinte": "06e41d12ee0497ce5bc8b24524976fe600b6f318461a0b13dc553e8697f7990b",
+          "pratiques": {
+            "AGENTSEC02_BP01": "9eb1eea912b4bc56d27c038bae943ac8aca3d00c1e879ebc6d9e299063fa15ac",
+            "AGENTSEC02_BP02": "2084f0f15d7f32e84fcc1fe24789cc2e81aeb06ce07c9ddec5bc163724405695",
+            "AGENTSEC02_BP03": "eb09df1ab3d41f4cde8a6ccf688d9b2a6c356a230053b10979dc08fd1cb6bba1"
+          }
+        },
+        "AGENTSEC03": {
+          "pilier": "security",
+          "empreinte": "6329227e20b9bde66868c26c1f613bfffce7908a94df6c2b54d7c31b37e5c12f",
+          "pratiques": {
+            "AGENTSEC03_BP01": "b5b36c754fca5fda30dbb279663cfea238cbd823e14d06774956cb0b89e81665",
+            "AGENTSEC03_BP02": "5c3bcc6ec35a13d2c57cd329cc9571a21fed34feef9aa0ff1d1c3cc1ea2f4268",
+            "AGENTSEC03_BP03": "887e0e368fedda8f54bb5ff3b6c8be6b1ab8232c87479b1a0a52f3f92cc4a00f",
+            "AGENTSEC03_BP04": "c92a5bac63da8c3f831f388d94a01e7c789bec126e7f328b34c61dd29ee5c2ef"
+          }
+        },
+        "AGENTSEC04": {
+          "pilier": "security",
+          "empreinte": "33a172042e425959d47f4feb05276d101c968a90b9f7d166617ef644fe2b4511",
+          "pratiques": {
+            "AGENTSEC04_BP01": "6665448997c408ba069cf297f5a236dab29370018250a6aaf37cf4a5306212b9",
+            "AGENTSEC04_BP02": "9f48700af0c35c03511726e14062fbe7b240d3a53d54064165c804db9d5e5afb"
+          }
+        },
+        "AGENTSEC05": {
+          "pilier": "security",
+          "empreinte": "6c58c3af3ba6f1a52b195a79e192fbf3506bd3c7c5bcc580029b8999ab3be19a",
+          "pratiques": {
+            "AGENTSEC05_BP01": "c247034aff03509cc15eec2eacf597b4e35d0fc01fa2926ac9a0fb722a52b707",
+            "AGENTSEC05_BP02": "bf3ff04ea3b17824e73cca16dae42159aa4c4558498c629c251bded8bf1e5895"
+          }
+        },
+        "AGENTSEC06": {
+          "pilier": "security",
+          "empreinte": "e287ed314ad6e54aea8fabcae2b53a9fa78f55cbb1bdf981ad50f31bee0ff62f",
+          "pratiques": {
+            "AGENTSEC06_BP01": "21852ace32cd44af4913f500f075643c8cb96456ece944a8a0be9456a526565a",
+            "AGENTSEC06_BP02": "62a6063d1ca2c62ea673eddb1382943e262d614e42c068cb02960312be3061b9",
+            "AGENTSEC06_BP03": "da100ad9d229ee50f459b938398940c2a93cd6f92a9162fc4cd4716540956e2a",
+            "AGENTSEC06_BP04": "75a6a106eae4530c1f1cf66194921b34f12cac2211800de31373e898b8f78730"
+          }
+        },
+        "AGENTSEC07": {
+          "pilier": "security",
+          "empreinte": "5d25793e0b5faf14aef21579392d7a16bc04b1bf02128c557db6f58d82e0ca75",
+          "pratiques": {
+            "AGENTSEC07_BP01": "40148dfe1da31657c743e3aaaf6e7aaf3957ba6ba5f867c90c15348fec788fe9",
+            "AGENTSEC07_BP02": "096e31528279a28b2730adad529a246f470e18bda3c0f16425245c6bdabb8bf5",
+            "AGENTSEC07_BP03": "bdf89e90073fd000ac05432aa5e0301ef8c8ceae6ef053fd01e12b7cec7d513a",
+            "AGENTSEC07_BP04": "1a9b0a596bfc20e85211ac251328c359db3e3661333caae1c1200b80d35f43a2",
+            "AGENTSEC07_BP05": "371b9066cfdfc7fde85650d6dd6998decfc337e37d7f0af0decde6a1af14390c"
+          }
+        },
+        "AGENTSEC08": {
+          "pilier": "security",
+          "empreinte": "50ba7b465353dabd30dc3a7f3409f013913c7d65f8fcd310245c6cafe48176e8",
+          "pratiques": {
+            "AGENTSEC08_BP01": "13d4c5c2c23d93713a78cfaaba6ee877194c01b9725e40fafb038c6c6495ff04",
+            "AGENTSEC08_BP02": "90fc2d8008ef9c5373bee8cc897998f7283bf4b8a0650ddeb444e9f722be651b"
+          }
+        },
+        "AGENTSEC09": {
+          "pilier": "security",
+          "empreinte": "91f9172ca63f2a98cebe21548786c36dec5ea41cb69ae9124bc38a4476d658a1",
+          "pratiques": {
+            "AGENTSEC09_BP01": "59acc7b39948d2895bab9a8199d3392ddd4e337dda11d3fa0b4bd42607dc6f69",
+            "AGENTSEC09_BP02": "9cb13a7f5c0dcc758f173ebd64f634b628b5714d5ab3f5428db48c1d00da2865",
+            "AGENTSEC09_BP03": "abe6b301d433b5474c97d457fc164a912424f51153cb842c241f4b114d399e60",
+            "AGENTSEC09_BP04": "9c45e7c4d8189b266f3e9f07f0c83309308999cb135823f7d61ad91ad02b270a",
+            "AGENTSEC09_BP05": "4af1b9c9b4a5b7dfb9f99f269c1605c1294b82c8b930285eab404529808d00ab"
+          }
+        },
+        "AGENTREL01": {
+          "pilier": "reliability",
+          "empreinte": "ba0579755bdf206ffffcf43a6948e997ffedc71734445d41eabb4ad9e449faae",
+          "pratiques": {
+            "AGENTREL01_BP01": "e71dde3b34382994bf4e3d888f22d9f4130eb14915fe443dcf9b352c0f1ea382",
+            "AGENTREL01_BP02": "36a9c7e7c5f5c508df7fd4e8921a05f1e109f3090ac8651ada0d86edfddbf149",
+            "AGENTREL01_BP03": "8d8c8e476b6a2a7b4bc1d2afde500e3fab627a878b65ab8cc4b2c676d14f1205",
+            "AGENTREL01_BP04": "452c5b52ee99c67b7c54242d1bea45818c8c4f5898abaeb4ff7470f6c5f9307e",
+            "AGENTREL01_BP05": "f6dd7d44d1ee6c7a9d9f6931fd5067899379cd4459965c23888a6595aeac82b0"
+          }
+        },
+        "AGENTREL02": {
+          "pilier": "reliability",
+          "empreinte": "650b39d966db7dfe030cddc5653ebba66d240f85fec6cba9d69dda5d951aee0a",
+          "pratiques": {
+            "AGENTREL02_BP01": "055115ca440413fc144f77f4063a44636614e004b3aa41d3d8c268bd782f3e46",
+            "AGENTREL02_BP02": "316e63132280b2fb6c432ca0879315c7e93fffa62643b4d23bb4054b9d717b57",
+            "AGENTREL02_BP03": "c8aef892c5b9e54ededdb2eb6abadf14fb01c8f31adda0abcd9a8b2823668729",
+            "AGENTREL02_BP04": "b3ac995b71059fba0a165063cdc083f163a85680973365e249b3150cedb23c04",
+            "AGENTREL02_BP05": "e679a3349964fa5ddb625cb191e1949ac5813d81f455126989e7a0c8a4f71006"
+          }
+        },
+        "AGENTREL03": {
+          "pilier": "reliability",
+          "empreinte": "aafdfbc619ef2ef4a0e6b61eacb6e31a4df159b0fee58997dd13cca9de7fde67",
+          "pratiques": {
+            "AGENTREL03_BP01": "f9d1bfd09776b6af52d80a4ba3aa577acf8ecbdcd0f8f111622a2c248b6392a6",
+            "AGENTREL03_BP02": "54079c7d63256670ca5b23b2f9f6971ff678d8480be81cc6fd77a3cc8d960742",
+            "AGENTREL03_BP03": "2282915ecca58eaa3b368e9e9d525c33ecc6c4f409404b8077a19a99d32c34cd",
+            "AGENTREL03_BP04": "7f3f99404edcd4864c3c83bd9d4c5c48a36e0159856d159e0970b0dfd22bf726"
+          }
+        },
+        "AGENTREL04": {
+          "pilier": "reliability",
+          "empreinte": "2c20bd2de02f3ac514b44bc4eb913736f32570d237d734c6016349ef15d2c04d",
+          "pratiques": {
+            "AGENTREL04_BP01": "d6ee7417c00a935230a3d167f69d71d0d8c1863b85c71dbc2416b3c81e609da7",
+            "AGENTREL04_BP02": "b5d1a43c428513db22c08b87fd11d31bd13de7b22558f085df54ad9c27770e74",
+            "AGENTREL04_BP03": "fcb98b7f094662d5fe9f446105557561e89b3523aff5c6d6c22be26a156d528b",
+            "AGENTREL04_BP04": "8110294b3417995bddb198fe16efb0c306f46b303122f4269aeeade752e34032"
+          }
+        },
+        "AGENTREL05": {
+          "pilier": "reliability",
+          "empreinte": "eb8dc184ee0ed30858c8f82e66cc5007be11f45ee6b2f13833108b0ece6c0f77",
+          "pratiques": {
+            "AGENTREL05_BP01": "cc0fe32fcc2eb73845f7b6562d7b9a87eb09f3cd35c291e1ab9267b0ef48cf9e",
+            "AGENTREL05_BP02": "c33c51291afd4cfa7a175c788cc134db464048ed1ff2dba388c4923b74e1aa64",
+            "AGENTREL05_BP03": "793191f787cc9f2a30e6399e7df810d9715b46c95a7fa3a9d96441dfcca3852b"
+          }
+        },
+        "AGENTREL06": {
+          "pilier": "reliability",
+          "empreinte": "d995ec6bd049ff3aeb4fdefa8bf892bea38addbd830173b9b74c2b2a4c622c55",
+          "pratiques": {
+            "AGENTREL06_BP01": "3bb960aa06974e3a698b1d9c54686bdb8dbce7e26da1416d32af606a27c5a3a7",
+            "AGENTREL06_BP02": "cafe3dcfaabf65806792428d5792c6ad3e26cb2f8f800e9a8519fa1cbcbe13a8",
+            "AGENTREL06_BP03": "7ba160a078c80316dc4b297fcb255d06fe8b20bb75092639506a1031fd27da7d",
+            "AGENTREL06_BP04": "3e3261eb34ab9775705e2ddd71ad2973147a92e1455c3524e9525917cf492f99",
+            "AGENTREL06_BP05": "f7e5878cb7bfbeb6408b1c2cc54695d30cbaacfb345abc24b871deb7f05aa1cc"
+          }
+        },
+        "AGENTREL07": {
+          "pilier": "reliability",
+          "empreinte": "00147de90e6a3d3249e07110c1b407a3d3bf8b4bfa863459ffd0048e21a75e0f",
+          "pratiques": {
+            "AGENTREL07_BP01": "069622410c0f1b482685fe05b6201a212560d34b6fc41c91c6fcac10dcd2dca2",
+            "AGENTREL07_BP02": "c5e8b4b6f135218dfad7d516626cacce50f2b0042402ad0add442f133dff7735",
+            "AGENTREL07_BP03": "17b45b46601e848814d9dd6e02de5c00529e6693ecf964d168171bf25c5fd7bb"
+          }
+        },
+        "AGENTREL08": {
+          "pilier": "reliability",
+          "empreinte": "ad5c2d738d0a7552db05eab1bc0c3233b9f162ea6b198aeb7b2881eb1111efd2",
+          "pratiques": {
+            "AGENTREL08_BP01": "11ddd80d41e1f911ed74a11e5ff84b6cdbbb8e2aa6d602be64cbcafb504276c0",
+            "AGENTREL08_BP02": "931579d5d3f243bd6dff80be7608858bf008c38fdc7348aa1fcb110fe3d7ccba",
+            "AGENTREL08_BP03": "ee97959553e74b23a0d6aed119f442f486d22a0e282b65ac371ebcec2d5f5f68",
+            "AGENTREL08_BP04": "93a54d04cae4fc498407461a471cebd6fc82a116987b61f2ffe91aca05966635"
+          }
+        },
+        "AGENTPERF01": {
+          "pilier": "performance",
+          "empreinte": "cf0bbc9b9199f257ed53c549c898151405db230dbf747bd150721a1f88013bf3",
+          "pratiques": {
+            "AGENTPERF01_BP01": "7d55b641e4701fda67435554733361890c899756b04e0357e7622a34cb4633c2",
+            "AGENTPERF01_BP02": "4a14fa916003e04e4deda6819b945629914dc545ea6e383675f009fc49a23571",
+            "AGENTPERF01_BP03": "395ab5e9ab04a356f9af544c54170ca5442e58078c978adb5deee3db26cc0cc3"
+          }
+        },
+        "AGENTPERF02": {
+          "pilier": "performance",
+          "empreinte": "c1121a19acb6609524426dd2d12a34153263daf4e60f1eb22174b70d1e440d72",
+          "pratiques": {
+            "AGENTPERF02_BP01": "c53a456d66c8b78a8d0e1bdbc02e90874a12a6933ea01aa2d063dcc5d0dacf5d",
+            "AGENTPERF02_BP02": "5875086c4d7624c966325dcda58ad6ee7d5f796e0fdb45fe6789d619ae33334d",
+            "AGENTPERF02_BP03": "6bd277468f070277aa4585c3135067abdc013f0712f6f51febe375ae33520bd8",
+            "AGENTPERF02_BP04": "c43653536bfa51174cf29c69333355964f09975a9298c382cb5043b934bc8ca9"
+          }
+        },
+        "AGENTPERF03": {
+          "pilier": "performance",
+          "empreinte": "0bfa694f57eed9bd875c6ee75dbe0a78d72155f7c7d641de04630f6aa06f1c5a",
+          "pratiques": {
+            "AGENTPERF03_BP01": "50fec14b1e0bf057f9047454ace6ac2dd7c34e82fa2ec4f94d87ae23c7395bbc",
+            "AGENTPERF03_BP02": "a4dd17ca2c1c5ecbcc3d635d19ccda5bb80ea80760477a82e0af4ef1e31b9af5",
+            "AGENTPERF03_BP03": "6835fca932ae85490d249b3ffebc6af255af35f4430a486bd08e2ae6e7f4a178",
+            "AGENTPERF03_BP04": "77691195a7ee6ebc0d8d40557b10a44ebe12d3be6b7ab9c3b65bab22e461ebf9",
+            "AGENTPERF03_BP05": "26d3e63b9dd87cf03c46049ab9970e01aa467f8c8f4d9ec0b224ad20c87cf050"
+          }
+        },
+        "AGENTPERF04": {
+          "pilier": "performance",
+          "empreinte": "40a73649f056db5434c24b659f575ee086d67231d0b46001aca8f458ae323b71",
+          "pratiques": {
+            "AGENTPERF04_BP01": "13d8adc892c421c965668fc20c8315b5fc41fc6cb0e58f775f5099f6d3967e8f",
+            "AGENTPERF04_BP02": "824e7de837a947e5cbfe377b309848b078b6c137f580f0a4682b9935319c8610",
+            "AGENTPERF04_BP03": "1f528f30f0ce6d42eaea8aafdd741782463aae4fbceeb7dc5909e87bdc0c059e"
+          }
+        },
+        "AGENTPERF05": {
+          "pilier": "performance",
+          "empreinte": "74dc76dade0ce85e53db04fbbc6c26083df04c9c02314cba2da29361d417ed57",
+          "pratiques": {
+            "AGENTPERF05_BP01": "c5a5b71e6adfed78348d30cb90396a9f0cd8cc87e77a6ca011e8b5b50e0596b4",
+            "AGENTPERF05_BP02": "106f68a2967bea1c5706be2f58bb71d7acf4d91eb102170b0abc61b8932a2ec4",
+            "AGENTPERF05_BP03": "cb6d858b70c65869ac94de220426be968eb518b10817d5e4cd28aa13518c8c10",
+            "AGENTPERF05_BP04": "9bbe82c8143359658ac41e8e834e9fbc020d47a4e6f850ee8763b4c1739bc5eb"
+          }
+        },
+        "AGENTPERF06": {
+          "pilier": "performance",
+          "empreinte": "1f3c60daff9791ccea7883cc0a64c69b77663a50d570d12d8466a4c7b695db23",
+          "pratiques": {
+            "AGENTPERF06_BP01": "68dd9403e217861b98a1049e2fc19004c09c94f2a5dec85e17207a3fee185644",
+            "AGENTPERF06_BP02": "af7a38cb237b7b5549769e83f095c44eebf42bfa87d6c9bc30a6a5235e922886",
+            "AGENTPERF06_BP03": "80f145f23aef8a3d887f21030ef852bc2b383175a745a856f16e8db2a491cb4a"
+          }
+        },
+        "AGENTPERF07": {
+          "pilier": "performance",
+          "empreinte": "7146eaa7a3b47f8e249a5dae12c15f69eca673fbb60b5238bae9a1927cede101",
+          "pratiques": {
+            "AGENTPERF07_BP01": "1cb6cc125211b34b211e952b49448e6fe401cce31b5a1cfe9c76e08593545ecc",
+            "AGENTPERF07_BP02": "a2af6c63d61e79b43ca5ad7760ef4e505eac9df6e29c8e7a91e20b7e3d8e2c0b"
+          }
+        },
+        "AGENTCOST01": {
+          "pilier": "costOptimization",
+          "empreinte": "434eff23c76f8134450fc78f9a652ea30145796658e470a2718c44369ecb47c7",
+          "pratiques": {
+            "AGENTCOST01_BP01": "61d3f88b544654c81c4908556c12a9120ac92f51aa9199777d853bbfd0d06025",
+            "AGENTCOST01_BP02": "63229415e07b491d2815eef5fbed04fe2e6918c1ac6e6ab7f23294d82b1cdc66",
+            "AGENTCOST01_BP03": "33d1b90238fd1b0dfb2a2936e657abafa0867affae2a41edf9dd22a553d5e2e1",
+            "AGENTCOST01_BP04": "3bbce489cbafcb6bc4926a069fbcd1e08031e465f0a85bef870ff48c5c15e300"
+          }
+        },
+        "AGENTCOST02": {
+          "pilier": "costOptimization",
+          "empreinte": "7df2b23ff14bf995f746261f991fb0b8115d075366e3d908c8324621d6d3afa8",
+          "pratiques": {
+            "AGENTCOST02_BP01": "9230b0038642aca21c46ed8456173930cc6424a8ad4cde463965eec63e8c83d3",
+            "AGENTCOST02_BP02": "9ce47543ca90ab9ca038ba950ef8fd3d96dea415fc56679a494a5e3d10956330",
+            "AGENTCOST02_BP03": "f9a9ae69119a620b96c2bc300356d0c102977f52c8ca03c7b67c62e8c1853c8d",
+            "AGENTCOST02_BP04": "c368bb42bac3e98b79be5b5ad92e99b9aa29c903015137fb1b08000014e85033"
+          }
+        },
+        "AGENTCOST03": {
+          "pilier": "costOptimization",
+          "empreinte": "e69dfca8ab85dd8fa88cb08350249d6654175f787f9a4d430217c19931c1ef93",
+          "pratiques": {
+            "AGENTCOST03_BP01": "b6a34045e831bf280b830698d30f5f2259f33deb5e725f8db9446dfccec0a16d",
+            "AGENTCOST03_BP02": "3942d58256c2f5ca81b19ee977c826b9ace9aa19a8a485950e1f7463778dfdda",
+            "AGENTCOST03_BP03": "06760e38ed3bb5992ba7e8008fd55fff28f6965d44458e9daaf006beba87277f"
+          }
+        },
+        "AGENTCOST04": {
+          "pilier": "costOptimization",
+          "empreinte": "80507bcc0a8796281a3164fee12bbc705dfefb9869a32e41ca0dd181b7666fdb",
+          "pratiques": {
+            "AGENTCOST04_BP01": "439d3be237aa1d7056f91fa154ec16b95e54a6f5f1f67ca545f01b40e4446b7e",
+            "AGENTCOST04_BP02": "44e454ec857e816d8dc1557103b82d37988bd95a828ea5c61102b16d12088263",
+            "AGENTCOST04_BP03": "7313d5d4f94c67db6869db6f6c5ec0fd21da27fb66a03dbcc83d09f487137835"
+          }
+        },
+        "AGENTCOST05": {
+          "pilier": "costOptimization",
+          "empreinte": "f73d4c866ee4909544259b4d5e878cd9e5f474bb1cd0e8e29b32c8eb1873fc3b",
+          "pratiques": {
+            "AGENTCOST05_BP01": "c08ec242a9a6f8fe26b9389567f11b03d25792887ae8f72d910411b2b724c58d",
+            "AGENTCOST05_BP02": "7a88b6ea385986b89f481d7b1112f584cbc7ce2361957bf4f1a6488108c64960",
+            "AGENTCOST05_BP03": "3d3358f90afd9f64c666b8f37348d2a49561565429bf7d98608b2bf4eb147e4f",
+            "AGENTCOST05_BP04": "8c284ab2618cc02b94adf5969ad389b206c7a6117b6f1b928a6fe87759a065da"
+          }
+        },
+        "AGENTCOST06": {
+          "pilier": "costOptimization",
+          "empreinte": "b1c80c1de1601396c22c4e0c3d8ea34f28d315555a12477cd277c4b11be90a57",
+          "pratiques": {
+            "AGENTCOST06_BP01": "87b75494144720ed97bd13d86382d898e7b3ccb6d5b7583acae133591d3b7369",
+            "AGENTCOST06_BP02": "8e2239388e98a715982276e128fbea30b4356e1e4f04342b2105c4c5a6c35b60",
+            "AGENTCOST06_BP03": "da22eabe6835c05e48d39614449bb82c653610551284412ad7d1137ad762c3fe"
+          }
+        },
+        "AGENTCOST07": {
+          "pilier": "costOptimization",
+          "empreinte": "8bd8d32fef368b56db245009b120982f9da8ffc657f9c8a7fb496d862e707379",
+          "pratiques": {
+            "AGENTCOST07_BP01": "5c81fed116f2ab9fce1afad9ef75ebf761cf82cc02128291aba8532659ae9cdf",
+            "AGENTCOST07_BP02": "fbcb67233df837718d9891372a84df499a07f228a6ae4ff851f2eacdbd2a2bdc",
+            "AGENTCOST07_BP03": "3586306e59be7cb7abf40e3f4d147596f9737836983c32735430218993489ba3"
+          }
+        },
+        "AGENTSUS01": {
+          "pilier": "sustainability",
+          "empreinte": "aa686f2cbab2893072d0e00afb0bee1a6dd52b0449f2f3576a0326639ee5bd3d",
+          "pratiques": {
+            "AGENTSUS01_BP01": "06f824af15203a339300a5dc3ea0172499cde60fb429fcd29f958b0ca47c4da2",
+            "AGENTSUS01_BP02": "2082d9de436d0dba32a623373c194264dcd1d8b94017c1003ef921f2314d22a3",
+            "AGENTSUS01_BP03": "68e7e390f0cf338abff0b4b47010a88c11cf0e8c663a933417911c1e9e1f1080",
+            "AGENTSUS01_BP04": "3d6d2498d8ee32a8fabe51bfd3e6faa362d8646c4bf94c9019623a4a9f205359",
+            "AGENTSUS01_BP05": "55b1ccc48d8d1847e91f0b7611c05e59582faf56da895f7dbe2f6e8033c2c675"
+          }
+        },
+        "AGENTSUS02": {
+          "pilier": "sustainability",
+          "empreinte": "c708da7571c4f5ee73b6eadf52968a5db96d6fad1519d7ee4a41e295f112a48a",
+          "pratiques": {
+            "AGENTSUS02_BP01": "b68b72168b7012d11a34d6f3c9797e78083a49bd38f172680dabbbbd8dca6651",
+            "AGENTSUS02_BP02": "28e1c486bcb09aa9b4aec78dfbeff18085d2741ac84029dc9f6baa6eca1a47bb",
+            "AGENTSUS02_BP03": "9393d7363ffedfe68af7c2781d8b179adbcba6352e43031e3e6e59b5ce3b82a6",
+            "AGENTSUS02_BP04": "2642055036baaec4d4a17fdeeec204ae298c90b3c9de3608e912d6585c41190d"
+          }
+        },
+        "AGENTSUS03": {
+          "pilier": "sustainability",
+          "empreinte": "97c9ab9fd37d14c95817b14cd9ea5078eba3eebcb35738b937e9eb098f8bcdae",
+          "pratiques": {
+            "AGENTSUS03_BP01": "528b5cd86ebb477dcc7bd67dcb75c2b36669805f68bd1ca96f13a88464778695",
+            "AGENTSUS03_BP02": "75d5440e0c97ac0017b81c6f7f7f2ec62f2cc47d0c05e1c2bbb6d913edabaa0d",
+            "AGENTSUS03_BP03": "6530cd95bea3deb1f72e84556f4e7fd26c248e36631dc0d80d5a6b4e3fb31f31",
+            "AGENTSUS03_BP04": "ddbe70eb3314d85853bbca89f327ed8fcefeaeb2e8e904ab65211027ce2a0a7c"
+          }
+        }
+      },
+      "blob": "3167245621042ebc6bb06e7a3785036634418d4e",
+      "revision_guide": "2026-06-10",
+      "json": "https://github.com/aws-samples/sample-well-architected-custom-lens/blob/main/agentic-ai-lens/agentic-ai-lens.json",
+      "historique": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/document-revisions.html"
+    }
+  }
+}

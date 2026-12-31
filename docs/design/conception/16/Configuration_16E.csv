@@ -1,0 +1,14 @@
+﻿Paramètre de conception;Source compétente;Type ou unité;Valeur fictive du profil local;Règle si absent ou incompatible;Réexamen
+Version de méthode;Responsable méthode;Référence;0.60 comme base documentaire;Suspendre les activités incompatibles;Édition
+Profil et révision;Entreprise;Référence;Labo interne v1;Revenir au cadrage;Modification de profil
+Classe admise;Propriétaire des données;Liste;Synthétique uniquement;Retenir la pièce;Changement de classe
+Opérations;Responsable du mandat;Liste;Lecture des pièces admises et préparation de projets locaux;Aucun élargissement;Changement de finalité
+Destinations externes;Autorité de destination;Liste;Vide;Aucun transfert;Nouvelle destination
+Connecteurs actifs;Responsable de source;Liste;Vide;Pièces manuelles seulement;Changement de version
+Modèle et repli;Responsable IA;Référence facultative;Aucun en local. AC06 utilise deux fiches papier distinctes sans modifier ce profil.;Revue humaine;Changement de modèle
+Autonomie;Responsable du mandat;Choix;Aucune délégation autonome;Retenir la délégation;Relève ou retrait
+Compétences;Responsable méthode;Références versionnées;15 · S01 S02 S03 S04 S05 S06 S07 S08 S09 S10 S11 S12 en simulation manuelle v0.1, activer uniquement le sous-ensemble utile;Suspendre la capacité manquante;Migration
+Contrats;Responsable architecture;Références versionnées;11 · I01 à I12 selon opération, précisions 16D en édition 0.62;Suspendre le contrat incompatible;Rupture de contrat
+Capacité CAP-01;Autorité du budget;Minutes-personnes;20 en simulation isolée;Aucun engagement inconnu;Réservation ou annulation
+Politique de trace;Exploitation;Référence;Journal fictif local limité aux événements de séance;Suspendre si trace requise indisponible;Changement de destination
+Conservation;Propriétaire des données;Période;Durée de l’exercice sur copie fictive;Aucune conservation additionnelle;Clôture ou retrait

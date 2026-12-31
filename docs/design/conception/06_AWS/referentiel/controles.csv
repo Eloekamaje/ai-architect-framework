@@ -1,0 +1,70 @@
+id|pb|role|preuve
+GENOPS01|06 14|IA|Rejouer le jeu témoin par segment et comparer les régressions à la référence.
+GENOPS02|09 11|OPS|Déclencher une alerte de latence et mesurer le délai de prise en charge.
+GENOPS03|07 13|ENT|Reconstituer une réponse à partir des versions du modèle, du prompt et des sources.
+GENOPS04|09 10|OPS|Rejouer la chaîne de livraison et démontrer le retour à la version antérieure.
+GENOPS05|01 03 06|IA|Comparer prompt, recherche et personnalisation sur les mêmes tâches avant entraînement.
+GENSEC01|02 08|SEC|Vérifier séparément le refus du point de terminaison et les autorisations documentaires.
+GENSEC02|04 08|RESP|Mesurer les contenus nuisibles et les affirmations non étayées, puis vérifier le recours humain.
+GENSEC03|08 11|SEC|Retrouver un appel par identifiant sans exposer de contenu sensible dans les traces.
+GENSEC04|04 08|SEC|Traiter un passage documentaire comme donnée non fiable et vérifier les sorties autorisées.
+GENSEC05|05 08|SEC|Démontrer le refus d’une action absente du périmètre du mandat.
+GENSEC06|04 08|DATA|Refuser un lot sans provenance et rejouer la reconstruction depuis une version approuvée.
+GENREL01|03 09|AWS|Confronter les quotas régionaux aux pointes et mesurer les refus sous charge.
+GENREL02|02 09|DIST|Interrompre une dépendance et mesurer les délais, les reprises et les doublons.
+GENREL03|05 09|OPS|Épuiser les tentatives autorisées et constater l’arrêt sans effet métier répété.
+GENREL04|09 10|OPS|Restaurer ensemble la version du modèle, ses paramètres et le prompt.
+GENREL05|02 09|AWS|Simuler la perte de région sans transférer de données vers une destination interdite.
+GENREL06|02 09|DIST|Interrompre un lot distribué et vérifier les unités reprises et les résultats complets.
+GENPERF01|06 14|IA|Comparer un jeu de référence annoté aux résultats observés en exploitation par segment.
+GENPERF02|06 09|OPS|Mesurer le p95 complet et la qualité sous charge réaliste.
+GENPERF03|03 09|AWS|Faire varier le parallélisme et relever débit, saturation et ressources inutilisées.
+GENPERF04|04 06|IA|Comparer recherche lexicale, hybride et reclassement à droits constants.
+GENCOST01|03 12|FIN|Comparer le coût par succès des modèles qui atteignent tous les seuils.
+GENCOST02|03 09|FIN|Comparer les modes de facturation à volume constant et au pic.
+GENCOST03|03 06|FIN|Réduire le contexte et mesurer jetons économisés et erreurs supplémentaires.
+GENCOST04|04 09|FIN|Chiffrer stockage, indexation, suppressions et coût par recherche utile.
+GENCOST05|05 06|FIN|Ventiler les dépenses par étape, outil et nouvelle tentative.
+GENSUS01|03 09|AWS|Comparer temps de calcul actif et capacité inutilisée pour une qualité identique.
+GENSUS02|04 10|DATA|Mesurer les copies évitées par indexation différentielle et contrôler les suppressions.
+GENSUS03|03 12|IA|Rejouer le corpus avec un modèle plus petit et mesurer les ressources par succès.
+AGENTOPS01|05 10|ENT|Relier chaque rôle à une tâche, une limite, un livrable et un critère de réussite.
+AGENTOPS02|05 09|OPS|Versionner prompt et configuration puis rejouer les tests de régression.
+AGENTOPS03|05 09|OPS|Déployer en laboratoire, retirer l’agent puis vérifier la révocation de ses outils.
+AGENTOPS04|05 10|SOL|Vérifier la version du contrat de chaque outil et le refus des paramètres imprévus.
+AGENTOPS05|09 11|OPS|Reconstruire les étapes d’une exécution et tester l’alerte de boucle.
+AGENTOPS06|06 14|IA|Évaluer réussite de la tâche, choix des outils et accord avec les évaluateurs humains.
+AGENTSEC01|05 08|SEC|Retirer une pièce avant reprise et vérifier son absence dans chaque contexte dérivé.
+AGENTSEC02|05 08|SEC|Vérifier hors modèle la liste des outils et le droit sur la ressource exacte.
+AGENTSEC03|05 08|SEC|Distinguer utilisateur, agent et service dans la trace et refuser la délégation excessive.
+AGENTSEC04|05 08|RESP|Interrompre une action sensible et contrôler son approbation sur la version exacte.
+AGENTSEC05|08 11|SEC|Rapprocher l’auteur, le mandat, la décision et la preuve d’exécution sans contenu brut.
+AGENTSEC06|05 08|SEC|Vérifier identité des intervenants, intégrité des messages et portée des pièces déléguées.
+AGENTSEC07|07 08|RESP|Vérifier refus humain, expiration et escalade sans approbation implicite.
+AGENTSEC08|05 08|SEC|Rejeter toute réponse d’outil hors schéma et vérifier les champs autorisés en sortie.
+AGENTSEC09|07 08|SEC|Exiger un rapport de contrôle de sécurité autorisé et la preuve de correction des écarts critiques.
+AGENTREL01|05 09|OPS|Déclencher un échec de dépendance et confirmer le passage à un état maîtrisé.
+AGENTREL02|02 05|SOL|Découper la mission et vérifier les préconditions et postconditions de chaque étape.
+AGENTREL03|05 09|OPS|Restaurer un état intermédiaire et revérifier sa version et sa validité.
+AGENTREL04|05 07|SOL|Simuler deux avis incompatibles et constater leur transmission à l’autorité compétente.
+AGENTREL05|04 05|DATA|Présenter deux versions contradictoires et vérifier la source applicable ou l’abstention.
+AGENTREL06|02 05|DIST|Rejouer une réponse tardive d’un SI existant sans répéter l’opération.
+AGENTREL07|09 11|OPS|Interrompre une tâche puis reprendre au dernier état cohérent sans effet en double.
+AGENTREL08|05 09|SOL|Distinguer perte du modèle et perte des droits, tester repli autorisé et refus.
+AGENTPERF01|01 06|IA|Geler le taux de réussite et les délais attendus pour chaque classe de tâche.
+AGENTPERF02|05 06|IA|Comparer séquence déterministe et raisonnement dynamique par délai et réussite.
+AGENTPERF03|04 05|DATA|Mesurer taille de contexte, pertinence et absence de contenu étranger au mandat.
+AGENTPERF04|02 05|DIST|Mesurer taille des messages et latence des échanges utiles entre rôles.
+AGENTPERF05|05 06|SOL|Comparer traitement séquentiel et parallèle sans partager les avis avant contradiction.
+AGENTPERF06|05 06|SOL|Isoler le temps de chaque outil et le surcoût du harnais dans le délai global.
+AGENTPERF07|02 09|AWS|Accroître la charge d’un locataire et mesurer la dégradation chez les autres.
+AGENTCOST01|05 09|FIN|Vérifier les plafonds de tours et de dépense et le comportement à épuisement.
+AGENTCOST02|03 05|FIN|Ventiler les jetons par rôle et comparer une variante moins coûteuse.
+AGENTCOST03|05 14|FIN|Chiffrer les écritures et reprises de mémoire et le coût de rétention.
+AGENTCOST04|05 06|FIN|Comparer le nombre d’appels facturés aux appels nécessaires pour la tâche.
+AGENTCOST05|03 09|FIN|Rapprocher les dépenses par mandat, outil et modèle avec les totaux facturés.
+AGENTCOST06|09 10|FIN|Mesurer les coûts de découverte et de déploiement des rôles réellement utilisés.
+AGENTCOST07|12 13|FIN|Tester l’alerte budgétaire et documenter le traitement d’un dépassement.
+AGENTSUS01|05 10|SOL|Limiter les ressources de chaque rôle et mesurer le gain de réutilisation.
+AGENTSUS02|05 10|ENT|Inventorier les dépendances et tester la substitution d’un outil indisponible.
+AGENTSUS03|01 14|RESP|Tester la reprise humaine et vérifier le maintien des compétences métier.

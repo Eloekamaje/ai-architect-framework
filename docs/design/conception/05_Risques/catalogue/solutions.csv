@@ -1,0 +1,22 @@
+risque|solution|quand|limite|residuel
+R01|Vérification côté API et contrôle par ressource|Application avec identité fédérée|Gestion des audiences et de la délégation|Une permission métier peut devenir obsolète pendant la session
+R02|Vérification courante des droits avant exposition et restitution|Retrait à effet immédiat|Dépendance au service d’autorité et latence|Course entre le dernier contrôle et l’envoi
+R02|Décision et lecture sous une même frontière de contrôle|La source offre une opération cohérente avec les droits|Couplage à la source et adaptation des API|Les copies et flux déjà transmis restent à examiner
+R03|Marqueur de suppression versionné|Événements tardifs possibles|Conserver la version de retrait sur toute la durée de rejeu|Un rejeu plus ancien que la conservation peut réintroduire le contenu
+R04|Journal structuré sur liste de champs permis|Diagnostic sans texte brut|Diagnostic détaillé plus difficile|Des identifiants corrélés peuvent rester sensibles
+R05|Séparation des instructions et du contenu avec outils restreints|Génération sur documents tiers|Ne garantit pas la fidélité|Réponse trompeuse même sans appel d’outil
+R06|Liste de destinations admises par finalité et classe|Flux vers un fournisseur|Revoir chaque modification du routage|Copies secondaires non inventoriées
+R07|Identité de service distincte avec permissions minimales|Invocation de modèles|Gestion du cycle de vie des rôles|Droits effectifs élargis par une autre politique
+R08|Contrôle des outils hors modèle|Agent décidant de son prochain appel|Tous les chemins doivent passer par le contrôle|Outil légitime utilisé dans une séquence inadéquate
+R09|Accord limité à une opération et une version|Action sensible|Stockage durable et consommation unique|Conflit entre validation et exécution
+R10|Clé d’opération et réconciliation avec le destinataire|Effet externe dont la confirmation manque|Exige la coopération du service cible|Intervention humaine si l’effet reste indéterminé
+R11|Cloisonnement par dossier et revalidation à la reprise|Mémoire persistante|Limite le réemploi des connaissances|Copies dans les traces ou sauvegardes
+DC01|Tolérance explicite et contrôle de fraîcheur|Lecture informative avec délai admis|Mesurer depuis la source et définir un repli hors délai|Obsolescence pendant la fenêtre autorisée
+DC01|Lecture directe de la source autoritative avec garantie adaptée|Décision exigeant la version courante|Charge et latence accrues, vérifier la garantie de lecture|Mise à jour concurrente après la lecture
+DC01|Version minimale de session et repli sur la source|Voir immédiatement sa propre modification|Transporter une version comparable jusqu’au lecteur|Ne couvre pas les modifications ultérieures des autres utilisateurs
+DC02|Transactional outbox et relais|L’application contrôle la transaction locale|Exploiter le relais et son retard|Notification possiblement dupliquée et projection encore en retard
+DC02|Capture de changements et rapprochement périodique|Journal de changements disponible sur la source|Gestion des offsets, rétention et schémas|Reconstruction nécessaire après perte de la fenêtre de lecture
+DC03|Mise à jour conditionnelle par version|Chaque événement contient un état complet|Exige des versions comparables par clé|Ne répare pas une notification perdue sans événement ultérieur
+DC03|Détection des trous et reprise ordonnée|Chaque événement est un delta nécessaire|Stockage et latence de rattrapage|Interruption si le delta manquant ne peut être récupéré
+DC04|Invalider et isoler les caches puis revalider les droits|Réutilisation de résultats personnalisés|Augmente les consultations d’autorisation|Un délai d’expiration seul laisse une fenêtre de lecture
+DC05|Restauration isolée et rapprochement avant bascule|Retour à un instantané antérieur|Allonge la reprise|La source des retraits doit elle-même être à jour

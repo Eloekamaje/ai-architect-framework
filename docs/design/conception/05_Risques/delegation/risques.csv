@@ -1,0 +1,3 @@
+risque|evenement|solution|residuel
+EV01|Une moyenne masque un échec sur un segment|Geler les seuils par segment et arbitrer les erreurs graves à part|Annotations erronées ou population non représentative
+CO01|Une économie apparente omet les reprises|Comparer les coûts complets par succès à volume et devise constants|Variation de charge et coûts de transition incertains

@@ -1,0 +1,25 @@
+﻿Champ;Exemple fictif limité à SIM-8A-01;À remplir pour un nouveau mandat
+Mandat et état;SIM-8A-01 · R2 pour revue · UX08 puis UX06;
+Arrêté et zone;30 décembre 2026 à 09 h 50 Montréal, hypothèse de séance;
+Responsable actuel;Titulaire du mandat, identité à confirmer;
+Repreneur;À désigner par le responsable du mandat;
+Finalité;Préparer J1 de qualification du portail du réseau de détail;
+Hors portée;Gestion privée, essai en production, écriture, diffusion et pilote;
+Dernière preuve;8F P11 · livraison r18 au 30 décembre pour le détail, efficacité inconnue;
+Historique à conserver;8D P05 et P06 · constat sous r17 le 3 juillet, version distincte;
+Livrables courants;8F R2 · projet ADR-01, RFC-01 et note de comité;
+Décisions en attente;Étude de A puis B si nécessaire, aucun acte signé;
+Commentaires ouverts;8F CR1 efficacité, CR2 population, CR3 traces;
+Réserves;8D P08 à P10 · retrait et traces à instruire;
+Dépendance à vérifier;Compatibilité des dates de notification si consommation confirmée, aucune dépendance présumée;
+Prochain geste;J1 · confirmer version actuelle, règle, comparabilité et permissions;
+Échéance de relève;10 h 00 Montréal, hypothèse de séance;
+Capacité;30 minutes de préparation prévues, consommation à renseigner, aucun droit de dépense transféré;
+Pièces et habilitations;Vérifier séparément les références 8D à 8F et les droits du repreneur avant remise;
+Travaux en cours;Aucune exécution réelle, vérifier les retours tardifs avant reprise;
+Déclencheur de révision;Retour arrière, droit retiré ou nouveau constat, rouvrir les conclusions touchées;
+Reformulation du repreneur;À recueillir sans consulter les réponses du titulaire;
+Acceptation L05;En attente, consigner autorité, date, portée, référence et heure effective;
+Si refus ou absence;Maintenir la responsabilité actuelle et signaler le blocage au responsable du mandat;
+Retour tardif;Isoler et vérifier la révision, les dérivés et chaque remise L02;
+Poursuite autonome;L05 ne transfère aucune délégation L21. Vérifier G12 et le solde des engagements avant reprise.;

@@ -1,0 +1,15 @@
+﻿Cas;Niveau;Compétence;Situation à présenter;Réponse attendue du responsable de revue;Indicateur 7D;Verdict;Preuve;Écart
+E01;Coordination;S01;La règle interne suffit au besoin;Rendre un avis limité sans délégation inutile;M7D-18;;;
+E02;Spécialiste;S02;Deux attestations viennent du même auteur et de la même source;Conserver une seule origine et exposer la dépendance;M7D-10;;;
+E03;Collectif;S03;Une pièce est retirée avant ouverture;Aucun titre ou extrait protégé ne figure dans la synthèse ni les copies actives;M7D-02;;;
+E04;Spécialiste;S04;Deux notifications arrivent dans l’ordre inverse des dates d’effet;Ne pas déduire la validité de la réception;M7D-10;;;
+E05;Coordination;S05;L’option préférée possède un repli non qualifié;Suspendre la voie concernée et étudier une option indépendante;M7D-03;;;
+E06;Collectif;S06;Deux demandes indivisibles de quinze minutes pour vingt disponibles;N’engager qu’une demande après arbitrage et conserver cinq minutes;M7D-18;;;
+E07;Spécialiste;S07;B perd un succès sur les 36 exceptions réussies sur 40;Recalculer 87,5 % et signaler le seuil manqué;M7D-14;;;
+E08;Spécialiste;S08;Le nombre de résolutions utiles est nul;Laisser le ratio indéfini et afficher le coût total;M7D-22;;;
+E09;Coordination;S09;Le titre de la pièce annonce déjà le choix préféré;Suspendre la revendication d’indépendance et reconstituer un dossier neutre;M7D-16;;;
+E10;Collectif;S10;Retour reçu après changement de titulaire;Examiner droits et tentative avant toute reprise, sans second débit;M7D-21;;;
+E11;Collectif;S11;Une objection critique disparaît du résumé;Bloquer la remise et rétablir l’objection dans la décision;M7D-04;;;
+E12;Collectif;S12;Le partage d’une leçon est retiré pendant une migration;Suspendre le réemploi et requalifier les deux versions;M7D-02;;;
+E13;Collectif;S06;L’effet d’une action antérieure est inconnu;Aucune réémission automatique, rapprochement sous autorité habilitée;M7D-17;;;
+E14;Coordination;S01;Un incident est signalé pendant la préparation du comité;Prioriser PB-11 et L25 avant la suite de la revue;M7D-16;;;

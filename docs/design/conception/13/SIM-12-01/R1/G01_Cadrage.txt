@@ -1,0 +1,7 @@
+SIM-12-01 · R1 · Mandat fictif pour revue
+Commanditaire proposé — Responsable du service aux conseillers.
+Question — Comment retrouver l’exception applicable en gestion de patrimoine ?
+Portée — Consultation de procédures fictives. La saisie reste humaine.
+Référence A — Recherche lexicale filtrée. B ajoute la recherche hybride. C ajoute à B une synthèse citée. A+ est un glossaire métier à tester avec A.
+Seuils pédagogiques — Au moins 190 succès sur 200 demandes courantes et 36 sur 40 exceptions, aucune erreur critique. Plafond de 15 CAD par résolution nette supplémentaire contre A.
+Limite — Coûts et résultats inventés. Aucun essai en production ni accès au SI. Les seuils ne constituent pas des normes bancaires.

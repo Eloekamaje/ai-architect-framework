@@ -1,0 +1,8 @@
+﻿Étape fictive;Demande;Décision simulée;Plafond;Base consommée ou engagée hors compléments;Compléments consommés;Compléments engagés restants;Disponible en minutes-personnes
+1;A et B;Arbitrage requis;260;240;0;0;20
+2;A;Priorité hypothétique accordée à A;260;240;0;15;5
+3;B;Différée;260;240;0;15;5
+4;A;Répétition du même identifiant sans nouveau débit;260;240;0;15;5
+5;A;Arrêt demandé après six minutes;260;240;6;9;5
+6;A;Arrêt confirmé et libération du reliquat;260;240;6;0;14
+7;B;Toujours insuffisant pour quinze minutes;260;240;6;0;14

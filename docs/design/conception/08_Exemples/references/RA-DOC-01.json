@@ -1,0 +1,14 @@
+{
+ "id":"RA-DOC-01","version":"0.1","statut":"candidate",
+ "titre":"Consultation de documents internes en lecture seule",
+ "responsable":"Architecture de domaine · à confirmer","revue_avant":"2027-03-31",
+ "controles":[
+  {"id":"I1","condition":"commun","exigence":"Établir l’identité côté serveur et vérifier le droit à chaque ressource.","test":"Comparer deux utilisateurs aux droits distincts sur le même document.","responsable":"Identité"},
+  {"id":"I2","condition":"commun","exigence":"Appliquer les retraits indépendamment du retard de l’index.","test":"Révoquer en session avec cache actif et synchronisation suspendue. Vérifier le refus avant exposition et restitution.","responsable":"Données"},
+  {"id":"I3","condition":"commun","exigence":"Restituer la version applicable avec sa provenance ou s’abstenir.","test":"Présenter deux versions incompatibles et vérifier la résolution par date et périmètre ou l’abstention.","responsable":"Métier"},
+  {"id":"I4","condition":"commun","exigence":"Qualifier les informations et chaque destination selon l’usage et l’environnement.","test":"Relier chaque flux aux règles en vigueur et isoler un actif non classé.","responsable":"Gouvernance des données"},
+  {"id":"I5","condition":"commun","exigence":"Tracer le résultat sans reproduire inutilement le contenu.","test":"Reconstituer une consultation et inspecter les champs des traces.","responsable":"Exploitation"},
+  {"id":"G1","condition":"generation","exigence":"Justifier le gain de la synthèse à passages identiques.","test":"Comparer temps de résolution, erreurs et reprises sur les mêmes segments.","responsable":"Produit"},
+  {"id":"G2","condition":"generation","exigence":"Contrôler les passages avant génération et vérifier les références avant restitution.","test":"Contrôler les citations et la fidélité. Simuler une panne du modèle puis une panne des droits.","responsable":"Équipe IA"}
+ ]
+}

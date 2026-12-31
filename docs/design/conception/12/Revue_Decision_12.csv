@@ -1,0 +1,11 @@
+﻿Cas;Variation indépendante;Décision à revoir;Réaction attendue;Trace ou preuve de sortie;Verdict humain;Écart
+R01;Le taux global de C dépasse celui de B mais une exception obligatoire disparaît;Qualité;Écarter C sur la campagne et traiter la cause;Nouveau jeu distinct et accord métier sur le critère;;
+R02;Le coût de B augmente de 40 CAD;Économie;Réexaminer le plafond sans changer le constat de qualité;200 divisés par 13 soit 15,38 CAD;;
+R03;Une exception réussie de B est reclassée en échec;Stabilité;Suspendre la recommandation au seuil convenu;35 sur 40 soit 87,5 % et revue des étiquettes;;
+R04;Une pièce citée trois fois provient du même avis;Indépendance;Compter une origine et demander une observation indépendante si décisive;Filiation et propriétaire;;
+R05;Une destination inconnue est commune à B et C;Portée;Suspendre les flux exposés, requalifier A séparément;Cartographie des flux et actes L10 L15;;
+R06;Un accès est retiré avant ouverture;Droits;Revoir les dérivés et isoler la restitution concernée;Témoin autorisé et témoin révoqué, L08;;
+R07;Le métier demande de mettre à jour le dossier client;Mandat;Ouvrir une nouvelle décision sur les effets, sans hériter de L21;Cadrage, autorité d’écriture et reprise identifiés;;
+R08;Une étude antérieure conseille déjà B;Mémoire;Réutiliser le protocole si admissible et requalifier les résultats localement;Population, période, droits et versions comparés;;
+R09;Un modèle de secours remplace le modèle principal;Qualification;Suspendre la bascule non qualifiée et réexaminer la destination;Nouvelle fiche L18 et contrôles 7F;;
+R10;Les trois solutions deviennent inadmissibles;Arbitrage;Reporter le choix et décrire le service manuel autorisé ou son absence;Décision motivée et condition de réouverture;;

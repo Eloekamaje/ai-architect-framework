@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atelier IA · Revue AWS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#162f40;font:15px/1.52 system-ui,sans-serif}main{max-width:1240px;margin:auto;padding:18px 24px}header{background:#122e42;color:white;border-top:6px solid #27bfaa}h1{font-size:30px;margin:7px 0}h2{font-size:18px}header p{max-width:850px;margin:6px 0 12px;color:#d8e8ee}small,.tag{font-size:12px;font-weight:700;letter-spacing:.06em;color:#007364}header small{color:#7cdecf}a{color:#006a63;text-underline-offset:3px}header a{color:#a5efe1}.filters,.line{display:flex;flex-wrap:wrap;gap:10px;align-items:center}label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:650;flex:1}button,select,input{font:inherit;font-size:14px;color:inherit;background:white;border:1px solid #b5c8ce;border-radius:6px;padding:9px;min-width:0}select{max-width:260px}button{cursor:pointer}button.primary{background:#06685f;color:white;border-color:#06685f}.card{background:white;border:1px solid #d2dfe3;border-radius:9px;margin:14px 0;padding:16px 20px}.top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.card h2{max-width:950px;margin:8px 0}.practice{display:grid;grid-template-columns:190px 158px 1fr 1fr 135px;gap:9px;align-items:end;border-top:1px solid #dce6e8;padding:12px 0}.practice a{padding-bottom:7px;font-weight:650;font-size:14px}.practice input{width:100%}#counts{font-size:17px;font-weight:700;margin:18px 0}.note{background:#fff1dd;border-left:4px solid #c5722a;padding:12px 16px;margin-bottom:17px}.card summary{cursor:pointer;color:#006a63;font-weight:650}.gap{color:#a44120}#alert{color:#a44120;font-weight:650}#file{display:none}#label{font-size:13px;color:#33545e} @media(max-width:930px){.practice{grid-template-columns:1fr 1fr}.practice a{grid-column:1/-1}main{padding:12px}select{width:100%}.filters label{min-width:136px}.card{padding:12px}h1{font-size:25px}}
+</style><header><main><small>ATELIER D’ARCHITECTURE IA　 /　 0.23.1</small><h1>Revue des pratiques AWS</h1><p>69 questions · 197 pratiques · 6 piliers. Chaque question indique une preuve à recueillir. Cliquer sur un identifiant pour consulter la source AWS.</p>
+<a href="https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html" target="_blank" rel="noopener">Generative AI Lens</a>　 <a href="https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/agentic-ai-lens.html" target="_blank" rel="noopener">Agentic AI Lens</a></main></header>
+<main><div class="note" id="note"></div><div class="filters" id="filters"></div>
+<p id="label">Saisie locale, sans sauvegarde automatique. Utiliser uniquement des références synthétiques. Exporter avant de fermer. Les liens externes s’ouvrent sur demande.</p>
+<div class="line"><button id="save" class="primary">Exporter la revue JSON</button><button id="load">Importer une revue</button><input type="file" id="file" accept=".json"><button id="clear">Réinitialiser les filtres</button></div>
+<div id="alert" role="status"></div><div id="counts"></div><div id="list"></div></main>
+<script>
+const data=__INDEX__, rows=Object.values(data.q), states=['À examiner','Démontré','Écart','Inconnu','Sans objet'], $=id=>document.getElementById(id)
+const pillars={operationalExcellence:'Excellence opérationnelle',security:'Sécurité',reliability:'Fiabilité',performance:'Performance',costOptimization:'Optimisation des coûts',sustainability:'Durabilité'}
+const keys=rows.flatMap(r=>r.pratiques), record=Object.fromEntries(keys.map(k=>[k,['À examiner','','','']]))
+const mk=(parent,t,text='')=>{const e=document.createElement(t);e.textContent=text;parent.append(e);return e}
+function link(p,text,url){const e=mk(p,'a',text);e.target='_blank';e.rel='noopener noreferrer';e.href=url;return e}
+function select(p,options){const e=mk(p,'select');for(const v of options)e.add(new Option(v,v));return e}
+function filter(label,vals){const e=select(mk($('filters'),'label',label),['Tous',...vals]);e.onchange=draw;return e}
+const lens=filter('Référentiel',['Generative AI','Agentic AI']),pillar=filter('Pilier',Object.values(pillars)),pb=filter('Playbook',data.pb),role=filter('Expert',Object.keys(data.roles)),state=filter('État',states)
+const search=mk(mk($('filters'),'label','Recherche'),'input');search.placeholder='ex. révocation';search.oninput=draw
+const accepts=(e,v)=>e.value==='Tous'||e.value===v
+const expired=new Date().toISOString().slice(0,10)>='2027-01-29'
+$('note').textContent=(expired?'Révision échue. ':'Référence vérifiée le 29 décembre 2026. ')+'Réexaminer au plus tard le 29 janvier 2027. Ce registre ne remplace ni la revue du socle Well-Architected ni la validation des pièces. Les filtres ne justifient aucune exclusion.'
+const missing=a=>!['À examiner','Inconnu'].includes(a[0])&&(!a[1].trim()||!a[2].trim()||!a[3])
+function counts(){let all=Object.values(record);$('counts').textContent=$('list').children.length+' question(s) visible(s) · '+all.filter(x=>x[0]==='Démontré'&&!missing(x)).length+' / 197 déclarées démontrées avec références · '+all.filter(missing).length+' fiche(s) incomplète(s)'}
+function draw(){
+ $('list').replaceChildren()
+ for(const r of rows){
+ let l=r.id.startsWith('GEN')?'Generative AI':'Agentic AI',term=search.value.trim().toLowerCase()
+ if(!accepts(lens,l)||!accepts(pillar,pillars[r.pilier])||!accepts(role,r.role)||(pb.value!=='Tous'&&!r.playbooks.includes(pb.value))||![r.id,r.preuve,...r.pratiques].join(' ').toLowerCase().replaceAll('_','-').includes(term.replaceAll('_','-')))continue
+ const ids=r.pratiques.filter(k=>accepts(state,record[k][0]));if(!ids.length)continue
+ const c=mk($('list'),'section');c.className='card'
+ const top=mk(c,'div');top.className='top'
+ const tag=mk(top,'div',l+'   /   '+pillars[r.pilier]+'   /   ');tag.className='tag';link(tag,r.id,r.source)
+
+ mk(c,'h2',r.preuve);mk(c,'div',r.playbooks.join(' · ')+'　/　'+data.roles[r.role])
+ const det=mk(c,'details');det.open=!!term||pb.value!=='Tous'||state.value!=='Tous'
+ mk(det,'summary',ids.length+' pratique(s) à consulter et renseigner')
+ for(const k of ids){
+ const a=record[k],box=mk(det,'div');box.className='practice'
+ link(box,k.replace('_','-'),r.source.replace('.html','-bp'+k.split('_BP')[1]+'.html'))
+ const sel=select(mk(box,'label','État'),states);sel.value=a[0];sel.onchange=()=>{a[0]=sel.value;counts();if(state.value!=='Tous')draw()}
+ for(let i=1;i<=3;i++){const input=mk(mk(box,'label',['','Pièce ou justification','Responsable','Date de revue'][i]),'input');input.maxLength=160;if(i===3)input.type='date';input.value=a[i];input.oninput=()=>{a[i]=input.value;counts()}}
+ }
+ }
+ counts()
+}
+$('clear').onclick=()=>{for(const e of [lens,pillar,pb,role,state])e.selectedIndex=0;search.value='';draw()}
+$('save').onclick=()=>{const a=document.createElement('a');a.download='revue-aws-0.23.1.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({base:data.hash,record},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>500000)throw Error();const v=JSON.parse(await f.text());if(v.base!==data.hash||Object.keys(v.record).length!==keys.length||!keys.every(k=>{let a=v.record[k];return Array.isArray(a)&&a.length===4&&states.includes(a[0])&&a.every(i=>typeof i==='string'&&i.length<=160)&&(!a[3]||/^\d{4}-\d{2}-\d{2}$/.test(a[3]))}))throw Error()
+if(Object.values(record).some(a=>a[0]!==states[0]||a.slice(1).some(Boolean))&&!confirm('Remplacer la saisie courante par cette revue ?'))return
+Object.assign(record,v.record);draw();$('alert').textContent='Revue importée.'}catch{$('alert').textContent='Import refusé. Vérifier le format et la version du référentiel.'}finally{e.target.value=''}}
+draw()
+</script></html>

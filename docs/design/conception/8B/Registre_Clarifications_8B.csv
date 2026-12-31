@@ -1,0 +1,9 @@
+﻿Question;Révision;Étape 8A;Objet;Nature;Référence fictive;État;Portée ou limite;Responsable sollicité;Prochaine action;Livrables
+Q01;1;UX01;Avis ou service attendu;Déclaration;G01 du cas 8A;Résolue pour le cadrage;Avis vendredi, saisie humaine;Commanditaire;Rouvrir si demande d’écriture;G01
+Q02;1;UX03;Priorité des procédures;Déclaration;Tour 1 et E3;Remplacée;Dernière réception proposée sans règle de validité;Propriétaire documentaire;Consulter la révision 2;G02 G08
+Q02;2;UX03;Priorité des procédures;Déclaration du propriétaire;E6;Résolue pour une portée;Détail et gestion privée uniquement;Propriétaire documentaire;Rouvrir pour un autre réseau;G02 G04 G08 G09
+Q03;1;UX04;Date appliquée par le portail;Observation attendue;E1 et tour 4;Ouverte;Comportement du filtre inconnu;Responsable du portail;Comparer mai et juillet avant chiffrage;G02 G08 G09
+Q04;1;UX06;Retrait de droit;Observation attendue;E2;Partielle;Connexion connue, retrait non établi;Responsable des accès;Qualifier L07 et L08 avant pilote;G06 G09
+Q05;1;UX06;Contenu et destination des traces;Hypothèse;E5;Ouverte;Collecteur potentiellement partagé;Exploitation et sécurité;Examiner L15 et L10 avant transfert;G06 G09
+Q06;1;UX07;Portée de l’accord;Déclaration;Tour 5;Résolue pour une portée;Formulation de la note uniquement;Architecte;Réserver L22 et L28 aux autorités habilitées;G04 G09
+Q07;1;UX04;Date faisant foi;Prescription attendue;Exemple du tour 4;Ouverte;Règle métier à distinguer du portail;Propriétaire métier;Confirmer avant de définir le résultat attendu;G01 G07 G09

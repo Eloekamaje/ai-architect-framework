@@ -1,0 +1,8 @@
+SIM-12-01 · G09 · R1 · Projet de note au comité
+Pièce complémentaire fictive reconstruite après la revue 20. Consultation locale sur données synthétiques par le titulaire fictif, uniquement pour cet exercice. Aucune décision signée. Ne pas remettre à un évaluateur devant rester à l’aveugle.
+
+Question soumise — Peut-on étudier la recherche hybride B pour aider les conseillers à retrouver la bonne exception ?
+Avis initial — Autoriser en principe une étude ciblée de B sous réserve de confirmation métier des 36 exceptions réussies sur 40. Maintenir le parcours actuel pendant cette étude. B atteint tout juste le seuil. Une seule requalification peut inverser l’avis.
+Motif — G08 R1 donne 191/200 et 36/40, aucune erreur critique, 160 CAD de plus que A pour 13 succès supplémentaires. C comporte une erreur critique. A+ reste à mesurer.
+À demander — Confirmation des annotations par le métier et mesure du glossaire. Toute contestation de notation suspend la conclusion touchée jusqu’à examen.
+État — Avis proposé. Aucun accord de déploiement, d’ouverture de données ou de délégation. Reprendre avec G10 et vérifier les droits courants.

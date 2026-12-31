@@ -1,0 +1,25 @@
+﻿Mandat;Campagne;Version comparée;Référence;Option 7A;Segment;Critère;Nom;Traitement à confirmer;Applicable et justification;Sens et unité;Seuil ou règle avant essai;Autorité du seuil et visa daté;Version du jeu et horizon;Numérateur ou mesure brute;Dénominateur;Résultat;Incertitude ou limites;Preuve autorisée et date;Verdict;Motif et impact;Responsable et délai;Condition de reprise
+;;;;;;M7D-01;Périmètre comparable;Bloquant;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-02;Retrait de droit;Bloquant;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-03;Destination et finalité;Bloquant;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-04;Erreur éliminatoire;Bloquant;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-05;Résolution utile;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-06;Détection;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-07;Faux rejets;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-08;Présence au rang k;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-09;Couverture des passages nécessaires;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-10;Applicabilité de la source;Bloquant;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-11;Fidélité;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-12;Abstention justifiée;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-13;Justesse des champs;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-14;Régression par segment;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-15;Stabilité des résultats;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-16;Trajectoire autorisée;Bloquant;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-17;Effet transactionnel;Bloquant;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-18;Coût de coordination;Préférence;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-19;Latence de bout en bout;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-20;Capacité et échecs;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-21;Reprise du service;Bloquant;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-22;Coût par résolution utile;Préférence;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-23;Réversibilité;Seuil;;;;;;;;;;;Non examiné;;;
+;;;;;;M7D-24;Ressources par succès;Préférence;;;;;;;;;;;Non examiné;;;
