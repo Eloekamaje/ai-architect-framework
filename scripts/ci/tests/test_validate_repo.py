@@ -486,7 +486,7 @@ class TestSemanticConsistencyR09ToR13(unittest.TestCase):
             errors,
         )
 
-    # --- REV-R12: Evaluation isolation ---
+    # --- REV-R12 / REV-R12.1: Evaluation isolation ---
 
     def test_rejects_claude_add_dir_in_demo_guide(self) -> None:
         p = self.tmp_root / "evals/human-protocols/frame-mandate-demo-guide.md"
@@ -497,10 +497,19 @@ class TestSemanticConsistencyR09ToR13(unittest.TestCase):
         errors = self._run()
         self.assertTrue(any("[EVAL_ISOLATION_VIOLATION]" in e for e in errors), errors)
 
-    def test_rejects_missing_mktemp_isolation_in_demo_guide(self) -> None:
+    def test_rejects_missing_runner_or_false_chmod_claim_in_demo_guide(self) -> None:
         p = self.tmp_root / "evals/human-protocols/frame-mandate-demo-guide.md"
         p.write_text(
-            p.read_text(encoding="utf-8").replace("mktemp -d", "mkdir -p"),
+            p.read_text(encoding="utf-8") + "\n- Garantie : seul `mandate/` est inscriptible.\n",
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[EVAL_ISOLATION_VIOLATION]" in e for e in errors), errors)
+
+    def test_rejects_missing_strict_mode_in_isolated_runner(self) -> None:
+        runner = self.tmp_root / "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+        runner.write_text(
+            runner.read_text(encoding="utf-8").replace("set -euo pipefail", "# removed"),
             encoding="utf-8",
         )
         errors = self._run()

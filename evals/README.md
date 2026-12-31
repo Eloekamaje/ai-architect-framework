@@ -9,7 +9,8 @@ Ce répertoire rassemble les scénarios synthétiques, grilles d'évaluation hum
 | [`behavioral/frame-mandate/scenarios.md`](./behavioral/frame-mandate/scenarios.md) | 8 scénarios synthétiques | Cas de test couvrant gestion de patrimoine, marchés des capitaux, règles déterministes, recherche existante, hybride Kafka/Entra ID, mandat ambigu, contraintes contradictoires et information restreinte. |
 | [`behavioral/frame-mandate/simulated-conversation-example-fr.md`](./behavioral/frame-mandate/simulated-conversation-example-fr.md) | **Illustration simulée (pédagogique)** | Exemple réaliste de dialogue de cadrage en français montrant le comportement cible — **clairement distinct de toute exécution réelle d'agent**. |
 | [`human-protocols/frame-mandate-evaluation-rubric.md`](./human-protocols/frame-mandate-evaluation-rubric.md) | Grille d'évaluation humaine | Barème 0–3 sur 10 critères + 6 critères éliminatoires + fiche de séance reproductible. |
-| [`human-protocols/frame-mandate-demo-guide.md`](./human-protocols/frame-mandate-demo-guide.md) | Guide pratique isolé (`REV-R12`) | Permet au product owner d'expérimenter `frame-mandate` en mode manuel (`synthetic-manual`) et en bac à sable isolé avec Claude Code (`synthetic-agentic`) sans jamais exposer `evals/` ni `docs/`. |
+| [`human-protocols/frame-mandate-demo-guide.md`](./human-protocols/frame-mandate-demo-guide.md) | Guide pratique isolé (`REV-R12`, `REV-R12.1`) | Permet au product owner d'expérimenter `frame-mandate` en mode manuel (`synthetic-manual`) et en bac à sable isolé avec Claude Code (`synthetic-agentic`) sans jamais exposer `evals/` ni `docs/`. |
+| [`human-protocols/run-isolated-frame-mandate-eval.sh`](./human-protocols/run-isolated-frame-mandate-eval.sh) | Script d'isolation fail-closed (`REV-R12.1`) | Source unique testable pour préparer, vérifier, lancer Claude Code dans le dossier temporaire vérifié et nettoyer uniquement le bac à sable de la séance. |
 
 ---
 

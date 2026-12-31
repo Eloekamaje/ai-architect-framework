@@ -1314,8 +1314,33 @@ def validate_semantic_consistency_r09_to_r13(
             else:
                 stats["r11_capability_dimensions_verified"] += len(required_capability_dimensions)
 
-    # REV-R12: Demo guide must enforce isolated temp workspace and never treat --add-dir as read-only boundary
+    # REV-R12 / REV-R12.1: Single fail-closed isolated runner + honest demo guide
     demo_guide = repo_root / "evals/human-protocols/frame-mandate-demo-guide.md"
+    eval_runner = repo_root / "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+
+    if not eval_runner.is_file():
+        errors.append(
+            "[EVAL_ISOLATION_VIOLATION] Missing single testable isolated evaluation runner: "
+            "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+        )
+    else:
+        runner_text = eval_runner.read_text(encoding="utf-8")
+        if "set -euo pipefail" not in runner_text or "mktemp -d" not in runner_text or "chmod -R a-w" not in runner_text:
+            errors.append(
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/run-isolated-frame-mandate-eval.sh "
+                "must enforce fail-closed strict mode (`set -euo pipefail`), `mktemp -d`, and `chmod -R a-w`"
+            )
+        else:
+            stats["r12_isolation_checks_passed"] += 1
+
+        if re.search(r"^\s*claude\b[^\n]*--add-dir\b", runner_text, flags=re.MULTILINE):
+            errors.append(
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/run-isolated-frame-mandate-eval.sh "
+                "must never invoke `claude --add-dir`"
+            )
+        else:
+            stats["r12_isolation_checks_passed"] += 1
+
     if demo_guide.is_file():
         demo_text = demo_guide.read_text(encoding="utf-8")
         if re.search(r"^\s*claude\b[^\n]*--add-dir\b", demo_text, flags=re.MULTILINE):
@@ -1326,10 +1351,10 @@ def validate_semantic_consistency_r09_to_r13(
         else:
             stats["r12_isolation_checks_passed"] += 1
 
-        if "mktemp -d" not in demo_text or "chmod -R a-w" not in demo_text:
+        if "run-isolated-frame-mandate-eval.sh" not in demo_text:
             errors.append(
                 "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
-                "must require a unique temporary workspace (`mktemp -d`) and OS read-only permissions (`chmod -R a-w`)"
+                "must delegate preparation and launch to run-isolated-frame-mandate-eval.sh"
             )
         else:
             stats["r12_isolation_checks_passed"] += 1
@@ -1338,6 +1363,14 @@ def validate_semantic_consistency_r09_to_r13(
             errors.append(
                 "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
                 "must explicitly warn that Claude Code `--add-dir` is not a read-only security boundary"
+            )
+        else:
+            stats["r12_isolation_checks_passed"] += 1
+
+        if re.search(r"(?:seul(?:e)?\s+`?mandate/?`?\s+est\s+inscriptible|seule\s+zone\s+inscriptible)", demo_text, re.IGNORECASE):
+            errors.append(
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
+                "must not claim that `chmod` alone guarantees `mandate/` is the only writable location (REV-R12.1)"
             )
         else:
             stats["r12_isolation_checks_passed"] += 1
