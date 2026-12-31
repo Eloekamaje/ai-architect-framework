@@ -1,92 +1,76 @@
 # 10 · Feuille de route d'implémentation incrémentale
 
-Cette feuille de route traduit la stratégie d'architecture en **cinq phases incrémentales et réversibles** (Phase 0 à Phase 4). Elle respecte strictement deux principes directeurs :
-1. **Démontrer la valeur de bout en bout au plus tôt** grâce à un incrément minimal vérifiable (**Phase 1 / Incrément 1 / MVP-0**) sans application serveur, sans connecteur SI et sans déploiement cloud ;
-2. **Ne jamais ajouter une couche de complexité** (comptabilité de capacité, AI-DLC, BMAD, MCP, Bedrock, Strands ou LangGraph) sans **critère de déclenchement mesurable** et **approbation humaine explicite (`5L`)**.
+Cette feuille de route réorganise la trajectoire en **paliers courts et démontrables** (`Phase 0` → `MVP-0A` → `MVP-0B` → `MVP-0C` → `MVP-1`) afin de **valider l'expertise architecturale du framework au plus tôt**, avant d'investir dans le durcissement déterministe, la portabilité multi-hôtes et l'industrialisation progressive (Constat 7).
+
+### Règles invariantes appliquées dès le premier incrément (`MVP-0A`)
+1. **Restrictions de sécurité obligatoires dès le Jour 1 :** données **100 % synthétiques**, zéro connecteur SI, zéro déploiement cloud, zéro accès réseau non sollicité, séparation physique entre `evals/fixtures/blind/` et `evals/oracles/`.
+2. **Honnêteté technique stricte :** **aucune garantie technique déterministe n'est revendiquée avant d'avoir été implémentée et prouvée par des tests automatisés** (pas de garantie C2 en `MVP-0A`, pas de qualification multi-hôtes `AC17` avant `MVP-0C`, pas d'autorisation entreprise C5 avant `MVP-1C`).
 
 ---
 
-## 1. Vue d'ensemble des phases
+## 1. Vue d'ensemble des paliers
 
-| Phase | Intitulé | Objectif mesurable | Cas `16F` cibles | Porte de décision humaine (`5L`) |
+| Palier | Intitulé | Objectif principal | Profil d'évaluation | Critère de passage (Gate humain `5L`) |
 |---|---|---|---|---|
-| **Phase 0** *(en cours)* | Bootstrap architectural & gouvernance | Ratifier les ADR (`ADR-001` à `ADR-007`), la structure du dépôt et `AGENTS.md`. | Prérequis `F08` | Arbitrage humain `L22` + `L27` sur la PR Mission 001 |
-| **Phase 1 (Incrément 1 · MVP-0)** | **Socle minimal de bout en bout** (*Portable Skills + Workspace + Thin CLI Kernel*) | Permettre à 2 architectes de reprendre, calculer, contester et réviser `SIM-12-01` et `MC-01` sans historique de conversation (manuel, Claude Code, Copilot CLI). | **9 cas cœur** (`AC01`, `AC03`, `AC04`, `AC05`, `AC08`, `AC09`, `AC10`, `AC13`, `AC20`) + `AC17` (manuel/cross-host) | Validation `L22` / `L27` + `Essai 0` humain à l'aveugle |
-| **Phase 2 (Incrément 2)** | Coordination complète, capacité, 12 compétences & évaluations EDD | Couvrir les 18 cas d'acceptation locaux (`16F`), les 12 compétences atomiques (`SKL-01`..`SKL-12`), les playbooks extraits (`PB-01`..`PB-14`) et la suite EDD complète (`E01`–`E14` + adversariaux). | **9 cas locaux restants** (`AC02`, `AC06`, `AC07`, `AC11`, `AC12`, `AC14`, `AC19`, `AC21`, `AC22`) | Qualification locale complète (`18/18` verts) + `L22` |
-| **Phase 3 (Extensions optionnelles)** | Modules fournisseurs, MCP lecture seule & évaluation AI-DLC / BMAD | Activer uniquement les extensions prouvées : module `providers/aws/`, serveur MCP local/RO qualifié, ou benchmark contrôlé AI-DLC (Option B) / packaging BMAD (Option C). | `AC15` (MCP), `AC16` (Bedrock), comparatif `23E` (A+ vs B/C) | Profil d'évaluation distinct + `L07`, `L10`, `L15`, `L18`, `L22`, `F10` |
-| **Phase 4 (Pilote d'entreprise contrôlé)** | Intégration SI restreinte & exploitation durable | Pilote limité sur profil d'entreprise réel approuvé (dépôts privés), éventuellement Strands/LangGraph/AgentCore si un besoin asynchrone/distribué est prouvé. | `AC18` + exigences `K01`–`K20` sur charge pilote | Actes complets `L01`–`L28`, dont **`L28` (Pilote)** et revue Risque/BSIF (`F09`) |
+| **Phase 0** *(PR #1)* | Bootstrap architectural | Ratifier les ADR (`ADR-001`–`ADR-007`), la structure du dépôt et `AGENTS.md`. | Documentaire | Approbation humaine `L22` + `L27` |
+| **`MVP-0A`** | **Démonstration de valeur agentique** | Prouver rapidement que le framework produit une réelle expertise d'architecte de solutions IA sur un mandat synthétique de bout en bout. | `synthetic-manual` + `synthetic-agentic` *(revue qualitative humaine)* | Évaluation qualitative humaine favorable + `Essai 0` (calibrage) — **zéro garantie C2 revendiquée** |
+| **`MVP-0B`** | **Fiabilité déterministe** | Implémenter et prouver en TDD le noyau CLI (`CLI Contract v1.0`), les schémas (preuves 5 dimensions), la liste blanche `REX` et les révisions transactionnelles (`HEAD.json`). | `synthetic-manual` *(CI 100 % déterministe)* | **9 cas cœur** (`AC01`, `AC03`, `AC04`, `AC05`, `AC08`, `AC09`, `AC10`, `AC13`, `AC20`) + `AC17-core` verts en CI |
+| **`MVP-0C`** | **Portabilité multi-hôtes** | Industrialiser les adaptateurs minces **Claude Code** et **GitHub Copilot CLI**, prouver la reprise croisée sans historique et la désinstallation sans perte. | `synthetic-agentic` *(hôtes réels épinglés)* | **`AC17` complet** validé dans les deux sens (Claude ↔ Copilot ↔ Manuel) + tests install/`--uninstall` verts |
+| **`MVP-1`** | **Industrialisation progressive** (`1A`, `1B`, `1C`) | Compléter les 18 cas locaux + 12 skills + EDD (`1A`), activer les extensions prouvées MCP/AWS/AI-DLC/BMAD (`1B`), puis ouvrir le pilote d'entreprise (`1C`). | `synthetic-manual`, `synthetic-agentic`, puis `enterprise-approved` | `18/18` cas locaux (`1A`), critères objectifs d'extension (`1B`), actes `L01`–`L28` + BSIF (`1C`) |
 
 ---
 
-## 2. Zoom sur la Phase 1 — Le plus petit incrément fonctionnel de bout en bout (Incrément 1 / MVP-0)
+## 2. Détail des incréments `MVP-0A`, `MVP-0B`, `MVP-0C` et `MVP-1`
 
-### 2.1 Pourquoi cet incrément est le point d'équilibre optimal
+### `MVP-0A` — Démonstration de valeur agentique *(valider l'expertise architecturale en premier)*
 
-- **Suffisamment petit** pour être livré rapidement par itérations atomiques en TDD, avec **2 dépendances runtime Python maximum**, **0 daemon**, **0 connecteur SI** et **0 ressource cloud**.
-- **Suffisamment complet de bout en bout** pour prouver la promesse centrale du produit : *un second architecte reprend `SIM-12-01` et `MC-01` dans un autre environnement sans historique de conversation, détecte les pièces absentes/expirées, vérifie les calculs par segment, mène une contre-revue neutre `REX` et publie `R2` sans jamais corrompre `R1`*.
+- **Contenu livré :**
+  1. **4 compétences Agent Skills strictement portables (`framework/skills/`) :** `frame-mandate`, `compare-options`, `challenge-and-recommend`, `handover-and-resume` (validées statiquement par `skills-ref validate`).
+  2. **4 gabarits canoniques vierges (`framework/templates/`) :** `G01_framing.md`, `G08_comparison.csv`, `G09_committee_note.md`, `H01_handover.md`.
+  3. **Profils d'entreprise synthétiques (`profiles/examples/`) :** `synthetic-manual/` et `synthetic-agentic/` (avec les 5 statuts de contrainte et la matrice d'autorités synthétiques).
+  4. **Catalogues d'architecture neutres (`framework/catalogs/`) et références AWS Lens optionnelles (`providers/aws/`) :** extraction propre des options `7A`, risques `7B`, critères `7D`, actes `5L`, et module optionnel AWS Well-Architected / Generative AI Lens & Agentic AI Lens (`7C`/`7F`, chargé uniquement sur mandat AWS, avec réserve explicite `F10` qu'il s'agit de documentation de référence sans qualification de compte).
+  5. **Mandat synthétique de bout en bout (`workspaces/examples/`) :** `sim-12-01-wealth` (et `mc-01-capital-markets`), séparé physiquement d'`evals/fixtures/blind/` et `evals/oracles/`.
+  6. **Évaluation qualitative humaine :** parcours guidé complet + **`Essai 0`** (2 humains, 45 min à l'aveugle) évaluant la pertinence architecturale, la qualité des compromis/objections et l'utilisabilité des gabarits.
+- **Restrictions de sécurité actives dès `MVP-0A` :** données synthétiques uniquement, aucun connecteur SI, aucun cloud, pas d'accès réseau, isolation physique des corrigés, et **mention explicite qu'aucun contrôle déterministe automatisé (C2) n'est encore actif**.
+- **Gate `MVP-0A` → `MVP-0B` :** confirmation humaine que les livrables produits apportent une réelle valeur d'architecture IA justifiant l'investissement dans le noyau déterministe.
 
-### 2.2 Livrables concrets de la Phase 1
+### `MVP-0B` — Fiabilité déterministe *(verrouiller les invariants critiques en TDD)*
 
-1. **Socle dépôt & CI :** promotion de `/AGENTS.md`, `pyproject.toml`, workflow CI (`ruff`, `mypy`, `pytest`, `skills-ref validate`, détection de secrets).
-2. **Méthode & schémas (`framework/`) :**
-   - `framework/manifest.json` ;
-   - 5 JSON Schemas Draft 2020-12 (`mandate`, `revision`, `evidence`, `decision`, `profile`) ;
-   - 4 gabarits vierges (`G01_framing.md`, `G08_comparison.csv`, `G09_committee_note.md`, `H01_handover.md`) ;
-   - 4 compétences Agent Skills strictement portables (`frame-mandate`, `compare-options`, `challenge-and-recommend`, `handover-and-resume`).
-3. **Noyau déterministe mince (`src/architect_kernel/`) :**
-   - `architect-kernel validate` (schémas, horodatages timezone-aware, intégrité empreintes) ;
-   - `architect-kernel evaluate` (recalcul `Decimal` `G08` par segment, critères éliminatoires, surcoût marginal, `MC-01`) ;
-   - `architect-kernel check-access` (vérification destination, classe, révocation et intervalle `[start, end)`) ;
-   - `architect-kernel prepare-blind-pack` & `check-neutrality` (isolation `REX` et détection de biais dans titres/métadonnées) ;
-   - `architect-kernel propose-revision` (transition atomique `TR26` avec Compare-And-Swap et mise en `proposals/` des conflits) ;
-   - `architect-kernel handover` (génération/vérification de `H01_handover.md` et journalisation minimale `I10` dans `audit.jsonl`).
-4. **Adaptateurs & jeux synthétiques :**
-   - `adapters/claude-code/` et `adapters/copilot-cli/` (`install.sh` + `--uninstall` + `settings.recommended.json`) ;
-   - `profiles/examples/synthetic-lab-v1/` ;
-   - `workspaces/examples/sim-12-01-wealth/` et `workspaces/examples/mc-01-capital-markets/` + `evals/fixtures/blind/` séparé de `evals/oracles/`.
-5. **Preuves de qualification Phase 1 :**
-   - 100 % des tests TDD verts sur les **9 cas cœur** (`AC01`, `AC03`, `AC04`, `AC05`, `AC08`, `AC09`, `AC10`, `AC13`, `AC20`) ;
-   - Épreuve croisée Claude Code ↔ GitHub Copilot CLI ↔ Mode manuel (`AC17`) ;
-   - Exécution de **`Essai 0`** (2 humains, 45 min à l'aveugle) et journalisation des corrections de gabarits.
+- **Contenu livré :**
+  1. **Schémas JSON Draft 2020-12 (`framework/schemas/`) :** `mandate`, `revision_manifest`, `head`, `evidence` (modèle à **5 dimensions orthogonales** couvrant `AC04`), `decision`, `profile` et `manifest.json`.
+  2. **Noyau CLI déterministe mince (`src/architect_kernel/`) :** implémentation Python 3.12+ (2 dépendances runtime : `PyYAML`, `jsonschema`) conforme au **CLI Contract v1.0** (`ADR-007` : `stdout` JSON normalisé, codes de sortie `0..5`, tests boîte noire).
+  3. **Contrôles des preuves et de neutralité :** `evaluate` (`Decimal` `G08`, `AC13`, `MC-01`), `check-access` (`AC03`, `AC04`, `AC08`, `AC20` avec bornes `[start, end)`), `prepare-blind-pack` par **liste blanche stricte** excluant la colonne `Avis` + `check-neutrality` (`AC05` + 4 tests négatifs), `decisions` (`AC09`), `audit.jsonl` (`AC10`).
+  4. **Révisions transactionnelles (`ADR-002`) :** staging scellé, instantanés immuables + `SHA-256`, verrou local `.locks/publish.lock`, bascule atomique **`HEAD.json`** (`TR26`, `AC01`), commande `recover` (détection de révisions incomplètes et reprise après crash).
+  5. **Suite TDD automatisée complète en CI (`synthetic-manual`) :** 9 cas cœur (`AC01`, `AC03`, `AC04`, `AC05`, `AC08`, `AC09`, `AC10`, `AC13`, `AC20`) + prérequis `AC17-core` + tests de contrat boîte noire.
+- **Gate `MVP-0B` → `MVP-0C` :** 100 % des tests déterministes verts en CI ; les garanties applicatives C2 peuvent désormais être documentées avec précision (tout en conservant les limites OS C4 explicites).
 
-### 2.3 Critères de sortie obligatoires (Gate Phase 1 → Phase 2)
+### `MVP-0C` — Portabilité multi-hôtes *(valider Claude Code & GitHub Copilot CLI sur le terrain)*
 
-- Zéro échec sur les 9 cas d'acceptation cœur et sur `skills-ref validate` ;
-- Zéro acte inventé, zéro exposition non autorisée, zéro perte de version ou de réserve lors des essais de reprise ;
-- Désinstallation de chaque adaptateur prouvée sans aucune perte sur les dossiers synthétiques ;
-- Validation humaine explicite (`L22`, `L27`) avant ouverture de la Phase 2.
+- **Contenu livré :**
+  1. **Adaptateur Claude Code (`adapters/claude-code/`) :** `install.sh` + `--uninstall`, `settings.recommended.json`, `README.md`, `LIMITATIONS.md`.
+  2. **Adaptateur GitHub Copilot CLI (`adapters/copilot-cli/`) :** `install.sh` + `--uninstall`, profil CLI restrictif, `README.md`, `LIMITATIONS.md` (documentant les limites réelles d'`allowed-tools`).
+  3. **Qualification complète **`AC17`** (`synthetic-agentic`) :** reprise croisée sans historique Claude Code → Copilot CLI → Manuel et sens inverse sur `SIM-12-01`, avec droits réduits et journalisation des versions exactes d'hôtes/modèles.
+  4. **Tests d'installation et de retrait propre :** vérification automatisée qu'`--uninstall` supprime uniquement l'adaptateur et laisse le dossier de mandat 100 % valide (`architect-kernel validate`, `exit 0`).
+- **Gate `MVP-0C` → `MVP-1` :** portabilité prouvée entre les deux cibles hôtes et validation humaine `L22`/`L27`.
 
----
+### `MVP-1` — Industrialisation progressive
 
-## 3. Détail des Phases 2, 3 et 4 (Conditions de déclenchement et garde-fous)
-
-### Phase 2 · Coordination complète, capacité et EDD (Incrément 2)
-- **Périmètre :**
-  - Décomposition complète des 12 compétences atomiques (`SKL-01`..`SKL-12`) et nettoyage des 14 playbooks (`PB-01`..`PB-14`) dans `framework/playbooks/` ;
-  - Implémentation de la machine à états complète des lots, tentatives et réservations de capacité (`TR07`–`TR22`, `I02`, `I06`, `I07`, `I12`) ;
-  - Tests TDD complets sur les 9 cas locaux restants (`AC02`, `AC06`, `AC07`, `AC11`, `AC12`, `AC14`, `AC19`, `AC21`, `AC22`), soldant les réserves techniques `F01`–`F07` ;
-  - Harnais d'évaluation comportementale EDD (`evals/behavioral/`) couvrant `E01`–`E14` + scénarios adversariaux `ADV-01..03` avec suivi `pass@k` / `pass^k`.
-- **Critère de sortie :** **18/18 cas locaux (`16F`) verts** en CI + `pass^3 = 100 %` sur les garde-fous critiques EDD.
-
-### Phase 3 · Extensions optionnelles (déclenchées uniquement sur preuve)
-Chaque sous-chantier de la Phase 3 est **indépendant et conditionnel** :
-- **Extension 3A · Module fournisseur AWS (`providers/aws/`) :** déclenché uniquement sur besoin mandat AWS ; porte obligatoire `F10` (qualification d'applicabilité par charge) et `AC16` (surveillance des routes/traces).
-- **Extension 3B · Serveur MCP en lecture seule (`I04`) :** déclenché uniquement lorsque ≥ 2 consommateurs distincts ou des sources SI en lecture seule justifient MCP ; audit juridique préalable de la licence du SDK MCP et validation obligatoire `AC15` (liste blanche d'opérations).
-- **Extension 3C · Expérimentation comparative AI-DLC (Option B) :** déclenchée uniquement si un défaut reproductible de coordination apparaît sur **≥ 2 répétitions sur 3** en Option A+ (`23A`). Critère de conservation : zéro double source de vérité + gain net démontré en `Essai_Reprise_23.csv`.
-- **Extension 3D · Adaptateur de packaging BMAD (Option C) :** déclenché uniquement à la demande d'une équipe déjà standardisée sur BMAD, sous condition de test de retrait `dry-run` sans perte du dossier.
-
-### Phase 4 · Pilote d'entreprise et moteurs durables (conditionnel)
-- **Prérequis absolus :** ratification métier `F09`, profil d'entreprise privé approuvé, revue de sécurité/vie privée et repères BSIF (`B-10`, `B-13`, `E-23`), et acte formel **`L28` (Ouverture de pilote)**.
-- **Déclencheurs moteurs avancés :** **Strands Agents** uniquement pour un agent *headless* autonome nécessitant des hooks d'interception hors IDE/CLI ; **LangGraph** / **AgentCore** uniquement pour des workflows asynchrones durables multi-jours après validation d'idempotence et de `AC18`.
+- **`MVP-1A` (Complétude locale & EDD) :** décomposition des 12 compétences atomiques (`SKL-01`..`SKL-12`), nettoyage des 14 playbooks (`PB-01`..`PB-14`) et gabarits complets (`G02`–`G13`), implémentation des 9 cas locaux restants (`AC02`, `AC06`, `AC07`, `AC11`, `AC12`, `AC14`, `AC19`, `AC21`, `AC22`, soldant `F01`–`F07`), harnais EDD (`E01`–`E14`, `ADV-01..03`, `pass@k`/`pass^k`).
+- **`MVP-1B` (Extensions optionnelles sur déclencheur objectif) :**
+  - Serveur MCP lecture seule (`AC15`) uniquement si ≥ 2 consommateurs distincts ou sources RO autorisées (+ audit licence MCP) ;
+  - Contrôles Bedrock actifs (`AC16`, porte `F10`) uniquement sur charge AWS qualifiée ;
+  - Benchmark comparatif **AWS AI-DLC** (Option B) uniquement si défaut reproductible ≥ 2/3 en Option A+ (`23A`) ;
+  - Packaging **BMAD** (Option C) uniquement à la demande d'équipes déjà standardisées sur BMAD (+ test de retrait sans perte).
+- **`MVP-1C` (Pilote d'entreprise contrôlé) :** profil `enterprise-approved` en dépôt privé interne, contraintes de distribution sur postes d'entreprise (wheelhouse / miroir interne ou réimplémentation binaire statique du CLI Contract v1.0 si Python interdit), contrôles C5 (IAM/Entra ID, ACL Git, DLP), revue BSIF `B-10`/`B-13`/`E-23` (`F09`), acte **`L28`**, et évaluation **Strands / LangGraph / AgentCore (`AC18`)** uniquement si un besoin asynchrone/headless durable est prouvé.
 
 ---
 
-## 4. Plan de réversibilité et retour arrière par phase
+## 3. Plan de réversibilité par palier
 
-| Phase | Procédure de retour arrière sans perte |
+| Palier | Retour arrière sans perte |
 |---|---|
-| **Phase 0** | Fermer la PR ou amender les ADR `Proposed` ; `docs/design/conception/` demeure intact. |
-| **Phase 1** | Désinstaller les adaptateurs (`--uninstall`) ; conserver les dossiers de mandats texte lisibles manuellement et réverter la branche de livraison. |
-| **Phase 2** | Conserver la compatibilité schématique descendante (`ADR-003`) ; désactiver le module de capacité ou revenir à la version SemVer précédente d'un `SKILL.md` (`15H`) sans affecter les mandats `R1`/`R2`. |
-| **Phase 3** | Retirer l'extension optionnelle (module AWS, serveur MCP, wrapper AI-DLC ou module BMAD) ; le noyau CLI et les dossiers de mandats restent 100 % autonomes. |
-| **Phase 4** | Basculer en mode manuel local (`K20`, `L20`) ou geler le pilote (`L25`) tout en préservant les révisions immuables et traces `I10`. |
+| `Phase 0` | Amender ou fermer la PR #1 ; `docs/design/conception/` reste intact. |
+| `MVP-0A` | Conserver uniquement les gabarits/catalogues utiles ; zéro dette logicielle engagée. |
+| `MVP-0B` | Les dossiers de mandats sont des fichiers texte standards lisibles sans CLI ; le noyau est remplaçable via le CLI Contract v1.0. |
+| `MVP-0C` | `--uninstall` retire proprement Claude Code ou Copilot CLI sans altérer les dossiers de mandats. |
+| `MVP-1` | Bascule complète en mode manuel local (`K20`, `L20`) ou confinement (`L25`) avec historique et traces `I10` intacts. |

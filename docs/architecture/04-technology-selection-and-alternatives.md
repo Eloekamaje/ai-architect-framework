@@ -10,15 +10,15 @@ Toutes les versions, dates de publication et licences ci-dessous ont été **vé
 
 | Framework / Spécification | Dépôt officiel vérifié | Version / Tag vérifié (au 31/12/2026) | Licence vérifiée | Décision | Horizon |
 |---|---|---|---|---|---|
-| **Agent Skills Specification** | `agentskills/agentskills` | Spec active (`agentskills.io`, commit `main` 04/11/2026, pas de tag semver) | **Apache-2.0** (code) / **CC BY 4.0** (docs) | **Adopter** (format canonique) | Phase 1 (MVP-0) |
-| **AWS AI-DLC Workflows** | `awslabs/aidlc-workflows` | `v2.12.0` (09/12/2026, actif 31/12/2026) | **MIT-0** | **Emprunter les patrons ; Étendre / Évaluer en option** | Phase 3 (si défaut prouvé) |
-| **GitHub Spec Kit** | `github/spec-kit` | `v1.5.1` (15/12/2026, actif 24/12/2026) | **MIT** | **Adopter la discipline SDD en dev ; Différer l'outillage** | Phase 1 (méthode) / Phase 3 (catalogues) |
-| **BMAD Method** | `bmad-code-org/BMAD-METHOD` | `v7.3.0` (23/12/2026, actif 31/12/2026) | **MIT** (`LICENSE` vérifié ; API GitHub retourne `NOASSERTION`) | **Différer (packaging optionnel)** | Phase 3+ (équipes BMAD) |
-| **AWS Architecture Review Agent** | `aws-samples/sample-architecture-review-agent` | Non versionné (aucune release, 1 étoile, 17/10/2026) | **MIT-0** | **Référence de patrons uniquement (ne pas adopter en dépendance)** | Phase 1 (patrons) |
-| **Strands Agents** | `strands-agents/harness-sdk` (ex `sdk-python`) | `python/v1.71.0`, `typescript/v1.30.0`, `harness-cli/v0.7.2` (23/12/2026) | **Apache-2.0** | **Différer** | Phase 3/4 (agent autonome dédié) |
-| **LangGraph** | `langchain-ai/langgraph` | Core `1.3.6` (22/12/2026), `checkpointpostgres==3.3.1` | **MIT** | **Différer** | Phase 4 (workflows durables multi-jours) |
-| **Model Context Protocol (MCP)** | `modelcontextprotocol/modelcontextprotocol` | Spécification `2026-07-28` (actif 31/12/2026) | **Transition MIT → Apache-2.0** (code/spec) + **CC-BY-4.0** (docs hors spec) | **Différer en Phase 1 ; Adopter sous condition en Phase 2/3** | Phase 2/3 (multi-consommateurs / sources RO) |
-| **Noyau déterministe & schémas de mandat** | Interne (`src/architect_kernel/`) | `0.1.0` (à créer) | Interne / à définir | **Construire en interne** | Phase 1 (MVP-0) |
+| **Agent Skills Specification** | `agentskills/agentskills` | Spec active (`agentskills.io`, commit `main` 04/11/2026, pas de tag semver) | **Apache-2.0** (code) / **CC BY 4.0** (docs) | **Adopter** (format canonique) | `MVP-0A` |
+| **AWS AI-DLC Workflows** | `awslabs/aidlc-workflows` | `v2.12.0` (09/12/2026, actif 31/12/2026) | **MIT-0** | **Emprunter les patrons ; Étendre / Évaluer en option** | `MVP-1B` (si défaut prouvé) |
+| **GitHub Spec Kit** | `github/spec-kit` | `v1.5.1` (15/12/2026, actif 24/12/2026) | **MIT** | **Adopter la discipline SDD en dev ; Différer l'outillage** | `MVP-0A` (méthode) / `MVP-1B` (catalogues) |
+| **BMAD Method** | `bmad-code-org/BMAD-METHOD` | `v7.3.0` (23/12/2026, actif 31/12/2026) | **MIT** (`LICENSE` vérifié ; API GitHub retourne `NOASSERTION`) | **Différer (packaging optionnel)** | `MVP-1B`+ (équipes BMAD) |
+| **AWS Architecture Review Agent** | `aws-samples/sample-architecture-review-agent` | Non versionné (aucune release, 1 étoile, 17/10/2026) | **MIT-0** | **Référence de patrons uniquement (ne pas adopter en dépendance)** | `MVP-0A` / `MVP-0B` (patrons) |
+| **Strands Agents** | `strands-agents/harness-sdk` (ex `sdk-python`) | `python/v1.71.0`, `typescript/v1.30.0`, `harness-cli/v0.7.2` (23/12/2026) | **Apache-2.0** | **Différer** | `MVP-1C` (agent autonome dédié) |
+| **LangGraph** | `langchain-ai/langgraph` | Core `1.3.6` (22/12/2026), `checkpointpostgres==3.3.1` | **MIT** | **Différer** | `MVP-1C` (workflows durables multi-jours) |
+| **Model Context Protocol (MCP)** | `modelcontextprotocol/modelcontextprotocol` | Spécification `2026-07-28` (actif 31/12/2026) | **Transition MIT → Apache-2.0** (code/spec) + **CC-BY-4.0** (docs hors spec) | **Différer en `MVP-0` ; Adopter sous condition en `MVP-1B`** | `MVP-1B` (multi-consommateurs / sources RO) |
+| **Noyau déterministe & schémas de mandat** | Interne (`src/architect_kernel/`) | `0.1.0` (à créer, CLI Contract v1.0) | Interne / à définir | **Construire en interne** | `MVP-0B` |
 
 ---
 
@@ -116,8 +116,9 @@ La conception (`20/Passage_Devin_20.md`) demande de proposer un **choix motivé 
 | **Déterminisme et tests TDD** | `pytest` mature, exécution en millisecondes, typage statique vérifiable (`mypy` / `ruff`). | `vitest`, très rapide également. | `go test` intégré, extrêmement rapide. |
 | **Évolutivité vers Phase 3/4** | Directement compatible avec `skills-ref`, SDK MCP Python, Strands Python, LangGraph Python si jamais retenus. | Directement compatible avec AI-DLC (`.ts`), BMAD (`npx`), Strands TS. | Nécessiterait une réécriture ou pont IPC pour les outils d'évaluation IA Python. |
 
-### Choix retenu (`ADR-007`)
+### Choix retenu et portabilité contractuelle (`ADR-007`)
 
-- **Choix principal :** **Python 3.12+** avec surface de dépendances strictement minimale (`PyYAML`, `jsonschema` pour la validation des schémas, `pytest` et `ruff` en développement uniquement ; calculs financiers en `decimal.Decimal` stdlib ; gestion d'horodatages strictement timezone-aware en stdlib `datetime`).
-- **Alternative documentée :** **TypeScript / Node.js 22+** (avec `zod` et `vitest`), à reconsidérer uniquement si l'organisation impose une standardisation Node/TypeScript ou adopte AI-DLC / BMAD comme socle principal en Phase 3.
-- **Principe de réversibilité :** les contrats externes du noyau sont exclusivement **des fichiers texte (YAML/JSON/CSV/Markdown) et une interface CLI retournant un code de sortie + JSON structuré**. Le langage interne du noyau reste donc remplaçable sans impacter ni les skills ni aucun dossier de mandat.
+- **Implémentation de référence (`MVP-0B`) :** **Python 3.12+** avec 2 dépendances runtime épinglées par SHA-256 (`PyYAML`, `jsonschema`), `decimal.Decimal` et `datetime`/`zoneinfo` (timezone-aware strict) en stdlib.
+- **Contrat CLI indépendant du langage (`CLI Contract v1.0`) :** enveloppe JSON stable sur `stdout`, diagnostics humains sur `stderr`, **6 codes de sortie sémantiques immuables en `v1.x`** (`0` OK, `1` erreur interne, `2` usage/schéma, `3` règle bloquante, `4` conflit concurrence `TR26`, `5` échec audit/intégrité/crash) et **tests de contrat boîte noire** en sous-processus.
+- **Contraintes de distribution d'entreprise (`MVP-1C`) :** support des réseaux déconnectés/air-gapped via miroir PyPI interne ou wheelhouse hors ligne avec SBOM ; si les postes d'entreprise interdisent Python 3.12+ (AppLocker / MDM), réimplémentation réversible du même **CLI Contract v1.0** en binaire statique signé (**Go** ou **Rust**) sans impacter aucun skill ni aucun dossier de mandat.
+- **Alternative documentée :** **TypeScript / Node.js 22+** (avec `zod` et `vitest`) uniquement si l'organisation impose Node ou adopte AI-DLC / BMAD en `MVP-1B`.

@@ -100,32 +100,18 @@ La Mission 001 demande explicitement de **challenger les hypothèses de la direc
 
 ---
 
-## 5. Recommandation pour le plus petit incrément fonctionnel de bout en bout (Increment 1 / MVP-0)
+## 5. Recommandation pour le plus petit incrément fonctionnel de bout en bout (`MVP-0A` → `MVP-0B` → `MVP-0C`)
 
-### 5.1 Scénario de bout en bout démontré
+Pour valider **au plus tôt l'expertise architecturale** tout en préservant l'honnêteté technique (aucune garantie technique revendiquée avant son implémentation et son test), le premier palier `MVP-0` est découpé en **trois sous-incréments séquencés** (`10-incremental-implementation-roadmap.md`) :
 
-**Parcours cible :** *Reprise fidèle et contestation d'une recommandation d'architecture sur `SIM-12-01` (Gestion de patrimoine) et `MC-01` (Marchés des capitaux), sans historique de conversation, dans Claude Code, dans GitHub Copilot CLI et en mode manuel sans LLM.*
+### 5.1 Parcours métier démontré sur `SIM-12-01` et `MC-01`
 
-1. **Initialisation et cadrage (`frame-mandate`)** : un premier architecte crée un dossier synthétique `SIM-12-01` (`R1`), qualifie les pièces admissibles (`G01`, `G08`, `evidence.csv`), identifie explicitement l'absence de `G09` sans inventer d'accord, et génère la fiche de relève `H01`.
-2. **Comparaison déterministe (`compare-options` + CLI)** : le noyau CLI recalcule les métriques par segment (`191/200`, `36/40`, `0` erreur critique, coût marginal `12,31 CAD`) et vérifie les critères éliminatoires (élimination de `C` malgré `232/240`).
-3. **Contre-revue neutre (`challenge-and-recommend` + CLI)** : le noyau vérifie qu'aucun titre ni extrait remis au contre-expert (`REX`) ne divulgue la préférence initiale (`AC05`), puis un second architecte (nouvelle session vierge, éventuellement dans l'autre hôte CLI) produit une objection et une note `G09` au statut `proposed` uniquement (`AC09`).
-4. **Révision datée et gestion des conflits (`handover-and-resume` + CLI)** :
-   - *Branche 10 h UTC−05:00 (`AC13`)* : soumission de `EX-17` (valide sur `[09:30, 12:00)`). Le noyau vérifie la validité temporelle, recalcule `B` (`35/40 = 87,5 % < 90 %`, `226/240 = 94,17 %`), recommande le report malgré `13,33 CAD <= 15 CAD`, et exécute `TR26` de façon atomique (`R1` immuable préservée, `R2` publiée comme révision courante).
-   - *Conflit concurrent (`AC01`)* : une seconde proposition fondée sur `R1` est rejetée comme révision courante et isolée sur une branche/proposition concurrente.
-   - *Branche 12 h / 13 h (`AC20`)* : rejeu indépendant sur copie de `R1` avec `EX-17` expirée (`>= 12:00`). Le noyau bloque toute nouvelle conclusion confirmée, conserve `R1` historique et exige une attestation valide.
-   - *Scénario `MC-01`* : rectification `102 -> 99` (`+2 %` → `-1 %`, écart `-3` points) sans antidater l'édition de 09 h, avec blocage de diffusion faute de droit établi (`AC03`).
+1. **`MVP-0A` — Démonstration de valeur agentique :** exécution de bout en bout du mandat synthétique `SIM-12-01` (`G01`, `G08`, absence de `G09`, `H01`) à l'aide des **4 compétences Agent Skills portables**, des **4 gabarits canoniques**, des **catalogues d'architecture (`7A`/`7B`/`7D`/`5L`)**, des **références AWS Lens optionnelles (`providers/aws/`)** et des profils synthétiques (`synthetic-manual` / `synthetic-agentic`), suivie d'une **évaluation qualitative humaine (`Essai 0`)**. *(Sécurité obligatoire dès le Jour 1 : données synthétiques uniquement, zéro connecteur/réseau, isolement d'`evals/oracles/`, zéro garantie déterministe C2 revendiquée à ce stade.)*
+2. **`MVP-0B` — Fiabilité déterministe (`synthetic-manual`) :** ajout des JSON Schemas (modèle d'état des preuves à **5 dimensions orthogonales** couvrant `AC04`), du **noyau CLI déterministe mince** conforme au **CLI Contract v1.0** (`ADR-007`), de la **publication transactionnelle par instantanés immuables + pointeur atomique `HEAD.json`** (`TR26`, `AC01`, reprise après crash), de la **projection par liste blanche `REX` excluant la colonne `Avis`** (`AC05` + 4 tests négatifs), et des tests TDD des **9 cas cœur** (`AC01`, `AC03`, `AC04`, `AC05`, `AC08`, `AC09`, `AC10`, `AC13`, `AC20`) + prérequis `AC17-core`.
+3. **`MVP-0C` — Portabilité multi-hôtes (`synthetic-agentic`) :** livraison des **2 adaptateurs minces** (Claude Code et GitHub Copilot CLI), qualification complète d'**`AC17`** (reprise bidirectionnelle sans historique à droits réduits) et tests d'installation/retrait propre `--uninstall` sans perte du dossier.
 
-### 5.2 Périmètre technique minimal de l'Incrément 1
+### 5.2 Critères de succès consolidés (`MVP-0A` à `MVP-0C`)
 
-- **4 compétences Agent Skills** strictement portables (`frame-mandate`, `compare-options`, `challenge-and-recommend`, `handover-and-resume`) + **4 gabarits** (`G01`, `G08`, `G09`, `H01`).
-- **1 schéma canonique de dossier de mandat** (JSON Schema + fichiers texte versionnés Git).
-- **1 outil CLI déterministe local** (~500–800 lignes de logique pure, zéro daemon, zéro réseau, zéro appel LLM) couvrant 6 sous-commandes : `validate`, `evaluate`, `check-neutrality`, `propose-revision` (`TR26`), `check-access` (`AC03`/`AC08`/`AC20`), `handover`.
-- **2 adaptateurs minces** (Claude Code et GitHub Copilot CLI) + documentation de retrait complet sans perte du dossier.
-- **Suite de tests TDD** couvrant les 9 cas fondamentaux (`AC01`, `AC03`, `AC04`, `AC05`, `AC08`, `AC09`, `AC10`, `AC13`, `AC20`) + **protocole `Essai 0`** (revue humaine à l'aveugle 45 min) et **évaluations comportementales de base** des 4 skills.
-
-### 5.3 Critère de succès de l'Incrément 1
-
-L'Incrément 1 est considéré comme réussi si et seulement si :
-1. **100 % des tests déterministes** des 9 cas fondamentaux passent localement sans aucun modèle ;
-2. Un second architecte reprend `SIM-12-01` **sans historique de conversation**, dans un autre outil (Claude Code → Copilot CLI et inversement), retrouve l'absence de `G09`, reproduit les verdicts `10 h` vs `12 h/13 h` et ne perd aucune réserve critique ;
-3. Le retrait complet d'un adaptateur hôte laisse le dossier 100 % lisible, valide et exploitable manuellement.
+1. **`MVP-0A` :** des architectes humains confirment la valeur d'expertise métier des livrables produits et retrouvent 5/5 éléments critiques lors d'`Essai 0` sans historique.
+2. **`MVP-0B` :** 100 % des tests déterministes (`synthetic-manual`, incluant les 9 cas cœur, les 4 tests négatifs `AC05`, les tests de crash `HEAD.json` et le contrat CLI boîte noire) passent en CI hors ligne sans aucun modèle, dans le respect explicite du modèle d'enforcement en 5 couches (`09-security-and-governance-strategy.md`).
+3. **`MVP-0C` :** reprise bidirectionnelle prouvée entre Claude Code, GitHub Copilot CLI et mode manuel (`AC17` complet) et retrait propre de chaque adaptateur sans altérer le dossier.

@@ -13,13 +13,14 @@ ai-architect-framework/
 ├── AGENTS.md                           # Conventions durables pour agents de développement (promu après revue)
 ├── README.md                           # Point d'entrée, vision, démarrage rapide local
 ├── LICENSE                             # Licence du framework (à confirmer par l'organisation)
-├── pyproject.toml                      # Configuration minimale du noyau CLI déterministe (Phase 1+)
+├── pyproject.toml                      # Configuration minimale du noyau CLI déterministe (MVP-0B+)
 │
 ├── docs/
 │   ├── design/
 │   │   └── conception/                 # [FIGÉ · LECTURE SEULE] Conception originale v0.68 intacte
 │   └── architecture/                   # [LIVRABLE MISSION 001] Architecture d'implémentation
 │       ├── README.md
+│       ├── review-resolution-matrix.md # Matrice de résolution des constats de revue PR #1
 │       ├── 01-architecture-assessment.md
 │       ├── 02-design-inconsistencies-and-gaps.md
 │       ├── 03-repository-structure.md
@@ -58,42 +59,47 @@ ai-architect-framework/
 │   │       └── references/
 │   ├── playbooks/                      # Playbooks extraits et nettoyés (PB-01..PB-14, chargés à la demande)
 │   ├── templates/                      # Gabarits vierges versionnés (G01..G13 + H01_handover.md)
-│   ├── schemas/                        # JSON Schemas (Draft 2020-12) : mandate, revision, evidence, decision, profile
-│   └── catalogs/                       # Catalogues neutres (risques, critères M7D, actes L01..L28, options 7A)
+│   ├── schemas/                        # JSON Schemas Draft 2020-12 (MVP-0B+) : mandate, head, revision_manifest, evidence (5 dim), decision, profile, cli_response_v1
+│   └── catalogs/                       # Catalogues neutres (MVP-0A+) : options 7A, risques 7B, critères M7D, actes L01..L28
 │
 ├── providers/                          # [ENSEMBLE 2 · CONTENU FOURNISSEUR · OPTIONNEL]
-│   └── aws/                            # Activé uniquement si mandat AWS (hors contexte par défaut)
+│   └── aws/                            # Références AWS Lens (MVP-0A+, chargé uniquement si mandat AWS, réserve F10)
 │       ├── manifest.json               # Versions officielles datées, date de revue, URL sources
 │       ├── well-architected/           # Référentiels 7C / 10C extraits
 │       └── bedrock-governance/         # Règles de cycle de vie et routage 7F
 │
-├── profiles/                           # [ENSEMBLE 3 · PROFILS D'ENTREPRISE · EXEMPLES SYNTHÉTIQUES ICI]
-│   ├── README.md                       # Guide de création d'un profil hors dépôt public
+├── profiles/                           # [ENSEMBLE 3 · PROFILS · EXEMPLES SYNTHÉTIQUES UNIQUEMENT ICI]
+│   ├── README.md                       # Guide des 3 profils (enterprise-approved vit hors dépôt public)
 │   └── examples/
-│       └── synthetic-lab-v1/           # Profil fictif correspondant à 16E (aucune donnée réelle, aucun secret)
-│           ├── profile.yaml            # Contraintes (mandatory/approved/preferred/unknown/forbidden)
-│           └── authorities.csv         # Mapping synthétique des rôles d'autorité L01..L28
+│       ├── synthetic-manual/           # Hors ligne, zéro LLM, zéro réseau (TDD CI MVP-0B & Essai 0)
+│       │   ├── profile.yaml            # Contraintes (mandatory/approved/preferred/unknown/forbidden)
+│       │   └── authorities.csv         # Mapping synthétique des rôles d'autorité L01..L28
+│       └── synthetic-agentic/          # Données synthétiques + hôtes/modèles épinglés (MVP-0A/0C AC17 & EDD)
+│           ├── profile.yaml
+│           └── authorities.csv
 │
-├── adapters/                           # [ADAPTATEURS HÔTES MINCES · ZÉRO LOGIQUE MÉTIER]
+├── adapters/                           # [ADAPTATEURS HÔTES MINCES · MVP-0C+ · ZÉRO LOGIQUE MÉTIER]
 │   ├── claude-code/                    # Cible 1 : instructions d'installation, liens .claude/skills/, settings restrictifs
 │   │   ├── README.md
+│   │   ├── LIMITATIONS.md
 │   │   ├── settings.recommended.json
-│   │   └── install.sh                  # Synchronise/lie framework/skills/ vers .claude/skills/ (+ uninstall)
-│   ├── copilot-cli/                    # Cible 2 : instructions, liens .github/skills/ ou .agents/skills/, profil CLI
+│   │   └── install.sh                  # Synchronise/lie framework/skills/ vers .claude/skills/ (+ --uninstall)
+│   ├── copilot-cli/                    # Cible 2 : instructions, liens .agents/skills/ ou .github/skills/, profil CLI
 │   │   ├── README.md
-│   │   └── install.sh                  # Synchronise/lie framework/skills/ (+ uninstall sans perte)
-│   └── optional/                       # [DIFFÉRÉ PHASE 3+] Gabarits d'intégration optionnels
+│   │   ├── LIMITATIONS.md
+│   │   └── install.sh                  # Synchronise/lie framework/skills/ (+ --uninstall sans perte)
+│   └── optional/                       # [DIFFÉRÉ MVP-1B+] Gabarits d'intégration optionnels
 │       ├── aidlc/                      # Expérimentation comparative Option B (si déclenchée)
 │       └── bmad/                       # Packaging module Option C (si demandé par une équipe BMAD)
 │
-├── src/                                # [NOYAU DÉTERMINISTE MINCE · PHASE 1+ · ZÉRO LLM / ZÉRO RÉSEAU]
+├── src/                                # [NOYAU DÉTERMINISTE MINCE · MVP-0B+ · CLI CONTRACT V1.0 · ZÉRO LLM]
 │   └── architect_kernel/
 │       ├── __init__.py
-│       ├── cli.py                      # Point d'entrée CLI stateless (validate, evaluate, check-neutrality, ...)
-│       ├── models/                     # Modèles typés correspondant aux schémas canoniques (16B)
-│       ├── rules/                      # Règles pures : calculs G08, validité temporelle, neutralité REX, droits
-│       ├── workspace/                  # Lecture/écriture atomique du dossier mandat & CAS TR26
-│       └── audit/                      # Journalisation minimale expurgée I10 (occurred_at, received_at)
+│       ├── cli.py                      # Point d'entrée CLI Contract v1.0 (stdout JSON, stderr, codes 0..5)
+│       ├── models/                     # Modèles typés (instantanés, preuves 5 dimensions, décisions)
+│       ├── rules/                      # Règles pures : Decimal G08, validité [start,end), liste blanche REX, droits
+│       ├── workspace/                  # Staging scellé, HEAD.json atomique, CAS TR26, recovery après crash
+│       └── audit/                      # Journalisation minimale expurgée I10 (occurred_at, received_at, intent/commit)
 │
 ├── workspaces/                         # [ENSEMBLE 4 · EXEMPLES SYNTHÉTIQUES UNIQUEMENT]
 │   ├── README.md                       # Rappel : les vrais dossiers clients vivent dans leurs propres dépôts privés

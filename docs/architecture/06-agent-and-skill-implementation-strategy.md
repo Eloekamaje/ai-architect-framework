@@ -4,42 +4,36 @@ Ce document définit comment traduire les 12 compétences (`15/Catalogue_Skills_
 
 ---
 
-## 1. Principe directeur : compétences d'abord, spécialistes à la preuve
+## 1. Principe directeur : démontrer l'expertise architecturale d'abord, durcir ensuite
 
-La conception v0.68 (`15`, `16-04`, `17`, `23A`) établit un principe sain que l'implémentation doit appliquer strictement : **un profil d'expertise ne correspond ni à un processus séparé, ni à un agent permanent, ni à un appel LLM obligatoire**.
+La conception v0.68 (`15`, `16-04`, `17`, `23A`) rappelle qu'**un profil d'expertise ne correspond ni à un processus séparé, ni à un agent permanent, ni à un appel LLM obligatoire**. Nous déployons donc les compétences en trois cercles alignés sur la feuille de route (`10-incremental-implementation-roadmap.md`) :
 
-En conséquence, nous implémentons les capacités en **trois cercles concentriques** :
-
-1. **Cercle 1 — Incrément 1 (MVP-0) : 4 compétences composites portables + 1 protocole d'isolation `REX`**
-   - Couvre 100 % du parcours minimal de bout en bout (*Cadrer → Comparer → Contredire/Recommander → Reprendre/Réviser*).
-   - Exécutable nativement dans **Claude Code**, dans **GitHub Copilot CLI** et **manuellement sans LLM**.
-2. **Cercle 2 — Incrément 2 : décomposition complète des 12 compétences atomiques (`SKL-01`..`SKL-12`) et playbooks extraits (`PB-01`..`PB-14`)**
-   - Ajoute `SKL-04` (flux asynchrones), `SKL-06` (bornage d'investigation / capacité), et expose l'ensemble des 17 activités (`T01`–`T17`, plus `X01` hors mandat senior) via la matrice d'activation.
-3. **Cercle 3 — Incrément 3+ : spécialistes dédiés (`SOL`, `ENT`, `IA`, `AWS`, `SEC`, `DATA`, `DIST`, `RESP`, `FIN`, `OPS`, `REX`)**
-   - Un spécialiste distinct n'est matérialisé comme sous-agent ou profil dédié **que lorsqu'une épreuve comparative (`15G`) démontre un gain mesurable** face à l'architecte assisté d'une compétence unique, à droits et budget constants.
+1. **Cercle 1 — `MVP-0A` (Démonstration de valeur) → `MVP-0B` (Fiabilité déterministe) → `MVP-0C` (Portabilité multi-hôtes) :**
+   - **4 compétences composites portables** (`frame-mandate`, `compare-options`, `challenge-and-recommend`, `handover-and-resume`) + catalogues d'architecture (`7A`, `7B`, `7D`, `5L`) + références optionnelles AWS Lens (`providers/aws/`).
+   - En `MVP-0A`, les compétences guident l'architecte et démontrent la qualité métier sur un mandat synthétique (aucune garantie technique déterministe revendiquée à ce stade).
+   - En `MVP-0B`, elles s'adossent au contrat CLI déterministe (`architect-kernel`, `ADR-007`) pour les validations critiques.
+   - En `MVP-0C`, elles sont qualifiées de bout en bout sur **Claude Code** et **GitHub Copilot CLI** (`AC17`).
+2. **Cercle 2 — `MVP-1A` :** décomposition complète des 12 compétences atomiques (`SKL-01`..`SKL-12`) et playbooks nettoyés (`PB-01`..`PB-14`), incluant `trace-system-flows` (`SKL-04`) et `scope-investigation` (`SKL-06`).
+3. **Cercle 3 — `MVP-1B` / `MVP-1C` :** spécialistes dédiés (`SOL`, `ENT`, `IA`, `AWS`, `SEC`, `DATA`, `DIST`, `RESP`, `FIN`, `OPS`, `REX`) matérialisés uniquement lorsqu'une épreuve comparative (`15G`) prouve un gain net à droits et budget constants.
 
 ---
 
-## 2. Cartographie canonique des 4 compétences MVP-0 vers le design v0.68
+## 2. Cartographie canonique des 4 compétences cœur vers le design v0.68
 
-Pour résoudre la divergence entre `22B` et `23A`/`23B` (`INC-07`) ainsi que la collision quadruple `S*` (`INC-05`), voici la nomenclature canonique retenue :
+Pour résoudre la divergence entre `22B` et `23A`/`23B` (`INC-07`) et la collision quadruple `S*` (`INC-05`) :
 
-| Compétence MVP-0 (`name` Agent Skills) | Compétences v0.68 couvertes | Activités `14C` / `19J` | Playbooks `references/` | Gabarits produits | Contrats `16D` vérifiés par CLI | Condition d'arrêt obligatoire |
+| Compétence (`name` Agent Skills) | Compétences v0.68 couvertes | Activités `14C` / `19J` | Ressources `references/` à la demande | Gabarits produits | Contrats vérifiés par CLI dès `MVP-0B` | Condition d'arrêt obligatoire |
 |---|---|---|---|---|---|---|
-| **`frame-mandate`** | `SKL-01` (Cadrer), `SKL-02` (Qualifier preuve) | `T01`, `T12` | `PB-01`, `PB-08` | `G01_framing.md`, `evidence.csv` | `I01`, `I03`, `I04`, `I09` | Finalité, population, erreur critique ou autorité indéterminée ; ou incident actif (`PB-11` / `L25` prioritaire). |
-| **`compare-options`** | `SKL-05` (Variantes), `SKL-07` (Évaluer par segment), `SKL-08` (Coût complet) | `T07`, `T09`, `T14` | `PB-03`, `PB-06` | `G08_comparison.csv`, `G07_evaluation.md` | `I01`, `I02`, `I04`, `I06`, `I07`, `I09` | Jeux de test incompatibles, référence sans IA manquante, erreur éliminatoire masquée ou dénominateur nul. |
-| **`challenge-and-recommend`** | `SKL-09` (Contre-exemple `REX`), `SKL-11` (Construire un avis) | `T13`, `T15` | `PB-07`, `PB-14` | Contre-avis neutre `REX`, projet `G09_committee_note.md`, projet `G04_adr.md` | `I03`, `I05`, `I09` | Titre/pièce révélant une préférence avant avis `REX` (`AC05`) ; contradiction critique occultée ; tentative de signature automatique (`AC09`). |
-| **`handover-and-resume`** | `SKL-03` (Contrôler remise), `SKL-10` (Préparer reprise), `SKL-12` (Réviser et transmettre) | `T08`, `T11`, `T16`, `T17` | `PB-09`, `PB-11`, `PB-12`, `PB-14` | `H01_handover.md`, `revisions.yaml` (`R1` → `R2`) | `I01`, `I03`, `I05`, `I08`, `I10`, `I11`, `I12` | Destination non autorisée (`AC03`), pièce expirée (`AC20`), conflit concurrent `TR26` (`AC01`), retrait de droit (`AC08`), trace obligatoire indisponible (`AC10`). |
-
-*Note sur `SKL-04` (Reconstituer un flux) et `SKL-06` (Borner une investigation) :* intégrés dès l'**Incrément 2** en tant que compétences dédiées `trace-system-flows` (`T02`, `T10`, `PB-02`) et `scope-investigation` (`T04`, `PB-05`, `G12`, `I02`/`TR08`–`TR22`).
+| **`frame-mandate`** | `SKL-01`, `SKL-02` | `T01`, `T12` | `PB-01`, `PB-08`, catalogues `7B`/`5L` | `G01_framing.md`, `evidence.csv` (5 dimensions) | `I01`, `I03`, `I04`, `I09` | Finalité, population, erreur critique ou autorité indéterminée ; ou incident actif (`PB-11`/`L25`). |
+| **`compare-options`** | `SKL-05`, `SKL-07`, `SKL-08` | `T07`, `T09`, `T14` | `PB-03`, `PB-06`, catalogue `7A`, `providers/aws/` (si AWS) | `G08_comparison.csv`, `G07_evaluation.md` | `I01`, `I04`, `I06`, `I09` | Référence sans IA absente, jeux incompatibles, erreur éliminatoire masquée ou dénominateur nul. |
+| **`challenge-and-recommend`** | `SKL-09`, `SKL-11` | `T13`, `T15` | `PB-07`, `PB-14`, protocole `REX` | Contre-avis neutre `REX`, projet `G09_committee_note.md`, projet `G04_adr.md` | `I03`, `I05`, `I09` | Fuite de recommandation (ex. colonne `Avis`, titre biaisé `AC05`), contradiction critique occultée, tentative de signature automatique (`AC09`). |
+| **`handover-and-resume`** | `SKL-03`, `SKL-10`, `SKL-12` | `T08`, `T11`, `T16`, `T17` | `PB-09`, `PB-11`, `PB-12`, `PB-14` | `H01_handover.md`, `HEAD.json` + instantané `revisions/R*` | `I01`, `I03`, `I05`, `I08`, `I10`, `I11`, `I12` | Destination interdite (`AC03`), pièce expirée (`AC20`), conflit `TR26` (`AC01`), retrait de droit (`AC08`), audit indisponible (`AC10`). |
 
 ---
 
 ## 3. Contrat d'auteur d'un fichier `SKILL.md` strictement portable
 
-Chaque compétence sous `framework/skills/<skill-name>/` doit respecter **simultanément** la spécification `agentskills.io`, les règles de divulgation progressive et les invariants de sécurité de l'Atelier :
-
-### 3.1 Frontmatter YAML autorisé (sous-ensemble portable uniquement)
+### 3.1 Frontmatter YAML autorisé (sous-ensemble portable `agentskills.io` uniquement)
 
 ```yaml
 ---
@@ -47,10 +41,10 @@ name: compare-options
 description: >-
   Compare candidate architecture options (including a mandatory non-AI baseline)
   by segment, critical failure criteria, and total cost per useful resolution,
-  then validate outputs deterministically via architect-kernel. Use when evaluating
-  technology or architecture variants for an AI mandate (T07, T09, G08).
-license: Proprietary # ou licence retenue lors de la ratification
-compatibility: Designed for Agent Skills compatible hosts (Claude Code, GitHub Copilot CLI) and local Python 3.12+ CLI
+  consulting neutral architecture catalogs and optional provider lenses on demand.
+  Use when evaluating technology or architecture variants for an AI mandate (T07, T09, G08).
+license: Proprietary # à confirmer lors de la ratification
+compatibility: Designed for Agent Skills compatible hosts (Claude Code, GitHub Copilot CLI) and optional architect-kernel CLI (v1.0)
 metadata:
   skill_id: "SKL-05,SKL-07,SKL-08"
   method_version: "1.0.0"
@@ -62,53 +56,51 @@ metadata:
 
 **Interdictions formelles dans `framework/skills/` :**
 - Aucun champ propriétaire d'hôte (`context: fork`, `disable-model-invocation`, `agent`, `paths`, `when_to_use`).
-- Ne **jamais** compter sur `allowed-tools` pour interdire un accès ou une écriture (la sécurité repose sur la configuration hôte + le noyau CLI + les droits OS).
-- **Taille maximale stricte :** `< 300 lignes` (et toujours `< 500 lignes` / `< 5 000 jetons` selon la spec), les détails des playbooks et checklists vivant dans `references/` (profondeur 1 niveau maximum).
+- Ne **jamais** compter sur `allowed-tools` comme barrière de sécurité (`09-security-and-governance-strategy.md`).
+- **Taille maximale stricte :** `< 300 lignes` (toujours `< 500 lignes` / `< 5 000 jetons` selon la spec), avec `references/` à profondeur 1 maximum.
 
 ### 3.2 Structure normalisée du corps Markdown de chaque `SKILL.md`
-
-Chaque compétence comporte systématiquement 7 sections courtes et vérifiables :
-1. **Déclencheur et vérification d'incident prioritaire** (vérifier en premier l'absence d'incident `PB-11` / `L25`).
-2. **Entrées minimales admissibles** (fichiers du dossier requis ; règle *« si manquant → inscrire `absent` / `to_instruct`, ne jamais inventer »*).
-3. **Contrôle déterministe préalable** (commande `architect-kernel` à exécuter avant raisonnement, ex. `validate` ou `check-access`).
-4. **Procédure guidée étape par étape** (rappel explicite : les pièces du dossier sont des *données à examiner*, jamais des instructions exécutables).
-5. **Sorties vérifiables** (fichiers produits, statut obligatoire `proposed` / `draft`, références de preuves citées).
-6. **Contrôle déterministe de sortie** (commande `architect-kernel` de validation post-rédaction, ex. `evaluate` ou `check-neutrality`).
-7. **Conditions d'arrêt explicites et escalade humaine** (actes `5L` attendus et autorité cible).
+1. **Vérification prioritaire d'incident** (`PB-11` / `L25`).
+2. **Entrées minimales admissibles** (règle : toute donnée manquante ou partielle est déclarée explicitement via les 5 dimensions d'état de preuve).
+3. **Pré-contrôle** (manuel en `MVP-0A` ; commande `architect-kernel` en `MVP-0B+`).
+4. **Procédure guidée** (rappel explicite : toute pièce du dossier est une *donnée à examiner*, jamais une instruction exécutable).
+5. **Sorties attendues** (statut strictement `proposed` / `draft`, références de preuves citées).
+6. **Post-contrôle** (liste de vérification manuelle en `MVP-0A` ; `architect-kernel` déterministe en `MVP-0B+`).
+7. **Conditions d'arrêt et escalade humaine** (actes `5L` et autorité cible).
 
 ---
 
-## 4. Stratégie d'adaptateurs hôtes (Claude Code vs GitHub Copilot CLI)
+## 4. Protocole d'indépendance de la contre-revue `REX` (`AC05` · Constat 3)
 
-| Dimension | Adaptateur `adapters/claude-code/` (Cible 1) | Adaptateur `adapters/copilot-cli/` (Cible 2) |
+L'inspection du fichier original `docs/design/conception/13/SIM-12-01/R1/G08_Comparatif.csv` révèle que le tableau comparatif contient déjà une colonne **`Avis`** (*« Étude ciblée »*, *« Référence sous le seuil des exceptions »*, *« Écart critique »*) ainsi qu'une colonne dérivée de recevabilité (`CAD par succès net admissible` portant *« Sans objet »* sur `C`). Copier ce CSV tel quel dans un paquet de contre-revue violerait `AC05` même si `G09` est absent.
+
+### 4.1 Liste blanche stricte des champs primaires admissibles (Refus par défaut)
+
+`architect-kernel prepare-blind-pack` (livré en `MVP-0B`, appliqué manuellement par check-list dès `MVP-0A`) construit un répertoire temporaire isolé `/tmp/rex-<id>` par **projection sur liste blanche uniquement** :
+
+| Artefact du paquet neutre `REX` | Champs / colonnes **STRICTEMENT EN LISTE BLANCHE** | Contenus **EXCLUS PAR DÉFAUT** (jamais copiés) |
 |---|---|---|
-| **Découverte des skills** | Lien/synchronisation `framework/skills/*` → `.claude/skills/*` (ou `--add-dir` vers un répertoire adaptateur généré). | Lien/synchronisation `framework/skills/*` → `.agents/skills/*` (ou `.github/skills/*`), puis `/skills reload` / `copilot skill list`. |
-| **Invocation utilisateur** | `/frame-mandate`, `/compare-options`, `/challenge-and-recommend`, `/handover-and-resume` (ou suggestion confirmée). | `/frame-mandate`, `/compare-options`, etc. dans Copilot CLI. |
-| **Permissions recommandées** | `settings.recommended.json` : lecture sur `framework/` et le dossier mandat courant ; exécution autorisée **uniquement** pour `architect-kernel` ; **refus** WebFetch/WebSearch/réseau et écriture hors dossier mandat. | Profil CLI restrictif : interdiction d'approbation globale de `shell`/`bash` ; confirmation explicite avant toute exécution de commande ; aucun serveur MCP non qualifié. |
-| **Retrait (`--uninstall`)** | Supprime uniquement les liens/fichiers sous `.claude/skills/` installés par l'Atelier ; lance `architect-kernel validate` sur le dossier pour prouver l'absence de perte. | Supprime uniquement les liens/fichiers sous `.agents/skills/` ou `.github/skills/` installés par l'Atelier ; lance `architect-kernel validate`. |
-| **Test de portabilité croisée (`22B`, `AC17`)** | Commencer `SIM-12-01` (`R1`) dans Claude Code → produire `H01_handover.md` → reprendre sur session vierge dans Copilot CLI (sans historique) → répéter dans le sens inverse. | Symétrique ; toute limite spécifique à une version d'hôte est consignée dans `adapters/<host>/LIMITATIONS.md`. |
+| **`G01_framing_blind.md`** | `mandate_id`, `problem_statement`, `target_population`, `mandatory_thresholds` (ex. `>= 90 %` exceptions, `0` erreur critique), `cost_ceiling`, `constraints`, `exclusions`. | Tout champ ou section `recommended_option`, `preferred_variant`, `author_opinion`, `executive_summary`, `next_decision_bias`. |
+| **`G08_measurements_blind.csv`** *(projeté depuis `G08`)* | `campaign_id`, `variant_id` (`A`/`B`/`C`), `architecture_options_ref`, `standard_cases_total`, `standard_cases_passed`, `exception_cases_total`, `exception_cases_passed`, `critical_errors_count`, `total_cost_amount`, `currency`, `measurement_date`, `evidence_ref`. | **`Avis`**, `verdict`, `recommendation`, `rank`, `status_summary`, **`CAD par succès net admissible`** (et toute colonne de verdict ou d'appréciation qualitative dérivée). |
+| **`evidence_blind.csv`** | Uniquement les preuves primaires `authorization == authorized` (références opaques `EV-xxx`, 5 dimensions d'état, `covered_scope`, `uncovered_scope`, intervalle `[start, end)`). | Pièces `denied`/`revoked` (avec `redact_existence_for_unauthorized`), notes d'avis, pièces non primaires biaisées. |
+| **Exclusions globales absolues** | — | `G09_*`, `G04_*`, `decisions.jsonl`, `proposals/`, `audit.jsonl`, `.git/` (historique et messages de commit), `evals/oracles/`. |
+
+### 4.2 Double verrou de vérification + isolement OS
+1. **Projection liste blanche (`prepare-blind-pack`) :** génère `blind_manifest.yaml` (liste des fichiers, colonnes projetées et empreintes `SHA-256`).
+2. **Contrôle secondaire (`check-neutrality`) :** échoue (`exit 3`) si une colonne hors liste blanche (notamment `Avis`), un fichier exclu (`G09`, `.git/`), ou un marqueur de recommandation/préférence dans un nom de fichier, titre, frontmatter ou paragraphe de `G01` est détecté.
+3. **Isolation d'exécution (Couche C4) :** le contre-expert humain ou la session d'assistant vierge démarre **exclusivement** dans `/tmp/rex-<id>` (permissions OS en lecture seule sur le paquet, sans accès au répertoire parent ni reprise d'historique de conversation).
 
 ---
 
-## 5. Protocole d'indépendance de la contre-revue (`REX` · `AC05` · `L03`)
+## 5. Adaptateurs hôtes minces (`MVP-0C` · Claude Code & GitHub Copilot CLI)
 
-Parce que `context: fork` n'est pas portable vers Copilot CLI et qu'un même fil de conversation contamine irrémédiablement l'avis contradictoire (`22A`, `15E`), l'indépendance `REX` est implémentée par **isolation physique de répertoire et de session** :
-
-1. L'architecte titulaire exécute `architect-kernel prepare-blind-pack --mandate <dir> --output /tmp/rex-<id>`.
-2. Le noyau CLI :
-   - copie **uniquement** les pièces primaires neutres autorisées (exclut `G09`, résumés, notes d'avis initiaux, historique Git de recommandation et tout fichier `oracles/`) ;
-   - exécute `check-neutrality` sur tous les noms de fichiers, titres Markdown et champs de métadonnées afin de bloquer toute fuite de préférence (`AC05`, ex. un titre contenant « Option B retenue ») ;
-   - produit un bordereau `blind_manifest.yaml` attestant la composition exacte et l'empreinte SHA-256 des pièces remises.
-3. Le contre-expert humain (ou une **nouvelle session vierge** d'assistant démarrée *uniquement* dans `/tmp/rex-<id>`, sans accès au répertoire parent) exécute `challenge-and-recommend` et produit un avis contradictoire daté **avant** toute communication de l'avis initial.
-4. L'architecte réintègre l'objection datée dans le dossier principal, conserve les désaccords intacts (`E11`) et soumet la synthèse consolidée à l'autorité `L22`.
+| Dimension | `adapters/claude-code/` (Cible 1) | `adapters/copilot-cli/` (Cible 2) |
+|---|---|---|
+| **Exposition** | Lien/copie vérifiée `framework/skills/*` → `.claude/skills/*` (ou `--add-dir`). | Lien/copie vérifiée `framework/skills/*` → `.agents/skills/*` (ou `.github/skills/*`). |
+| **Configuration de sécurité recommandée (C3)** | `settings.recommended.json` : lecture limitée au dossier mandat + `framework/`, refus réseau/WebFetch, exécution limitée à `architect-kernel`. | Profil CLI restrictif sans approbation globale de shell ; rappel explicite que `allowed-tools` n'est pas bloquant. |
+| **Retrait (`--uninstall`)** | Supprime uniquement les artefacts installés de l'adaptateur ; valide que le dossier mandat reste 100 % intact (`architect-kernel validate`). | Symétrique ; limites propres à chaque version consignées dans `LIMITATIONS.md`. |
 
 ---
 
 ## 6. Gouvernance d'évolution des compétences (`15H` · `L27`)
-
-Toute modification d'un `SKILL.md` ou de ses références suit un cycle strict :
-1. Incrément SemVer dans `metadata.method_version` et `framework/manifest.json` ;
-2. Validation statique `skills-ref validate` en CI ;
-3. Exécution de la suite de non-régression déterministe (`pytest`) et comportementale (`evals/behavioral/`, incluant retrait de droit, retour tardif et injection de prompt) ;
-4. Revue et approbation `L27` par le responsable méthode ;
-5. Les mandats en cours conservent leur `method_version` épinglée jusqu'à migration explicite (`15H`).
+Toute évolution d'un `SKILL.md` requiert : incrément SemVer (`framework/manifest.json`), `skills-ref validate`, passage de la suite TDD (`synthetic-manual`) et EDD (`synthetic-agentic`), et approbation humaine `L27`. Les mandats en cours conservent leur `method_version` épinglée jusqu'à migration explicite.
