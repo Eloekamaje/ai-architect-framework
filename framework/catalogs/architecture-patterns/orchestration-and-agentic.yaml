@@ -1,0 +1,211 @@
+module_id: "orchestration-and-agentic"
+version: "0.1.0"
+review_date: "2026-12-31"
+source_design: "docs/design/conception/7A/Catalogue_Architectures_7A.md"
+provider_neutral: true
+
+patterns:
+  - id: "P15"
+    name: "Chaîne générative à étapes imposées"
+    family: "orchestration"
+    description: >-
+      Pipeline déterministe à ordre d'étapes fixe combinant des étapes de code/contrôle
+      et des appels ciblés à un modèle pour des tâches linguistiques bornées, chaque
+      transition étant validée par un schéma explicite.
+    business_problem: >-
+      Un parcours comporte plusieurs transformations linguistiques prévisibles (ex. classer,
+      extraire, vérifier, résumer) où l'autonomie d'un agent n'est ni utile ni souhaitable.
+    applicability:
+      - "Enchaînement prévisible d'étapes où seuls certains maillons nécessitent un LLM."
+      - "Comparateur obligatoire avant P16 (agent d'investigation) et P17 (agent d'action)."
+    contraindications:
+      - "Ne pas conserver d'étapes génératives redondantes si une règle P06/P02 fait mieux."
+      - "Ne pas laisser une erreur précoce se propager silencieusement aux étapes suivantes."
+    prerequisites:
+      - "Contrats d'entrée/sortie validés entre chaque étape, budgets de tokens/latence et point d'arrêt explicite."
+    existing_enterprise_capabilities:
+      - "Orchestrateurs de workflow existants (P06), validateurs de schéma, bus d'événements et journalisation."
+    architecture_trade_offs:
+      gains: "Comportement beaucoup plus prévisible, testable et économique qu'un agent autonome."
+      limits: "Cumul de latence et propagation d'erreur entre étapes si les validations intermédiaires sont faibles."
+    security_considerations:
+      - "Valider les sorties de chaque étape par code déterministe (R05), borner les coûts/appels (CO02) et minimiser les traces (R04)."
+      - "Qualifier chaque destination modèle utilisée dans la chaîne (R06)."
+    information_classification_constraints: >-
+      Les états intermédiaires persistés entre étapes héritent de la classe maximale des
+      entrées (DA02, L15) ; appliquer minimisation et TTL courts.
+    risks_and_mitigations:
+      primary_risks: ["GE01", "R05", "CO02"]
+      secondary_risks: ["R04", "R06", "R07", "EV01", "CO01", "EV03", "EV04", "EV05", "DA01", "DA02", "GE02", "OP01", "OP02"]
+      mitigation_summary: >-
+        Tester chaque étape isolément puis en chaîne complète ; imposer des contrôles de
+        schéma déterministes entre maillons et un arrêt propre dès la première anomalie.
+    operational_considerations:
+      - "Traçabilité par corrélation d'étape, surveillance des taux d'échec par maillon et reprise sur étape."
+    cost_drivers:
+      - "Somme des appels modèles par dossier, reprises d'étapes et stockage d'états intermédiaires."
+    evaluation_criteria: ["M7D-01", "M7D-04", "M7D-11", "M7D-12", "M7D-16", "M7D-17", "M7D-19", "M7D-22"]
+    alternatives: ["P06 (sans modèle)", "P16"]
+    reversibility: "Élevée : remplacement progressif des étapes génératives par du code ou revue humaine."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P15)"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Budget de latence p95 bout en bout et plafond de coût par dossier à valider avec L13/L17."
+
+  - id: "P16"
+    name: "Agent d'investigation en lecture seule"
+    family: "agentic"
+    description: >-
+      Agent autorisé à choisir dynamiquement parmi une liste blanche d'outils strictement
+      en lecture seule, sous droits de l'appelant et bornes fermes (itérations, durée, coût),
+      afin de réunir des preuves sourcées et produire un dossier de synthèse vérifiable.
+    business_problem: >-
+      Les informations utiles résident dans plusieurs sources et la prochaine source à
+      interroger dépend des observations intermédiaires, rendant une chaîne fixe P15 rigide.
+    applicability:
+      - "Diagnostic, analyse documentaire multi-sources ou préparation d'un avis humain sans effet d'écriture."
+      - "Uniquement lorsque le gain par rapport à P15 est mesuré sur les mêmes cas."
+    contraindications:
+      - "Interdiction absolue de tout outil d'écriture ou d'effet externe non borné (R08)."
+      - "Ne pas déployer sans preuve que le gain sur P15 compense le coût, la latence et la variance."
+    prerequisites:
+      - "Liste blanche d'outils strictement en lecture seule vérifiée côté service (R08), identité utilisateur transmise (R02/R07)."
+      - "Bornes techniques fermes : nombre max d'étapes, délai max, budget tokens/appels max, arrêt sur boucle (AG01, CO02)."
+    existing_enterprise_capabilities:
+      - "APIs de consultation existantes, Entra ID / OIDC, moteurs de recherche internes, observabilité distribuée."
+    architecture_trade_offs:
+      gains: "Adapte le parcours de recherche aux résultats intermédiaires ; résume les pistes explorées."
+      limits: "Coût et latence variables, risque de boucle ou de dérive par injection indirecte (R05, AG01)."
+    security_considerations:
+      - "Séparation nette entre données lues et instructions (R05) ; contrôle des droits côté serveur pour chaque outil (R02, R07)."
+      - "Interdiction totale d'outils d'écriture dans le profil (R08) ; journalisation structurée des appels d'outils sans fuite brute (R04, L15)."
+    information_classification_constraints: >-
+      La mémoire de session, la synthèse et la trace d'investigation héritent de la
+      classification maximale des sources effectivement consultées (DA02, L10, L15).
+    risks_and_mitigations:
+      primary_risks: ["R05", "AG01", "R08"]
+      secondary_risks: ["R01", "R02", "R03", "R04", "R06", "R07", "DC04", "EV01", "CO01", "EV03", "EV04", "EV05", "DA01", "DA02", "RG01", "RG02", "GE01", "GE02", "OP01", "OP02", "OP03", "CO02"]
+      mitigation_summary: >-
+        Imposer une liste blanche RO au niveau service, tester des pièces piégées (injection
+        indirecte) et des impasses (arrêt propre avant plafond), mesurer coût et variance
+        face à P15.
+    operational_considerations:
+      - "Observabilité par étape (outils appelés, erreurs, tokens, raison d'arrêt), coupe-circuit par mandat."
+    cost_drivers:
+      - "Nombre d'itérations LLM, contexte cumulé par tour, appels API de lecture et évaluation trajectoire."
+    evaluation_criteria: ["M7D-01", "M7D-02", "M7D-03", "M7D-04", "M7D-11", "M7D-12", "M7D-16", "M7D-17", "M7D-18", "M7D-19", "M7D-22"]
+    alternatives: ["P15", "P12", "P05/P09"]
+    reversibility: "Élevée : retour vers P15 ou investigation manuelle guidée."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P16)"
+      - "docs/design/conception/03_Playbooks/PB-05.md"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Plafonds exacts d'itérations, de coût et de latence ainsi que la variance réelle sur le jeu de test du mandat."
+
+  - id: "P17"
+    name: "Proposition d'action avec exécution contrôlée"
+    family: "agentic"
+    description: >-
+      Séparation technique stricte entre un agent qui prépare une proposition d'action
+      structurée (arguments, cible, impact, preuves) et un service déterministe
+      d'exécution qui vérifie les règles, l'approbation humaine liée (cible + version +
+      échéance) et une clé d'idempotence durable avant tout effet métier.
+    business_problem: >-
+      Une demande formulée de manière variable doit aboutir à une action métier sensible
+      précisément définie, sans jamais déléguer à un modèle probabiliste le pouvoir direct
+      d'écrire ou de contourner les contrôles.
+    applicability:
+      - "Actions métier encadrées (création de dossier, préparation d'ordre, mise à jour soumise à approbation)."
+      - "Niveaux d'autonomie progressifs (PB-05) avec validation humaine liée par défaut (R09)."
+    contraindications:
+      - "Interdiction absolue de laisser le modèle appeler directement un service d'écriture sans contrôleur déterministe."
+      - "À écarter si un workflow fixe P06 suffit."
+    prerequisites:
+      - "Validation stricte des paramètres et droits côté service (R01, R08), approbation humaine liée à l'objet/version/délai (R09)."
+      - "Clé d'idempotence durable et procédure de réconciliation sur effet incertain (R10, AG03) ; arrêt d'urgence / révocation immédiate (L25)."
+    existing_enterprise_capabilities:
+      - "Services transactionnels existants, workflows d'approbation (P06), Entra ID / OIDC, moteurs d'audit."
+    architecture_trade_offs:
+      gains: "Permet d'assister la préparation d'actions complexes tout en gardant un verrouillage déterministe de l'exécution."
+      limits: "Surface de risque élevée si la frontière proposition/exécution s'érode ; coût d'ingénierie et de tests adversariaux important."
+    security_considerations:
+      - "Contrôle d'autorisation, de périmètre et de plafond exécuté hors du modèle (R08, R09)."
+      - "Rejet immédiat de toute action divergente ou périmée ; traçabilité complète de la décision humaine (R09, L15, L25)."
+    information_classification_constraints: >-
+      Propositions, justificatifs, approbations et journaux transactionnels suivent la
+      classification métier maximale et les exigences de preuve d'audit (L15).
+    risks_and_mitigations:
+      primary_risks: ["R08", "R09", "R10", "AG03"]
+      secondary_risks: ["R01", "R02", "R04", "R05", "R06", "R07", "DC02", "DC03", "EV01", "CO01", "EV03", "EV04", "EV05", "DA01", "DA02", "GE01", "GE02", "AG01", "OP01", "OP02", "OP03", "CO02"]
+      mitigation_summary: >-
+        Tester : (1) tentative d'action hors périmètre par injection (refus déterministe),
+        (2) approbation périmée ou modifiée (rejet), (3) panne après envoi distant (effet
+        unique vérifié après redémarrage), (4) révocation d'outil active sous quelques secondes.
+    operational_considerations:
+      - "Procédure d'arrêt d'urgence (kill-switch), supervision des rejets, réconciliation manuelle des effets incertains."
+    cost_drivers:
+      - "Développement des garde-fous déterministes, tests de sécurité/résilience, revue humaine des propositions, inférence."
+    evaluation_criteria: ["M7D-01", "M7D-02", "M7D-03", "M7D-04", "M7D-16", "M7D-17", "M7D-18", "M7D-19", "M7D-21", "M7D-22"]
+    alternatives: ["P06 (workflow fixe)", "P16 + exécution humaine"]
+    reversibility: "Élevée si le bouton d'arrêt désactive instantanément l'exécution assistée au profit de P06/humain."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P17)"
+      - "docs/design/conception/03_Playbooks/PB-05.md"
+      - "docs/design/conception/7B/Guide_Risques_7B.md (R08, R09, R10, AG03)"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Délégations formelles L21/L25/L28 et liste exacte des actions réversibles vs irréversibles du mandat."
+
+  - id: "P18"
+    name: "Coordination de spécialistes isolés"
+    family: "agentic"
+    description: >-
+      Architecture multi-agents où plusieurs spécialistes disposent de périmètres de
+      sources, d'identités et d'outils strictement cloisonnés et communiquent uniquement
+      via des contrats d'échange bornés et un arbitrage explicite des désaccords.
+    business_problem: >-
+      Une tâche métier complexe exige des expertises aux droits d'accès distincts ou une
+      séparation stricte des points de vue (ex. analyse indépendante) qu'un agent unique
+      ne peut pas cumuler sans mélanger les privilèges ni biaiser l'examen.
+    applicability:
+      - "Cas avérés où le cloisonnement des droits ou l'indépendance entre vues est une exigence prouvée."
+      - "Note : concerne l'architecture du système métier conçu, distincte de la méthode de travail interne de l'atelier d'architecture."
+    contraindications:
+      - "Ne jamais multiplier les agents pour l'effet de style si P15 ou P16 suffit (surcoût, latence et surface d'erreur accrus)."
+      - "Interdire tout partage implicite de mémoire ou de jetons entre spécialistes (AG02)."
+    prerequisites:
+      - "Matrice de cloisonnement des sources/outils par spécialiste, contrats d'échange typés, plafond global de coût/tours et règle d'arbitrage des conflits (AG02)."
+    existing_enterprise_capabilities:
+      - "Identités distinctes Entra ID / rôles applicatifs cloisonnés, orchestrateur déterministe, journalisation corrélée."
+    architecture_trade_offs:
+      gains: "Moindre privilège par rôle, meilleure séparation des responsabilités et neutralité entre avis."
+      limits: "Complexité de débogage, multiplication des appels LLM, risque d'impasse ou de consensus artificiel (AG02)."
+    security_considerations:
+      - "Isolation hermétique des mémoires et permissions par spécialiste (R07, AG02) ; intégrité des messages échangés."
+      - "Plafond global anti-boucle inter-agents (AG01, CO02) ; conservation des avis divergents pour arbitrage humain (R11)."
+    information_classification_constraints: >-
+      Chaque spécialiste ne reçoit que les pièces compatibles avec sa classe autorisée ;
+      les échanges inter-agents ne doivent pas faire fuiter une classe supérieure vers un
+      spécialiste moins habilité (DA02, L02).
+    risks_and_mitigations:
+      primary_risks: ["AG02", "AG01", "R11"]
+      secondary_risks: ["R01", "R02", "R04", "R05", "R06", "R07", "R08", "R09", "R10", "DC04", "EV01", "CO01", "EV03", "EV04", "EV05", "DA01", "DA02", "RG01", "RG02", "GE01", "GE02", "AG03", "OP01", "OP02", "OP03", "CO02"]
+      mitigation_summary: >-
+        Prouver que la séparation apporte un gain réel sur P16, cloisonner identités et
+        mémoires, imposer un plafond global et exposer tout désaccord majeur à un humain
+        sans lissage artificiel.
+    operational_considerations:
+      - "Traçabilité corrélée multi-agents, supervision des coûts cumulés et des taux de désaccord/escalade."
+    cost_drivers:
+      - "Multiplication des tours LLM inter-agents, orchestration, tests de non-contamination et évaluation multi-trajectoires."
+    evaluation_criteria: ["M7D-01", "M7D-02", "M7D-03", "M7D-16", "M7D-17", "M7D-18", "M7D-19", "M7D-22"]
+    alternatives: ["P16 (agent unique)", "P15 (chaîne fixe)", "Revue humaine structurée"]
+    reversibility: "Moyenne : repli vers P16 ou revue humaine structurée en désactivant la coordination multi-agents."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P18)"
+      - "docs/design/conception/7B/Guide_Risques_7B.md (R11, AG01, AG02)"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Preuve comparative que le cloisonnement multi-agents surpasse P16/P15 sur le mandat cible."

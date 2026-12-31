@@ -1,0 +1,262 @@
+module_id: "generative-and-adaptation"
+version: "0.1.0"
+review_date: "2026-12-31"
+source_design: "docs/design/conception/7A/Catalogue_Architectures_7A.md"
+provider_neutral: true
+
+patterns:
+  - id: "P10"
+    name: "Rédaction guidée par consignes et exemples"
+    family: "generative_ai"
+    description: >-
+      Production d'un brouillon de texte révisable à partir de faits explicitement
+      fournis, d'exemples approuvés et de consignes versionnées, sans recherche libre
+      ni publication autonome.
+    business_problem: >-
+      Les équipes consacrent un temps important à préparer des comptes rendus, synthèses
+      ou réponses normalisées à partir d'éléments déjà réunis, avec un besoin de reformulation
+      qui dépasse un gabarit fixe P06.
+    applicability:
+      - "Aide à la rédaction toujours relue et validée par un humain avant diffusion."
+      - "Faits d'entrée déjà vérifiés, bornés et admissibles pour la destination du modèle."
+    contraindications:
+      - "Aucune publication automatique sans vérification humaine."
+      - "Ne pas substituer à un gabarit déterministe P06 si le texte est hautement standardisé ou juridique."
+    prerequisites:
+      - "Modèle, version et destination qualifiés pour la classe des faits fournis (L10, L18)."
+      - "Consignes, exemples et jeu d'évaluation versionnés ; interdiction d'inventer des faits manquants."
+    existing_enterprise_capabilities:
+      - "Outils bureautiques/métier existants, gabarits validés, circuits de relecture humaine et Entra ID."
+    architecture_trade_offs:
+      gains: "Réduit le temps de mise en forme sur des textes variés avec complexité technique modérée."
+      limits: "Risque d'ajout subtil de faits non fournis (GE01), dérive de style lors des mises à jour de modèle (EV04)."
+    security_considerations:
+      - "Traiter les pièces sources comme données non fiables (R05) et vérifier destination/repli (R06)."
+      - "Minimiser les traces/prompts journalisés (R04, L15) ; borner les appels (CO02)."
+    information_classification_constraints: >-
+      Le prompt, les exemples, le brouillon généré et les journaux d'invocation héritent
+      de la classe maximale des faits fournis (DA02, L10, L15).
+    risks_and_mitigations:
+      primary_risks: ["GE01", "R06", "R05"]
+      secondary_risks: ["R04", "R07", "EV01", "CO01", "EV03", "EV04", "EV05", "DA01", "DA02", "GE02", "OP01", "OP02", "CO02"]
+      mitigation_summary: >-
+        Contrôler la fidélité sur des cas contradictoires/incomplets, exiger la mise en
+        évidence des manques (GE02) et mesurer le temps réel incluant la relecture humaine.
+    operational_considerations:
+      - "Gestion des versions de modèle et consignes ; rejeu de non-régression apparié avant toute mise à jour (L18)."
+    cost_drivers:
+      - "Volume de tokens (entrée/sortie), reprises de rédaction, temps de relecture humaine et maintien des prompts."
+    evaluation_criteria: ["M7D-01", "M7D-04", "M7D-11", "M7D-12", "M7D-13", "M7D-16", "M7D-22"]
+    alternatives: ["P06 (gabarit déterministe)", "P12"]
+    reversibility: "Très élevée : retour immédiat au gabarit déterministe sans dépendance modèle."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P10)"
+      - "docs/design/conception/19/Couverture_Architecte_IA_19.md (19D)"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Taux de correction humaine et gain de temps net à mesurer sur échantillon représentatif."
+
+  - id: "P11"
+    name: "Extraction structurée et validation"
+    family: "generative_ai"
+    description: >-
+      Extraction de champs normalisés (schéma strict, types, valeurs autorisées) à partir
+      de pièces de formats variables, chaque champ critique étant ancré sur son extrait
+      source exact et validé par des règles déterministes avant toute utilisation aval.
+    business_problem: >-
+      Des documents entrants hétérogènes (contrats, justificatifs, avis) doivent alimenter
+      un processus métier structuré sans ressaisie manuelle intégrale.
+    applicability:
+      - "Pièces semi-structurées ou hétérogènes où P02 échoue sur la variabilité de mise en page."
+      - "Couplage systématique avec validation de schéma déterministe et file d'exceptions."
+    contraindications:
+      - "Ne jamais accepter un champ extrait non ancré ni laisser l'extraction écrire directement un effet critique."
+      - "À écarter si un formulaire normalisé ou un échange structuré (P02) peut remplacer la pièce libre."
+    prerequisites:
+      - "Schéma de sortie versionné, règles métier de validation post-extraction, politique d'abstention/null."
+      - "Qualification de la destination de traitement pour la sensibilité des pièces (L10)."
+    existing_enterprise_capabilities:
+      - "Chaînes GED/OCR existantes, validateurs de schéma déterministes, files de revue métier."
+    architecture_trade_offs:
+      gains: "Transforme des pièces variables en données vérifiables par ancrage sur le texte source."
+      limits: "Sensible aux documents scannés dégradés, tableaux complexes et injections dans les pièces (R05)."
+    security_considerations:
+      - "Isoler le contenu du document comme donnée non fiable (R05) ; filtrer la sortie par schéma strict."
+      - "Minimiser la rétention des pièces brutes et des prompts (R04, DA02, L15)."
+    information_classification_constraints: >-
+      Les pièces entrantes, extraits d'ancrage, JSON extraits et journaux d'erreurs
+      conservent la classification des pièces sources (DA02, L10).
+    risks_and_mitigations:
+      primary_risks: ["GE01", "R05", "EV03"]
+      secondary_risks: ["R04", "R06", "R07", "EV01", "CO01", "EV02", "EV04", "EV05", "DA01", "DA02", "GE02", "OP01", "OP02", "CO02"]
+      mitigation_summary: >-
+        Exiger l'ancrage exact de chaque champ critique, bloquer les valeurs hors schéma et
+        mesurer la qualité par champ et par type de document (notamment formats rares).
+    operational_considerations:
+      - "Suivi des taux de rejet schéma, file de validation humaine et dérive de formats fournisseurs."
+    cost_drivers:
+      - "Coût OCR/inférence par page, charge de revue humaine des rejets, maintenance des schémas."
+    evaluation_criteria: ["M7D-01", "M7D-04", "M7D-05", "M7D-06", "M7D-11", "M7D-12", "M7D-22"]
+    alternatives: ["P02 (formulaires normalisés)", "P07"]
+    reversibility: "Élevée : retour à la saisie ou validation manuelle directe."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P11)"
+      - "docs/design/conception/19/Couverture_Architecte_IA_19.md (19D)"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Qualité OCR réelle et taux d'erreur critique admissible par champ à définir avec L11."
+
+  - id: "P12"
+    name: "RAG avec citations et abstention"
+    family: "generative_ai"
+    description: >-
+      Recherche documentaire filtrée selon les droits courants (P05 ou P09) suivie d'une
+      synthèse générative strictement limitée aux extraits retenus, avec citations exactes
+      de la version source et obligation d'abstention lorsque la preuve est absente,
+      insuffisante ou contradictoire.
+    business_problem: >-
+      Les utilisateurs doivent obtenir une réponse synthétique rapprochant plusieurs
+      passages d'un corpus volumineux et évolutif sans compromettre les droits d'accès ni
+      la vérifiabilité.
+    applicability:
+      - "Corpus documentaire versionné où la synthèse multi-passages apporte un gain démontré sur P05/P09."
+      - "Obligatoirement évalué en séparant qualité de recherche (retrieval) et fidélité de synthèse."
+    contraindications:
+      - "Ne jamais déployer si P05 ou P09 répond déjà au besoin sans surcoût ni risque d'hallucination."
+      - "Bloquer si les droits documentaires courants ne peuvent pas être garantis avant génération (R02) ou si la destination du modèle n'est pas qualifiée (R06)."
+    prerequisites:
+      - "Contrôle d'autorisation par document avant injection dans le contexte (R02, DC04)."
+      - "Gestion des versions actives/retirées (R03, DC05), jeu de questions sans réponse valide (GE02) et qualification destination/repli (L10)."
+    existing_enterprise_capabilities:
+      - "Annuaire Entra ID / OIDC, registre d'habilitations faisant foi, moteurs de recherche existants, Kafka pour synchro."
+    architecture_trade_offs:
+      gains: "Synthétise des corpus dynamiques sans réentraîner le modèle ; citations vérifiables."
+      limits: "Cumule les risques de recherche (RG01/RG02), de droits (R02/R03), d'injection indirecte (R05) et d'hallucination (GE01)."
+    security_considerations:
+      - "Filtrage ACL avant tout passage au modèle (R02) ; zéro cache partagé entre profils différents (DC04)."
+      - "Défense contre l'injection indirecte cachée dans les documents du corpus (R05)."
+      - "Purge complète des index, vecteurs et caches lors d'un retrait documentaire (R03, DC05)."
+    information_classification_constraints: >-
+      Extraits, vecteurs, prompts, réponses synthétisées et traces héritent de la classe
+      maximale des documents consultés (DA02, L10, L15).
+    risks_and_mitigations:
+      primary_risks: ["R02", "RG01", "GE01", "GE02", "R05"]
+      secondary_risks: ["R01", "R03", "R04", "R06", "R07", "DC01", "DC04", "DC05", "EV01", "CO01", "EV02", "EV03", "EV04", "EV05", "DA01", "DA02", "RG02", "OP01", "OP02", "OP03", "CO02"]
+      mitigation_summary: >-
+        Séparer métriques de recherche (rappel@k) et de génération (fidélité, abstention),
+        tester retrait de droit + injection indirecte + documents contradictoires, prévoir
+        repli vers P05/P09 si la génération se dégrade.
+    operational_considerations:
+      - "Versionner conjointement corpus, découpage, embedding, index, prompts et modèle ; surveiller latence p95 et coût par succès net."
+    cost_drivers:
+      - "Embeddings + stockage vectoriel + tokens de contexte longs + réindexation + évaluation continue + relecture."
+    evaluation_criteria: ["M7D-01", "M7D-02", "M7D-03", "M7D-08", "M7D-09", "M7D-10", "M7D-11", "M7D-12", "M7D-13", "M7D-16", "M7D-19", "M7D-20", "M7D-22"]
+    alternatives: ["P05", "P09", "P10"]
+    reversibility: "Élevée si la couche P05/P09 reste exploitable en repli immédiat."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P12)"
+      - "docs/design/conception/03_Playbooks/PB-04.md"
+      - "docs/design/conception/19/Couverture_Architecte_IA_19.md (19D)"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Seuils de fidélité, d'abstention et coût plafond par résolution utile à fixer par le mandat."
+
+  - id: "P13"
+    name: "Requête structurée en lecture seule"
+    family: "generative_ai"
+    description: >-
+      Traduction d'une question métier en requête structurée (SQL, GraphQL ou appel de
+      vue métier) strictement bornée à un catalogue sémantique approuvé, exécutée en
+      lecture seule avec les droits exacts de l'appelant et restitution de la requête
+      exécutée et de sa définition.
+    business_problem: >-
+      Des utilisateurs métier souhaitent interroger des indicateurs variés dans des vues
+      gouvernées sans attendre le développement d'un rapport spécifique pour chaque variante.
+    applicability:
+      - "Indicateurs analytiques gouvernés reposant sur un dictionnaire métier univoque."
+    contraindications:
+      - "Ne jamais exposer le schéma brut de production ni exécuter sous un rôle technique sur-privilégié."
+      - "À écarter si quelques rapports prédéfinis via P03 couvrent l'essentiel du besoin."
+    prerequisites:
+      - "Catalogue sémantique de vues/indicateurs en lecture seule, plafond de lignes/temps d'exécution et contrôle RLS par utilisateur."
+      - "Validation syntaxique et liste blanche de tables/vues avant exécution."
+    existing_enterprise_capabilities:
+      - "Entrepôts de données, couches sémantiques BI, contrôles d'accès ligne/colonne (RLS/CLS), Entra ID."
+    architecture_trade_offs:
+      gains: "Souplesse d'interrogation métier tout en gardant des calculs exécutés par le moteur de données."
+      limits: "Risque d'erreur sémantique silencieuse (mauvaise jointure/période) et de réidentification par croisement (DA03)."
+    security_considerations:
+      - "Exécution strictement en lecture seule avec droits effectifs de l'appelant (R01, R02, R07)."
+      - "Protection contre l'injection SQL/requête (R05), plafonds de ressources (CO02) et contrôle anti-réidentification (DA03)."
+    information_classification_constraints: >-
+      Les métadonnées de schéma, requêtes générées, résultats et caches héritent de la
+      classification des données interrogées (DA02, DA03, L10).
+    risks_and_mitigations:
+      primary_risks: ["R02", "R07", "GE01"]
+      secondary_risks: ["R01", "R04", "R05", "R06", "DC01", "DC04", "EV01", "CO01", "EV03", "EV04", "DA02", "GE02", "OP01", "OP02", "CO02", "DA03"]
+      mitigation_summary: >-
+        Restreindre aux vues certifiées, afficher la définition et la requête exécutée,
+        vérifier les résultats contre un jeu de requêtes métier de référence et bloquer les
+        requêtes ambiguës (abstention).
+    operational_considerations:
+      - "Gouvernance du dictionnaire sémantique, limites de consommation entrepôt, surveillance des requêtes lentes."
+    cost_drivers:
+      - "Maintien de la couche sémantique, coût compute entrepôt, inférence LLM et validation analytique."
+    evaluation_criteria: ["M7D-01", "M7D-02", "M7D-04", "M7D-11", "M7D-12", "M7D-16", "M7D-22"]
+    alternatives: ["P03 (rapports prédéfinis)", "P02"]
+    reversibility: "Très élevée : repli vers les tableaux de bord et rapports pré-construits."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P13)"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Maturité réelle du dictionnaire de données et politiques RLS de l'entrepôt cible."
+
+  - id: "P14"
+    name: "Ajustement supervisé du modèle"
+    family: "model_adaptation"
+    description: >-
+      Adaptation spécialisée des poids d'un modèle (fine-tuning supervisé) sur un corpus
+      qualifié et autorisé lorsque le réglage de consignes, d'exemples ou de recherche
+      (P10/P12) laisse persister une défaillance stable de format ou de comportement.
+    business_problem: >-
+      Malgré des consignes et un RAG rigoureusement évalués, un modèle générique échoue
+      de façon reproductible sur un domaine, une terminologie ou un format spécialisé, ou
+      coûte trop cher en tokens de contexte répétés.
+    applicability:
+      - "Erreur de comportement stable prouvée sur P10/P12 avec corpus d'apprentissage autorisé et gouverné."
+    contraindications:
+      - "Ne jamais recourir au fine-tuning pour injecter des faits changeants (utiliser P12) ni pour compenser une mauvaise recherche."
+      - "À bloquer si les données ne sont pas explicitement autorisées pour l'entraînement (DA01, L10)."
+    prerequisites:
+      - "Base de comparaison P10/P12 démontrant un écart mesuré, autorisation de finalité d'entraînement (DA01) et séparation train/eval stricte (EV02)."
+      - "Plan complet de maintenance et de ré-entraînement lors des mises à jour ou fins de vie du modèle de base."
+    existing_enterprise_capabilities:
+      - "Gouvernance risque de modèle (19G), pipelines MLOps qualifiés, registre des jeux de données."
+    architecture_trade_offs:
+      gains: "Comportement plus constant, prompts plus courts, potentielle baisse de latence/coût à fort volume."
+      limits: "Couplage fort à une génération de modèle de base, risque de mémorisation de données sensibles (DA02) et dette de ré-entraînement."
+    security_considerations:
+      - "Prouver l'autorisation de finalité d'apprentissage (DA01) et la non-fuite de données d'entraînement entre groupes d'accès (DA02, DA03)."
+      - "Contrôler l'accès aux poids adaptés et leur hébergement qualifié (R06, R07)."
+    information_classification_constraints: >-
+      Les poids adaptés héritent de la sensibilité du jeu d'apprentissage (DA02) ; ils ne
+      peuvent être exposés à un public n'ayant pas droit aux données sources.
+    risks_and_mitigations:
+      primary_risks: ["DA01", "EV02", "DA02"]
+      secondary_risks: ["R06", "R07", "EV01", "CO01", "EV03", "EV04", "EV05", "GE01", "GE02", "OP01", "CO02", "DA03"]
+      mitigation_summary: >-
+        Valider la base P10/P12 d'abord, isoler train/test par dossier et période, tester
+        la régression générale et la non-mémorisation de secrets avant toute qualification L18.
+    operational_considerations:
+      - "Cycle de vie lié au modèle de base (Legacy/EOL), ré-entraînement planifié, hébergement dédié éventuel."
+    cost_drivers:
+      - "Curation/étiquetage, calcul d'entraînement, hébergement dédié du modèle adapté, re-qualification à chaque migration."
+    evaluation_criteria: ["M7D-01", "M7D-04", "M7D-06", "M7D-14", "M7D-15", "M7D-16", "M7D-22", "M7D-23"]
+    alternatives: ["P10", "P12", "P07"]
+    reversibility: "Moyenne : retour au modèle de base avec consignes/exemples évalués."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P14)"
+      - "docs/design/conception/7F/Gouvernance_Connaissances_7F.md (§4)"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Politique d'hébergement et coûts de déploiement dédié sur la plateforme cible à chiffrer."

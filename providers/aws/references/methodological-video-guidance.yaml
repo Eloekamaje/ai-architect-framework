@@ -1,0 +1,131 @@
+module_id: "aws-methodological-video-guidance"
+provider: "aws"
+version: "0.1.0"
+verified_at: "2026-12-31"
+source_video:
+  url: "https://www.youtube.com/watch?v=DCLIByl1H8I"
+  authority_level: "methodological_guidance_only"
+  transcript_policy: "Aucune transcription originale n'est embarquée dans ce dépôt. Seule la synthèse méthodologique structurée issue des chapitres 19 et 22 de la conception v0.68 est conservée."
+source_design_refs:
+  - "docs/design/conception/19/Couverture_Architecte_IA_19.md"
+  - "docs/design/conception/19/Matrice_Mandats_19J.csv"
+  - "docs/design/conception/21/Ingenierie_Agentique_21.md"
+  - "docs/design/conception/22/Strategie_Reutilisation_22.md"
+technical_authority_note: >-
+  Pour toute spécification technique AWS (quotas, cycle de vie, régions, politiques
+  AgentCore, Guardrails), se référer exclusivement aux documentations officielles AWS
+  listées dans `providers/aws/manifest.json`.
+
+methodological_chapters:
+  - chapter_ref: "Ch. 1"
+    topic: "Cadrage par la valeur métier et preuve avant généralisation"
+    design_activities: ["T01", "T02"]
+    related_patterns: ["P01", "P02"]
+    related_criteria: ["M7D-04", "M7D-22"]
+    guidance: >-
+      Partir du problème métier, de la ligne de base actuelle et des critères de succès
+      mesurables ; prouver la valeur sur un périmètre borné avant toute généralisation.
+
+  - chapter_ref: "Ch. 3"
+    topic: "Architecture sobre : alternatives déterministes avant la complexité IA"
+    design_activities: ["T03", "T04"]
+    related_patterns: ["P01", "P02", "P05", "P06"]
+    related_criteria: ["M7D-04", "M7D-22"]
+    guidance: >-
+      Toujours préserver et comparer des alternatives déterministes ou manuelles simples ;
+      ne jamais introduire de générative ou d'agentique là où un workflow fixe ou des
+      règles versionnées suffisent.
+
+  - chapter_ref: "Ch. 13"
+    topic: "Conditions d'arrêt explicites et gouvernance de pilote"
+    design_activities: ["T02", "T15"]
+    related_patterns: ["P12", "P16", "P17"]
+    related_criteria: ["M7D-05", "M7D-21", "M7D-24"]
+    guidance: >-
+      Définir dès le cadrage les critères mesurables d'arrêt, de suspension ou de repli
+      d'un pilote afin d'éviter la dérive silencieuse vers une mise en production non qualifiée.
+
+  - chapter_ref: "Ch. 20"
+    topic: "Séparation retrieval vs génération dans les architectures RAG"
+    design_activities: ["T05", "T10"]
+    related_patterns: ["P05", "P09", "P12"]
+    related_criteria: ["M7D-08", "M7D-09", "M7D-11", "M7D-12", "M7D-13"]
+    guidance: >-
+      Évaluer indépendamment la qualité de récupération documentaire (rappel de la bonne
+      version, respect des droits) et la fidélité de synthèse/abstention avant d'optimiser
+      prompts ou modèles.
+
+  - chapter_ref: "Ch. 22"
+    topic: "Sélection de modèles orientée tâche, segment et coût complet"
+    design_activities: ["T06", "T10"]
+    related_patterns: ["P10", "P11", "P12", "P14"]
+    related_criteria: ["M7D-05", "M7D-16", "M7D-19", "M7D-22"]
+    guidance: >-
+      Choisir le modèle par adéquation mesurée aux segments du mandat (qualité critique,
+      latence, coût complet par résolution, cycle de vie) plutôt que sur un classement générique.
+
+  - chapter_ref: "Ch. 23"
+    topic: "Adaptation et gestion conjointe des versions (modèle, prompts, corpus, index)"
+    design_activities: ["T06", "T12"]
+    related_patterns: ["P10", "P12", "P14"]
+    related_criteria: ["M7D-15", "M7D-16", "M7D-23"]
+    guidance: >-
+      Versionner comme un tout indissociable le modèle, les consignes, le corpus, le
+      découpage, les index, les outils et le jeu d'évaluation afin de permettre un rejeu
+      apparié fiable lors de toute mise à jour (L18).
+
+  - chapter_ref: "Ch. 30"
+    topic: "Validation déterministe aux frontières d'outils et de services"
+    design_activities: ["T07", "T08"]
+    related_patterns: ["P16", "P17", "P18"]
+    related_criteria: ["M7D-02", "M7D-03", "M7D-17"]
+    guidance: >-
+      Ne jamais faire confiance aux sorties d'un modèle pour la sécurité : valider schémas,
+      paramètres, droits d'appelant et idempotence strictement à la frontière déterministe
+      du service cible.
+
+  - chapter_ref: "Ch. 36"
+    topic: "Tests dédiés aux actions d'agents, impasses et limites opérationnelles"
+    design_activities: ["T10", "T11"]
+    related_patterns: ["P16", "P17", "P18"]
+    related_criteria: ["M7D-03", "M7D-17", "M7D-18"]
+    guidance: >-
+      Tester explicitement les trajectoires agentiques sur scénarios d'injection indirecte,
+      d'outils indisponibles, de boucles et de plafonds (étapes, durée, budget) plutôt que
+      les seuls scénarios nominaux.
+
+  - chapter_ref: "Ch. 37"
+    topic: "Jeux de référence durables et non-régression continue"
+    design_activities: ["T10", "T12"]
+    related_patterns: ["P07", "P10", "P12", "P15", "P16", "P17"]
+    related_criteria: ["M7D-15", "M7D-16"]
+    guidance: >-
+      Conserver un corpus stable de cas de référence et d'incidents passés (golden/regression
+      sets) pour comparer de façon appariée chaque changement de version avant promotion.
+
+  - chapter_ref: "Ch. 48"
+    topic: "Observabilité bout en bout, traces minimales et coûts réels"
+    design_activities: ["T11", "T13"]
+    related_patterns: ["P12", "P15", "P16", "P17", "P18"]
+    related_criteria: ["M7D-19", "M7D-20", "M7D-22"]
+    guidance: >-
+      Instrumenter latence, erreurs, rejets de droits, trajectoires et coût par dossier tout
+      en minimisant l'exposition de données sensibles dans les journaux (R04, L15).
+
+  - chapter_ref: "Ch. 49"
+    topic: "Résilience, modes dégradés et repli hors IA"
+    design_activities: ["T11", "T14"]
+    related_patterns: ["P03", "P04", "P12", "P17"]
+    related_criteria: ["M7D-19", "M7D-21"]
+    guidance: >-
+      Concevoir et tester périodiquement les bascules face aux saturations, throttling ou
+      indisponibilités fournisseur, incluant un mode réduit sans IA et une reprise humaine.
+
+  - chapter_ref: "Ch. 50"
+    topic: "Gouvernance continue, revue indépendante et transfert de propriété"
+    design_activities: ["T15", "T16", "T17"]
+    related_patterns: ["P01", "P12", "P17", "P18"]
+    related_criteria: ["M7D-24"]
+    guidance: >-
+      Assurer la passation exploitable du dossier (relève H01), la contre-revue indépendante
+      (REX), la veille cycle de vie (7F) et la responsabilité humaine explicite des décisions.

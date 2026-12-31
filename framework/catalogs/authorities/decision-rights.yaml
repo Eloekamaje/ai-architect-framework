@@ -1,0 +1,315 @@
+catalog_id: "authorities-and-decision-rights"
+version: "0.1.0"
+review_date: "2026-12-31"
+source_design: "docs/design/conception/5L/Matrice_RACI_5L.csv, Matrice_RACI_5L.md & Gouvernance_Decisions_5L.md"
+provider_neutral: true
+total_acts: 28
+
+governance_invariants:
+  - "L'atelier d'architecture et tout assistant IA instruisent, chiffrent et recommandent ; ils ne décident ni n'approuvent jamais un acte réservé L01–L28."
+  - "Aucune autorisation n'est implicite : tout acte requiert un signataire habilité, une portée précise, une version d'artefact et une date/échéance."
+  - "Les titulaires réels des rôles restent `unknown` dans la méthode générique jusqu'à liaison explicite dans le profil applicable (synthétique ici ; dépôt privé `enterprise-approved` en MVP-1C)."
+  - "Un avis d'étude ou d'architecture (L22) ne vaut jamais autorisation de pilote (L28) ni mise en production."
+
+autonomy_levels_pb05:
+  - level: 0
+    label: "Information et synthèse sans action"
+    human_gate: "Relecture par l'utilisateur ; zéro effet externe."
+  - level: 1
+    label: "Proposition structurée avec exécution humaine"
+    human_gate: "Validation et exécution réalisées par un humain (R09)."
+  - level: 2
+    label: "Exécution contrôlée sur approbation humaine liée"
+    human_gate: "Approbation liée à la cible, version et échéance ; exécution idempotente par service déterministe (P17)."
+  - level: 3
+    label: "Exécution bornée par délégation explicite et révocable"
+    human_gate: "Délégation écrite L21 + plafonds durs + arrêt d'urgence L25 + audit complet (exceptionnel)."
+
+derogation_rules:
+  act_ids: ["L23", "L24"]
+  requirements:
+    - "Motif vérifiable et options conformes écartées documentées."
+    - "Mesures compensatoires actives et périmètre strictement borné."
+    - "Échéance ferme (jamais permanente) et propriétaire de levée désigné."
+    - "Aucune dérogation ne peut autoriser un non-respect d'une obligation légale ou réglementaire impérative."
+
+acts:
+  - id: "L01"
+    requirements_5k: ["K01"]
+    decision: "Confirmer l'objectif, le périmètre et les exclus du mandat"
+    responsible: "Architecte chargé du mandat"
+    accountable: "Commanditaire métier"
+    consulted: ["Propriétaire de processus", "Architecture d'entreprise"]
+    informed: ["Équipe d'évaluation", "Contre-revue REX"]
+    expected_evidence: "Fiche de cadrage G01 datée et signée"
+    blocking_effect: "Bloque la comparaison d'options tant que le périmètre et la référence métier manquent."
+
+  - id: "L02"
+    requirements_5k: ["K02"]
+    decision: "Autoriser la remise d'une pièce source à un expert ou au dossier"
+    responsible: "Architecte chargé du mandat"
+    accountable: "Propriétaire de la donnée / pièce"
+    consulted: ["Sécurité / vie privée si classe restreinte"]
+    informed: ["Rapporteur du dossier"]
+    expected_evidence: "Acte d'autorisation mentionnant ID pièce, version, classe et destinataire"
+    blocking_effect: "Pièce non autorisée interdite d'utilisation ; ne même pas révéler son existence à un tiers non habilité."
+
+  - id: "L03"
+    requirements_5k: ["K03"]
+    decision: "Qualifier l'indépendance de la contre-revue (REX)"
+    responsible: "Contre-examinateur indépendant"
+    accountable: "Président / garant de revue indépendante"
+    consulted: ["Architecte du mandat (sans accès aux notes REX)"]
+    informed: ["Autorité d'architecture L22"]
+    expected_evidence: "Attestation d'indépendance + paquet neutre construit par liste blanche (zéro avis)"
+    blocking_effect: "Invalide la contre-revue si l'auteur ou un avis biaisé a contaminé le paquet (AC05)."
+
+  - id: "L04"
+    requirements_5k: ["K04"]
+    decision: "Valider la traçabilité complète du dossier présenté à décision"
+    responsible: "Rapporteur du dossier"
+    accountable: "Architecte principal"
+    consulted: ["Contre-examinateur REX"]
+    informed: ["Commanditaire", "Autorité L22"]
+    expected_evidence: "Chaîne continue G01 -> G08 -> REX -> G09 sans preuve manquante masquée"
+    blocking_effect: "Suspend la présentation en instance de décision."
+
+  - id: "L05"
+    requirements_5k: ["K05"]
+    decision: "Accepter la reprise du mandat par un autre architecte"
+    responsible: "Architecte repreneur"
+    accountable: "Responsable du mandat"
+    consulted: ["Architecte cédant si disponible"]
+    informed: ["Commanditaire"]
+    expected_evidence: "Fiche de relève H01 vérifiée + constat d'état des révisions et décisions"
+    blocking_effect: "Empêche une reprise silencieuse sur un état incomplet ou divergent."
+
+  - id: "L06"
+    requirements_5k: ["K06"]
+    decision: "Autoriser ou retirer le partage d'une leçon ou d'un retour d'expérience"
+    responsible: "Propriétaire du mandat source"
+    accountable: "Autorité de partage / sécurité"
+    consulted: ["Propriétaire de donnée"]
+    informed: ["Mainteneur du framework"]
+    expected_evidence: "Pièce expurgée + acte daté d'ouverture ou de retrait"
+    blocking_effect: "Interdit toute réutilisation transversale sans accord explicite."
+
+  - id: "L07"
+    requirements_5k: ["K07"]
+    decision: "Qualifier le contrôle de lecture et d'autorisation par ressource"
+    responsible: "Équipe identité et accès"
+    accountable: "Autorité contrôle d'accès / sécurité"
+    consulted: ["Propriétaire du registre métier"]
+    informed: ["Architecte", "Exploitation"]
+    expected_evidence: "Preuve de tests positifs/négatifs (R01, R02, R07)"
+    blocking_effect: "Bloque toute mise en service d'accès documentaire ou d'outil."
+
+  - id: "L08"
+    requirements_5k: ["K08"]
+    decision: "Statuer sur le délai et l'effet d'un retrait de droit ou de document"
+    responsible: "Équipe sécurité / intégration"
+    accountable: "Propriétaire des droits / conformité"
+    consulted: ["Exploitation"]
+    informed: ["Architecte"]
+    expected_evidence: "Preuve de purge sur index, vecteurs, caches et sauvegardes (R02, R03, DC04, DC05)"
+    blocking_effect: "Bloque toute projection ou cache sur données à droits dynamiques."
+
+  - id: "L09"
+    requirements_5k: ["K09"]
+    decision: "Confirmer la tolérance de fraîcheur et la convergence après retard/panne"
+    responsible: "Équipe intégration / données"
+    accountable: "Propriétaire du registre source"
+    consulted: ["Exploitation", "Métier"]
+    informed: ["Architecte"]
+    expected_evidence: "Test de désordre/rejeu (DC01–DC03) et réconciliation après incident (R10)"
+    blocking_effect: "Bloque l'usage d'une projection asynchrone P04 sur le périmètre."
+
+  - id: "L10"
+    requirements_5k: ["K10"]
+    decision: "Autoriser une destination de traitement déterminée (région, service, repli)"
+    responsible: "Équipe plateforme / cloud"
+    accountable: "Propriétaire de donnée + Sécurité/Vie privée"
+    consulted: ["Juridique / Achats / Conformité"]
+    informed: ["Architecte", "Exploitation"]
+    expected_evidence: "Fiche de destination qualifiée (classe, finalité, région, route secours, non-entraînement)"
+    blocking_effect: "Interdit tout envoi de données réelles vers cette destination (AC03, R06)."
+
+  - id: "L11"
+    requirements_5k: ["K11"]
+    decision: "Approuver les critères et seuils d'exactitude par segment"
+    responsible: "Équipe d'évaluation"
+    accountable: "Propriétaire métier"
+    consulted: ["Risque de modèle", "Qualité"]
+    informed: ["Architecte"]
+    expected_evidence: "Grille de seuils ventilée par segment critique + protocole d'échantillonnage (EV01–EV03)"
+    blocking_effect: "Interdit de conclure à la performance d'une option."
+
+  - id: "L12"
+    requirements_5k: ["K12"]
+    decision: "Qualifier la fidélité aux sources, les citations et l'abstention"
+    responsible: "Équipe d'évaluation"
+    accountable: "Expert domaine / métier"
+    consulted: ["Risque / conformité"]
+    informed: ["Architecte"]
+    expected_evidence: "Résultats M7D-08..M7D-13 incluant vérification humaine et jeu sans réponse (GE01, GE02)"
+    blocking_effect: "Bloque tout déploiement RAG ou génératif (P10–P16)."
+
+  - id: "L13"
+    requirements_5k: ["K13"]
+    decision: "Valider le profil de charge, les quotas et la performance en pointe"
+    responsible: "Équipe exploitation / performance"
+    accountable: "Responsable de service"
+    consulted: ["Plateforme / cloud"]
+    informed: ["Architecte"]
+    expected_evidence: "Rapport d'essai de charge p95/p99 et vérification des quotas réels (M7D-19, OP01)"
+    blocking_effect: "Bloque la passage à l'échelle ou l'ouverture en pointe."
+
+  - id: "L14"
+    requirements_5k: ["K14"]
+    decision: "Qualifier le service réduit, le repli et la reprise après incident"
+    responsible: "Équipe exploitation / résilience"
+    accountable: "Responsable de service"
+    consulted: ["Continuité d'affaires", "Sécurité"]
+    informed: ["Commanditaire"]
+    expected_evidence: "Compte rendu d'exercice de coupure, repli et restauration isolée (M7D-21, DC05)"
+    blocking_effect: "Bloque toute dépendance critique sans repli éprouvé."
+
+  - id: "L15"
+    requirements_5k: ["K15"]
+    decision: "Valider les traces admissibles, leur masquage et leur durée de conservation"
+    responsible: "Équipe sécurité / exploitation"
+    accountable: "Propriétaire conservation / vie privée"
+    consulted: ["Audit interne"]
+    informed: ["Architecte"]
+    expected_evidence: "Politique de journalisation minimale vérifiée sans fuite de contenu brut (R04, DA02)"
+    blocking_effect: "Bloque l'activation de la télémétrie sur données sensibles."
+
+  - id: "L16"
+    requirements_5k: ["K16"]
+    decision: "Fixer le budget et les plafonds de consommation de revue ou d'exécution"
+    responsible: "FinOps / gestion financière"
+    accountable: "Commanditaire"
+    consulted: ["Exploitation"]
+    informed: ["Architecte"]
+    expected_evidence: "Enveloppe plafonnée et règles de coupure automatique (CO02, AG01)"
+    blocking_effect: "Suspend tout travail ou exécution agentique dépassant le plafond."
+
+  - id: "L17"
+    requirements_5k: ["K17"]
+    decision: "Accepter le coût complet par résolution utile"
+    responsible: "FinOps / analyste métier"
+    accountable: "Responsable budgétaire"
+    consulted: ["Architecte"]
+    informed: ["Commanditaire"]
+    expected_evidence: "Calcul complet M7D-22 incluant reprises, relecture humaine et maintien (dénominateur > 0)"
+    blocking_effect: "Interdit la validation économique d'une option."
+
+  - id: "L18"
+    requirements_5k: ["K18"]
+    decision: "Qualifier une nouvelle version (modèle, prompt, corpus, outil, schéma)"
+    responsible: "Équipe d'évaluation / ingénierie"
+    accountable: "Responsable de mise en version"
+    consulted: ["Risque de modèle", "Sécurité"]
+    informed: ["Exploitation", "Métier"]
+    expected_evidence: "Comparaison appariée N vs N+1 sans régression critique (EV04, M7D-16)"
+    blocking_effect: "Bloque toute promotion ou migration automatique vers un modèle remplaçant (7F)."
+
+  - id: "L19"
+    requirements_5k: ["K19"]
+    decision: "Autoriser un résultat expurgé vers l'atelier d'architecture"
+    responsible: "Rapporteur / analyste"
+    accountable: "Propriétaire du résultat / sécurité"
+    consulted: ["Vie privée"]
+    informed: ["Architecte"]
+    expected_evidence: "Attestation d'expurgation et classe compatible avec l'atelier (DA02)"
+    blocking_effect: "Interdit l'import d'un résultat brut contenant des données protégées."
+
+  - id: "L20"
+    requirements_5k: ["K20"]
+    decision: "Admettre la continuité manuelle de l'atelier sans assistant IA"
+    responsible: "Architecte"
+    accountable: "Responsable du framework"
+    consulted: ["Exploitation"]
+    informed: ["Équipe architecture"]
+    expected_evidence: "Vérification périodique du parcours manuel sur gabarits et profil synthetic-manual"
+    blocking_effect: "Rappelle qu'aucun mandat critique ne doit dépendre d'un outil agentique unique."
+
+  - id: "L21"
+    requirements_5k: ["K01", "K02", "K16"]
+    decision: "Accorder une délégation d'investigation ou d'action bornée"
+    responsible: "Architecte / responsable technique"
+    accountable: "Responsable du mandat / sécurité"
+    consulted: ["Propriétaire des systèmes consultés"]
+    informed: ["Exploitation"]
+    expected_evidence: "Mandat de délégation listant outils autorisés, bornes et révocation (R08, AG01)"
+    blocking_effect: "Interdit toute autonomie agentique au-delà du niveau 0/1."
+
+  - id: "L22"
+    requirements_5k: ["K03", "K04", "K18"]
+    decision: "Trancher une décision d'architecture (ADR / G09)"
+    responsible: "Architecte du mandat"
+    accountable: "Instance / autorité d'architecture"
+    consulted: ["Contre-examinateur REX", "Sécurité", "Métier"]
+    informed: ["Équipes de réalisation", "Exploitation"]
+    expected_evidence: "Note de décision G09 + G08 + avis REX + réserves et conditions de bascule"
+    blocking_effect: "Aucune orientation d'architecture n'est opposable sans acte L22."
+
+  - id: "L23"
+    requirements_5k: ["K01", "K04", "K15"]
+    decision: "Statuer sur une dérogation bornée à un standard d'architecture"
+    responsible: "Demandeur de dérogation"
+    accountable: "Autorité de dérogation / architecture d'entreprise"
+    consulted: ["Sécurité", "Risque"]
+    informed: ["Audit", "Commanditaire"]
+    expected_evidence: "Fiche de dérogation datée avec motif, mesures compensatoires et date d'expiration"
+    blocking_effect: "Un composant interdit ou non standard reste bloqué sans L23 valide."
+
+  - id: "L24"
+    requirements_5k: ["K04", "K08", "K10"]
+    decision: "Accepter formellement un risque résiduel identifié"
+    responsible: "Architecte / porteur de solution"
+    accountable: "Autorité de risque (métier / sécurité / modèle)"
+    consulted: ["Conformité"]
+    informed: ["Direction", "Exploitation"]
+    expected_evidence: "Registre de risque signé précisant gravité, contrôles actifs, échéance de revue"
+    blocking_effect: "Un risque résiduel majeur non accepté bloque la mise en service."
+
+  - id: "L25"
+    requirements_5k: ["K08", "K14", "K15"]
+    decision: "Coordonner la suspension, la révocation d'outils et le confinement d'incident"
+    responsible: "Équipe exploitation / sécurité"
+    accountable: "Commandant d'incident / autorité de sécurité"
+    consulted: ["Propriétaire métier"]
+    informed: ["Commanditaire", "Risque"]
+    expected_evidence: "Journal d'incident horodaté confirmant suspension effective et confinement"
+    blocking_effect: "Doit pouvoir être exécuté immédiatement indépendamment de l'IA."
+
+  - id: "L26"
+    requirements_5k: ["K07", "K08", "K09", "K10", "K14"]
+    decision: "Autoriser la reprise d'un parcours métier après suspension ou restauration"
+    responsible: "Équipe exploitation / intégration"
+    accountable: "Responsable de service"
+    consulted: ["Sécurité", "Propriétaire de donnée"]
+    informed: ["Commanditaire"]
+    expected_evidence: "Preuve de réconciliation des retraits/droits et réussite des témoins (DC05, OP03)"
+    blocking_effect: "Interdit la réouverture automatique après restauration ou incident critique."
+
+  - id: "L27"
+    requirements_5k: ["K03", "K04", "K05", "K18", "K20"]
+    decision: "Publier une révision du framework (méthode, catalogues, skills, packs)"
+    responsible: "Mainteneur du framework"
+    accountable: "Propriétaire de la méthode"
+    consulted: ["Architectes pairs", "Sécurité"]
+    informed: ["Communauté des architectes"]
+    expected_evidence: "PR vérifiée, journal des changements SemVer, revue de qualité du savoir"
+    blocking_effect: "Aucune révision n'est fusionnée ni promue sans approbation L27."
+
+  - id: "L28"
+    requirements_5k: ["K01", "K10", "K11", "K14", "K17"]
+    decision: "Autoriser un pilote délimité sur un périmètre défini"
+    responsible: "Responsable du pilote"
+    accountable: "Autorité d'ouverture de pilote"
+    consulted: ["Sécurité", "Risque", "FinOps", "Exploitation"]
+    informed: ["Commanditaire", "Audit"]
+    expected_evidence: "Acte écrit fixant population, données autorisées, critères d'arrêt et durée ; distinct de la production"
+    blocking_effect: "Bloque tout démarrage sur données réelles ou utilisateurs pilotes (MVP-1C)."

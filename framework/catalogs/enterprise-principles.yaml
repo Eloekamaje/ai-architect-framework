@@ -1,0 +1,118 @@
+catalog_id: "enterprise-architecture-principles"
+version: "0.1.0"
+review_date: "2026-12-31"
+source_design_refs:
+  - "docs/design/conception/7A/Catalogue_Architectures_7A.md"
+  - "docs/design/conception/7C/Revue_AWS_7C.md"
+  - "docs/design/conception/14/Portabilite_14.md"
+  - "docs/design/conception/19/Couverture_Architecte_IA_19.md"
+provider_neutral: true
+principles:
+  - id: "EAP-01"
+    name: "Patrimoine existant avant tout nouveau service"
+    statement: >-
+      Vérifier systématiquement les capacités déjà en production dans l'entreprise
+      (annuaire, bus d'événements, moteurs de recherche, APIs métier, workflows,
+      supervision) avant de proposer un nouveau composant ou un service cloud.
+    mandatory_check_questions:
+      - "Quelle capacité existante couvre déjà tout ou partie du besoin ?"
+      - "Quel écart mesurable empêche d'étendre l'existant plutôt que d'ajouter une brique ?"
+    related_patterns: ["P01", "P02", "P03", "P04", "P05", "P06"]
+    related_acts: ["L01", "L22"]
+
+  - id: "EAP-02"
+    name: "Alternatives déterministes avant toute IA"
+    statement: >-
+      Toute étude comparative incluant une option IA (prédictive, générative ou
+      agentique) doit inclure une référence sans IA comparable sur les mêmes cas,
+      segments et coûts complets.
+    mandatory_check_questions:
+      - "Une simplification du parcours (P01), des règles versionnées (P02) ou une recherche lexicale (P05) atteignent-elles les seuils métier ?"
+      - "Le gain marginal de l'option IA justifie-t-il son coût complet, ses risques d'erreur critique et sa charge de maintien ?"
+    related_patterns: ["P01", "P02", "P05", "P06"]
+    related_acts: ["L11", "L17", "L22"]
+
+  - id: "EAP-03"
+    name: "Neutralité d'hébergement : local, hybride et cloud évalués à égalité"
+    statement: >-
+      Ne jamais présumer qu'AWS ou un cloud public est obligatoire. Choisir entre
+      déploiement local, hybride ou cloud selon la classification des données, la
+      latence, la souveraineté, les compétences d'exploitation et la réversibilité.
+    mandatory_check_questions:
+      - "Les données et leurs dérivés peuvent-ils légalement et contractuellement quitter le périmètre local ?"
+      - "Quelles dépendances locales (annuaire, registres métier, Kafka) imposent une architecture hybride ?"
+    related_patterns: ["P03", "P04", "P05", "P12"]
+    related_acts: ["L10", "L14", "L22"]
+
+  - id: "EAP-04"
+    name: "Réutilisation raisonnée de Kafka et des plateformes événementielles existantes"
+    statement: >-
+      Privilégier les plateformes Kafka et mécanismes événementiels existants pour
+      les projections à fraîcheur bornée, tout en interdisant de s'appuyer sur une
+      copie potentiellement en retard pour autoriser une opération sensible.
+    mandatory_check_questions:
+      - "Quel délai de propagation et quel scénario de perte/doublon/désordre sont tolérables ?"
+      - "Comment les retraits de droits et suppressions sont-ils rapprochés lors d'une panne ou d'une restauration ?"
+    related_patterns: ["P03", "P04", "P06"]
+    related_acts: ["L08", "L09", "L14"]
+
+  - id: "EAP-05"
+    name: "Microsoft Entra ID et OIDC pour l'identité, registre métier pour les droits"
+    statement: >-
+      Intégrer l'authentification sur Microsoft Entra ID via OpenID Connect (OIDC)
+      lorsque c'est le standard de l'organisation, mais toujours séparer l'identité
+      authentifiée du contrôle d'autorisation documentaire ou métier à l'instant T.
+    mandatory_check_questions:
+      - "Qui vérifie le droit effectif sur la ressource demandée à l'instant de l'exposition ?"
+      - "La chaîne utilisateur → service → agent empêche-t-elle toute élévation implicite de privilèges ?"
+    related_patterns: ["P03", "P05", "P12", "P16", "P17"]
+    related_acts: ["L07", "L08", "L21"]
+
+  - id: "EAP-06"
+    name: "APIs et plateformes d'intégration existantes"
+    statement: >-
+      Respecter les contrats d'API, les propriétaires de systèmes sources et la
+      séparation stricte entre lecture et écriture transactionnelle avec clé
+      d'idempotence durable.
+    mandatory_check_questions:
+      - "Quel service est propriétaire faisant foi de l'état métier ?"
+      - "En cas d'expiration de délai après envoi, comment prouver l'effet unique sans réémission aveugle ?"
+    related_patterns: ["P03", "P06", "P13", "P17"]
+    related_acts: ["L09", "L18", "L22"]
+
+  - id: "EAP-07"
+    name: "Classification de l'information et filiation des dérivés"
+    statement: >-
+      Toute donnée, ainsi que ses dérivés (titres, extraits, vecteurs d'embeddings,
+      résumés, prompts, journaux et sauvegardes), hérite de la classe de sensibilité
+      maximale de ses parents tant qu'aucune règle explicite de déclassement n'est validée.
+    mandatory_check_questions:
+      - "Où transitent et sont conservés les titres, extraits, vecteurs, traces et routes de secours ?"
+      - "Chaque destination secondaire est-elle qualifiée pour cette classe et cette finalité ?"
+    related_patterns: ["P04", "P05", "P09", "P10", "P11", "P12", "P13", "P14", "P16", "P17", "P18"]
+    related_acts: ["L02", "L10", "L15", "L19"]
+
+  - id: "EAP-08"
+    name: "Respect des standards d'architecture d'entreprise et gestion des dérogations"
+    statement: >-
+      Appliquer les cinq statuts de contrainte du profil d'entreprise (mandatory,
+      approved, preferred, unknown, forbidden). Une préférence ne lève jamais une
+      interdiction ni une inconnue ; toute dérogation recevable exige un acte borné L23.
+    mandatory_check_questions:
+      - "Quel composant est obligatoire, approuvé, inconnu ou interdit dans le profil applicable ?"
+      - "Si un écart temporaire est envisagé, la règle est-elle dérogeable et par quelle autorité ?"
+    related_patterns: ["P01", "P02", "P03", "P04", "P05", "P06", "P12", "P17"]
+    related_acts: ["L22", "L23", "L24"]
+
+  - id: "EAP-09"
+    name: "Gouvernance des modèles et IA responsable"
+    statement: >-
+      Tout usage de modèle prédictif, génératif ou agentique exige une fiche versionnée
+      (finalité, population, exclusions, données autorisées, seuils par segment,
+      équité linguistique/démographique, voie d'abstention, recours humain et revue
+      indépendante). Aucun avis réglementaire n'est présumé par le framework.
+    mandatory_check_questions:
+      - "Les erreurs critiques, les segments minoritaires et le risque de modèle sont-ils évalués séparément ?"
+      - "Les fonctions risque, vie privée et conformité ont-elles confirmé le cadre réglementaire applicable (ex. BSIF E-23/B-10/B-13 si banque canadienne) ?"
+    related_patterns: ["P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+    related_acts: ["L03", "L11", "L12", "L18", "L24", "L28"]

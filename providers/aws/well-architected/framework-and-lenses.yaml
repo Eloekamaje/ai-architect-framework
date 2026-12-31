@@ -1,0 +1,86 @@
+module_id: "aws-well-architected-and-lenses"
+provider: "aws"
+version: "0.1.0"
+verified_at: "2026-12-31"
+source_design: "docs/design/conception/7C/Revue_AWS_7C.md & Matrice_AWS_7C.csv"
+f10_reserve: "Repères publics AWS : chaque pratique doit être qualifiée contre le contexte réel, le profil d'entreprise et les preuves du compte cible."
+
+references:
+  - id: "WA-CORE"
+    name: "AWS Well-Architected Framework"
+    url: "https://docs.aws.amazon.com/wellarchitected/latest/framework/release-notes.html"
+    observed_revision_date: "2026-11-16"
+    structure_summary: >-
+      Édition consolidée réunissant les 6 piliers (Operational Excellence, Security,
+      Reliability, Performance Efficiency, Cost Optimization, Sustainability) en deux
+      sections : Cloud Foundations (7 groupes FND01–FND07) et Cloud Workloads (50 groupes,
+      261 bonnes pratiques dans la matrice 7C).
+    key_focus_for_ai_mandates:
+      - "Cloud Foundations (FND01–FND07) : stratégie de comptes, gouvernance IAM/SCP, réseau, résilience et FinOps de fondation."
+      - "Cloud Workloads : sécurité des données en transit/repos, gestion des pannes, quotas, observabilité et coûts réels."
+
+  - id: "WA-GENAI"
+    name: "AWS Well-Architected — Generative AI Lens"
+    url: "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/document-revisions.html"
+    observed_revision_date: "2025-11-19"
+    structure_summary: >-
+      29 groupes (GENOPS, GENSEC, GENREL, GENPERF, GENCOST, GENSUS) couvrant 51 pratiques
+      spécifiques aux systèmes d'IA générative.
+    key_groups:
+      - "GENOPS01–04 : cycle de vie ML/GenAI, gouvernance prompts/modèles, déploiement, observabilité."
+      - "GENSEC01–06 : classification, moindre privilège, protection des entrées/sorties, garde-fous, confidentialité."
+      - "GENREL01–05 : gestion des quotas/throttling, repli multi-modèles/régions, tests de charge et résilience."
+      - "GENPERF01–06 : sélection de modèle, RAG/retrieval, latence TTFT/OTPS, mise en cache et batch."
+      - "GENCOST01–05 : coût complet par usage, routage par complexité, prompt caching, dimensionnement."
+      - "GENSUS01–03 : sobriété des modèles, réutilisation et limitation des appels superflus."
+
+  - id: "WA-AGENTIC"
+    name: "AWS Well-Architected — Agentic AI Lens"
+    url: "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/document-revisions.html"
+    observed_revision_date: "2026-06-10"
+    structure_summary: >-
+      40 groupes (AGENTOPS, AGENTSEC, AGENTREL, AGENTPERF, AGENTCOST, AGENTSUS) couvrant
+      146 pratiques spécifiques aux systèmes agentiques (raisonnement dynamique, outils,
+      mémoire et coordination multi-agents).
+    key_groups:
+      - "AGENTOPS01–07 : observabilité de trajectoires, gestion d'état/mémoire, supervision humaine, évaluation continue."
+      - "AGENTSEC01–08 : identité d'agent vs utilisateur, contrôle d'outils fail-closed, défense contre injection indirecte, cloisonnement mémoire."
+      - "AGENTREL01–07 : bornes d'itérations, gestion des pannes d'outils, idempotence, reprise et arrêt d'urgence."
+      - "AGENTPERF01–06 : latence multi-tours, parallélisation contrôlée, sélection de modèles par étape."
+      - "AGENTCOST01–06 : plafonds budgétaires par session/mandat, suivi tokens cumulés, prévention des boucles coûteuses."
+      - "AGENTSUS01–06 : sobriété des boucles, choix déterministe quand l'autonomie n'apporte pas de gain."
+
+  - id: "WA-COMPLEMENTARY"
+    name: "Lenses complémentaires AWS AI Guidance"
+    url: "https://docs.aws.amazon.com/wellarchitected/"
+    observed_revision_date: "verified_listed_2026-12-31"
+    lenses:
+      - name: "Responsible AI Lens"
+        when_to_load: "Systèmes à impact client/décisionnel, équité par segment, contestation humaine et transparence (19G, EAP-09)."
+      - name: "Machine Learning Lens"
+        when_to_load: "Modèles prédictifs supervisés (P07, P08) ou pipelines d'entraînement/fine-tuning (P14)."
+
+scope_selection_matrix:
+  - workload_profile: "Système local ou hybride sans AWS"
+    load_aws_pack: false
+    active_references: "Uniquement framework/catalogs/ (7A, 7B, 7D, 5L, EAP-01..09)."
+  - workload_profile: "Charge AWS classique sans IA (P01–P06)"
+    load_aws_pack: true
+    active_references: ["WA-CORE", "applicability-controls-10c"]
+  - workload_profile: "Recherche vectorielle / RAG / rédaction / extraction sur AWS (P09–P15)"
+    load_aws_pack: true
+    active_references: ["WA-CORE", "WA-GENAI", "bedrock/model-selection-and-lifecycle", "bedrock/rag-and-agentic-architectures", "bedrock/security-eval-cost-resilience", "applicability-controls-10c"]
+  - workload_profile: "Système agentique ou multi-agents sur AWS (P16–P18)"
+    load_aws_pack: true
+    active_references: ["WA-CORE", "WA-GENAI", "WA-AGENTIC", "bedrock/model-selection-and-lifecycle", "bedrock/rag-and-agentic-architectures", "bedrock/security-eval-cost-resilience", "applicability-controls-10c"]
+  - workload_profile: "Hybride Entreprise (Entra ID/OIDC + Kafka interne + Bedrock/AWS)"
+    load_aws_pack: true
+    active_references: ["framework/catalogs/enterprise-principles.yaml", "WA-CORE", "WA-GENAI (ou WA-AGENTIC)", "applicability-controls-10c"]
+    mandatory_hybrid_checks:
+      - "Confirmer que l'authentification Entra ID/OIDC ne se substitue pas au contrôle documentaire local (R01, R02)."
+      - "Vérifier la résidence et la classification de chaque flux sortant de Kafka/SI local vers AWS (L10, DA02)."
+      - "Vérifier la sélection limitée de modèles au Canada (ca-central-1 / ca-west-1) avant d'engager une architecture."
+
+uncertainties:
+  - "Les 458 pratiques recensées dans 7C/Matrice_AWS_7C.csv ne sont pas toutes applicables simultanément : filtrer par portée réelle du mandat."
+  - "Les mises à jour futures de WA-CORE, WA-GENAI ou WA-AGENTIC doivent être suivies trimestriellement via WCH-04..WCH-06."

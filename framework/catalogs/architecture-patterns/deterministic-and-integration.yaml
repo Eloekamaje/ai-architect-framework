@@ -1,0 +1,309 @@
+module_id: "deterministic-and-integration"
+version: "0.1.0"
+review_date: "2026-12-31"
+source_design: "docs/design/conception/7A/Catalogue_Architectures_7A.md"
+provider_neutral: true
+
+patterns:
+  - id: "P01"
+    name: "Maintien ou simplification du parcours"
+    family: "no_ai"
+    description: >-
+      Suppression de détours organisationnels, d'étapes redondantes ou de frictions
+      d'interface tout en conservant intacts les contrôles métier et de conformité requis.
+    business_problem: >-
+      Le délai de traitement ou le taux de reprise provient principalement d'attentes,
+      de doubles saisies ou d'une navigation complexe plutôt que d'un besoin cognitif ou IA.
+    applicability:
+      - "Processus lent dont les goulots sont liés aux validations ou à la navigation."
+      - "Ligne de base obligatoire à chiffrer avant toute étude IA (EAP-02)."
+    contraindications:
+      - "Ne jamais retirer un contrôle réglementaire ou métier obligatoire pour gagner du temps."
+      - "Insuffisant si la variabilité linguistique ou volumétrique reste dominante après simplification."
+    prerequisites:
+      - "Cartographie mesurée du parcours actuel par segment (courants vs exceptions critiques)."
+      - "Validation par le propriétaire du processus des contrôles non suppressibles."
+    existing_enterprise_capabilities:
+      - "Applications métier existantes, portails internes, formulaires et circuits de validation en place."
+      - "Authentification Entra ID / OIDC et habilitations existantes."
+    architecture_trade_offs:
+      gains: "Coût minimal, déterminisme total, zéro dette IA, réversibilité immédiate."
+      limits: "Ne traite pas la compréhension de documents non structurés ni les paraphrases complexes."
+    security_considerations:
+      - "Préserver les contrôles d'autorisation par opération (R01) et la minimisation des journaux (R04)."
+      - "Vérifier qu'aucune séparation des tâches n'est affaiblie par la suppression d'une étape."
+    information_classification_constraints: >-
+      Aucun nouveau transfert ni nouveau dérivé créé ; reste strictement dans le
+      périmètre de classification existant du système métier.
+    risks_and_mitigations:
+      primary_risks: ["EV01", "R01"]
+      secondary_risks: ["R04", "CO01"]
+      mitigation_summary: >-
+        Vérifier chaque exception critique avant retrait d'une étape ; comparer temps
+        et reprises par segment avant/après.
+    operational_considerations:
+      - "Exploitation intégrée aux équipes applicatives existantes sans nouvelle compétence IA."
+      - "Plan de retour simple vers le parcours témoin."
+    cost_drivers:
+      - "Temps d'analyse métier, ajustements ergonomiques/applicatifs, conduite du changement."
+    evaluation_criteria: ["M7D-04", "M7D-05", "M7D-22"]
+    alternatives: ["P02", "P05", "P06"]
+    reversibility: "Très élevée : rétablissement direct du parcours témoin."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P01)"
+      - "docs/design/conception/03_Playbooks/PB-01.md"
+      - "docs/design/conception/03_Playbooks/PB-06.md"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Seuils de temps et taux de reprise cibles à confirmer par le métier du mandat."
+
+  - id: "P02"
+    name: "Règles déterministes versionnées"
+    family: "no_ai"
+    description: >-
+      Décision, routage ou contrôle exécuté via des tables de décision ou moteurs de
+      règles datés et versionnés produisant un résultat motivé ou un renvoi en exception.
+    business_problem: >-
+      Le métier dispose de critères explicitables, auditables et stables qui doivent
+      produire un comportement 100 % reproductible et explicable à une date donnée.
+    applicability:
+      - "Éligibilité, validations réglementaires, formulaires normalisés, routage sur codes exacts."
+      - "Comparateur obligatoire face à P07, P08 et P11."
+    contraindications:
+      - "Règles trop instables, contradictoires ou impossibles à formaliser sans explosion combinatoire."
+      - "Entrées fortement non structurées nécessitant une interprétation sémantique préalable."
+    prerequisites:
+      - "Spécification métier des règles, versions d'effet datées et politique explicite d'exception."
+      - "Jeu de cas limites et de critères éliminatoires validé avant mise en service."
+    existing_enterprise_capabilities:
+      - "Services applicatifs existants (Java/Spring Boot, Python, moteurs de règles internes)."
+      - "Gestion de versions Git et pipelines CI/CD existants."
+    architecture_trade_offs:
+      gains: "Explicabilité totale, latence très faible, coût marginal quasi nul, audit historique par date."
+      limits: "Sensible aux cas non prévus ; maintenance lourde si la variabilité explose."
+    security_considerations:
+      - "Contrôle d'accès aux modifications de règles et journalisation de la version appliquée (R01)."
+      - "Prévenir l'application d'une version périmée (DC01)."
+    information_classification_constraints: >-
+      Exécution locale ou interne dans le périmètre de la donnée source ; aucune sortie
+      vers un fournisseur externe requise.
+    risks_and_mitigations:
+      primary_risks: ["EV01", "DC01"]
+      secondary_risks: ["R01", "CO01", "EV03"]
+      mitigation_summary: >-
+        Toute règle inconnue ou contradictoire déclenche une revue humaine ; conserver
+        la version applicable à la date métier du dossier.
+    operational_considerations:
+      - "Gouvernance claire des mises en production de tables de décision et tests de non-régression."
+      - "File d'exceptions dimensionnée pour les cas hors règle."
+    cost_drivers:
+      - "Maintenance des règles par le métier/IT et traitement manuel de la file d'exceptions."
+    evaluation_criteria: ["M7D-04", "M7D-05", "M7D-06", "M7D-07", "M7D-22"]
+    alternatives: ["P01", "P06", "P07", "P11"]
+    reversibility: "Élevée : retour à la version de table antérieure et file humaine."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P02)"
+      - "docs/design/conception/03_Playbooks/PB-02.md"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Propriétaire de l'approbation des règles et taux d'exceptions acceptable à confirmer (L11)."
+
+  - id: "P03"
+    name: "Lecture directe de la source métier"
+    family: "no_ai"
+    description: >-
+      Interrogation synchrone du service métier faisant autorité pour lire un état
+      courant (droit d'accès, statut de dossier, version active) sans passer par une copie retardée.
+    business_problem: >-
+      La décision ou l'exposition d'une information ne tolère aucun décalage entre un
+      changement d'état (notamment une révocation de droit) et sa prise en compte.
+    applicability:
+      - "Contrôle d'autorisation documentaire courant (combiné avec P04/P05/P09/P12)."
+      - "Consultation de statuts critiques ou de soldes/états opposables."
+    contraindications:
+      - "Source incapable d'absorber la charge de pointe sans protéger les opérations cœur."
+      - "Dépendance réseau synchrone incompatible avec le mode dégradé sans suspension ciblée."
+    prerequisites:
+      - "API métier existante qualifiée, SLA de latence en pointe et identité fédérée Entra ID / OIDC."
+      - "Définition du comportement en cas de panne du registre (suspension par défaut des lectures sensibles)."
+    existing_enterprise_capabilities:
+      - "APIs métier existantes, registre d'habilitations d'entreprise, Microsoft Entra ID / OIDC."
+    architecture_trade_offs:
+      gains: "Fraîcheur maximale, élimine les fenêtres d'exposition liées au retard de projection."
+      limits: "Couplage de disponibilité et de latence au système source."
+    security_considerations:
+      - "Ne jamais confondre jeton Entra ID et droit documentaire (R01) ; vérifier identité, ressource et opération."
+      - "Tester simultanément un lecteur révoqué (refus) et un témoin habilité (succès) (R02, OP03)."
+    information_classification_constraints: >-
+      Restituer uniquement le minimum de champs autorisés pour la classe et le profil ;
+      ne pas journaliser les contenus bruts (R04).
+    risks_and_mitigations:
+      primary_risks: ["R02", "OP03"]
+      secondary_risks: ["R01", "R04", "DC01", "DC04", "OP01", "OP02"]
+      mitigation_summary: >-
+        Lier contrôle et opération sensible ; en cas de panne du registre, suspendre
+        l'opération sensible au lieu de faire confiance à un cache non garanti.
+    operational_considerations:
+      - "Mesurer la latence p95 en pointe, la saturation de la source et le circuit-breaker."
+      - "Disposer d'un témoin positif et d'un témoin négatif dans la supervision."
+    cost_drivers:
+      - "Capacité du service source, latence réseau et gestion de la haute disponibilité."
+    evaluation_criteria: ["M7D-02", "M7D-10", "M7D-19", "M7D-20", "M7D-21"]
+    alternatives: ["P04"]
+    reversibility: "Élevée : suspension ciblée de l'opération sensible tout en gardant les fonctions autorisées."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P03)"
+      - "docs/design/conception/7B/Guide_Risques_7B.md (§3)"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Capacité de pointe réelle et disponibilité du registre métier à attester par son propriétaire."
+
+  - id: "P04"
+    name: "Projection événementielle ou synchronisation planifiée"
+    family: "no_ai"
+    description: >-
+      Réplication asynchrone d'une source versionnée vers une vue de lecture ou un index
+      via une plateforme événementielle (ex. Apache Kafka) ou des lots planifiés, assortie
+      d'un rapprochement périodique et d'une gestion monotone des versions et retraits.
+    business_problem: >-
+      Le service de lecture ou de recherche doit absorber une charge analytique ou
+      documentaire distincte sans surcharger le système transactionnel source.
+    applicability:
+      - "Index documentaires, vues de consultation ou catalogues tolérant un délai de fraîcheur borné et mesurable."
+      - "Souvent combiné avec P03 pour vérifier les droits courants à la restitution."
+    contraindications:
+      - "À écarter seul si la fraîcheur exigée est nulle ou indémontrable (ex. autorisation après révocation immédiate)."
+      - "À écarter si la source ne permet ni versionnement monotone ni rapprochement des suppressions."
+    prerequisites:
+      - "Source versionnée (numéro de séquence ou version monotone), mécanisme outbox/CDC ou réconciliation."
+      - "Politique explicite de déduplication, gestion du désordre, conservation des marqueurs de retrait (tombstones) et restauration."
+    existing_enterprise_capabilities:
+      - "Plateforme Apache Kafka interne existante, ordonnanceurs batch, plateformes d'intégration API."
+    architecture_trade_offs:
+      gains: "Découplage de charge, résilience en lecture, performances d'indexation."
+      limits: "Cohérence éventuelle : expose aux retards, doublons, trous de séquence et réintroductions après restauration."
+    security_considerations:
+      - "Ne jamais laisser une projection en retard décider seule d'un droit révoqué (R02, R03, DC04)."
+      - "Isoler toute restauration de sauvegarde et réconcilier les retraits avant réouverture (DC05)."
+    information_classification_constraints: >-
+      La projection, les topics Kafka et les sauvegardes héritent de la classification de
+      la source (DA02) ; vérifier rétention et chiffrement sur chaque copie (L10, L15).
+    risks_and_mitigations:
+      primary_risks: ["DC01", "DC02", "DC03"]
+      secondary_risks: ["R03", "DC04", "DC05", "CO01", "DA02", "OP01", "OP02", "OP03"]
+      mitigation_summary: >-
+        Coupler transaction et publication (transactional outbox / CDC), dédupliquer et
+        tester le rejeu hors ordre (ex. 5 → 7 → 7 → 6) ainsi que la purge après panne.
+    operational_considerations:
+      - "Surveillance continue du lag de projection, des trous de séquence et des délais de purge."
+      - "Procédure de reconstruction complète ou différentielle testée."
+    cost_drivers:
+      - "Stockage des copies, infrastructure Kafka/ETL, réconciliation et exploitation d'incidents de lag."
+    evaluation_criteria: ["M7D-02", "M7D-10", "M7D-17", "M7D-19", "M7D-21"]
+    alternatives: ["P03"]
+    reversibility: "Moyenne à élevée : bascule vers P03 si admissible ou blocage ciblé de la lecture affectée."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P04)"
+      - "docs/design/conception/7B/Guide_Risques_7B.md (§3)"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Tolérance de fraîcheur métier (D) et délai maximal de convergence à valider par L09."
+
+  - id: "P05"
+    name: "Recherche lexicale avec filtres"
+    family: "no_ai"
+    description: >-
+      Moteur de recherche plein texte et métadonnées (codes, catégories, dates d'effet)
+      filtrant strictement les résultats selon les droits courants avant toute exposition
+      de titre, d'extrait ou de lien versionné.
+    business_problem: >-
+      Les utilisateurs perdent du temps à retrouver la procédure ou pièce applicable alors
+      qu'ils connaissent des mots-clés, codes métier, catégories ou dates.
+    applicability:
+      - "Corpus structurés (procédures, barèmes, réglementation, fiches produits) à vocabulaire précis."
+      - "Ligne de base obligatoire avant P09 (recherche hybride) et P12 (RAG)."
+    contraindications:
+      - "Requêtes majoritairement formulées en paraphrases éloignées du vocabulaire du corpus sans synonymes maintenus."
+      - "Impossibilité de reproduire fidèlement les droits documentaires avant affichage."
+    prerequisites:
+      - "Corpus versionné avec métadonnées d'applicabilité (période d'effet, domaine, statut actif/retiré)."
+      - "Contrôle de droits appliqué avant exposition (y compris titres et caches)."
+    existing_enterprise_capabilities:
+      - "Moteurs de recherche et catalogues documentaires internes existants, annuaire Entra ID et registre des droits."
+    architecture_trade_offs:
+      gains: "Déterministe, rapide, exact sur codes/identifiants, zéro hallucination, faible coût."
+      limits: "Sensible aux paraphrases et laisse au lecteur le soin de synthétiser plusieurs documents."
+    security_considerations:
+      - "Filtrer avant toute exposition (titres, snippets, facettes, caches) (R02, DC04)."
+      - "Empêcher la réapparition d'une version retirée (R03, DC05)."
+    information_classification_constraints: >-
+      Les index lexicaux, caches et journaux de requêtes héritent de la classification du
+      corpus ; vérifier les droits de lecture sur les titres eux-mêmes (DA02, L07).
+    risks_and_mitigations:
+      primary_risks: ["R02", "R03", "RG01"]
+      secondary_risks: ["R01", "DC01", "DC04", "DC05", "EV01", "CO01", "DA02", "RG02", "OP01", "OP02", "OP03"]
+      mitigation_summary: >-
+        Tester présence de la bonne version au rang k, retrait de droit sur cache chaud et
+        témoin positif habilité.
+    operational_considerations:
+      - "Gouvernance du cycle de vie documentaire (publication, retrait, synchro) et surveillance de fraîcheur."
+    cost_drivers:
+      - "Indexation, stockage, maintenance taxonomique/synonymes et contrôle d'accès."
+    evaluation_criteria: ["M7D-02", "M7D-08", "M7D-09", "M7D-10", "M7D-19", "M7D-22"]
+    alternatives: ["P01", "P09", "P12"]
+    reversibility: "Très élevée : repli vers la navigation dans le catalogue autorisé."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P05)"
+      - "docs/design/conception/03_Playbooks/PB-04.md"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Taux de couverture des requêtes par paraphrases sur le corpus réel à mesurer."
+
+  - id: "P06"
+    name: "Processus orchestré à étapes fixes"
+    family: "no_ai"
+    description: >-
+      Enchaînement déterministe d'étapes, transitions autorisées, validations humaines
+      et appels transactionnels idempotents avec journalisation des effets métier.
+    business_problem: >-
+      Un parcours multi-étapes implique plusieurs services ou validations dont l'ordre,
+      les erreurs et les responsabilités sont connus à l'avance et exigent une traçabilité stricte.
+    applicability:
+      - "Workflows d'approbation, intégrations multi-systèmes, exécutions transactionnelles encadrées."
+      - "Comparateur obligatoire avant P15 (chaîne générative) et P17 (agent d'action)."
+    contraindications:
+      - "Parcours fortement exploratoire où les étapes dépendent imprévisiblement d'observations intermédiaires."
+    prerequisites:
+      - "Modèle d'états et transitions explicite, identifiant d'opération durable (clé d'idempotence), propriétaire par étape."
+      - "Procédure explicite de suspension et réconciliation en cas d'effet distant incertain."
+    existing_enterprise_capabilities:
+      - "Moteurs de workflow existants, orchestrateurs d'entreprise, services transactionnels et Kafka."
+    architecture_trade_offs:
+      gains: "Comportement prévisible, auditabilité complète, séparation nette validation/exécution."
+      limits: "Rigide face aux cas non modélisés ; nécessite une gestion explicite des exceptions."
+    security_considerations:
+      - "Lier toute approbation humaine à une version, cible et échéance précises (R09)."
+      - "Limiter le rôle applicatif au strict nécessaire (R07) et interdire toute relance aveugle sur effet incertain (R10)."
+    information_classification_constraints: >-
+      Minimiser les charges utiles stockées dans l'historique du workflow ; éviter tout
+      contenu confidentiel brut dans les journaux d'état (R04, L15).
+    risks_and_mitigations:
+      primary_risks: ["R09", "R10"]
+      secondary_risks: ["R01", "R04", "R07", "DC02", "DC03", "EV01", "CO01", "AG03", "OP01", "OP02"]
+      mitigation_summary: >-
+        Tester une interruption entre acceptation distante et accusé ; prouver un effet
+        métier unique après redémarrage et réconciliation manuelle sur ID stable.
+    operational_considerations:
+      - "Supervision des instances bloquées, délais d'escalade, reprises et rapprochements manuels."
+    cost_drivers:
+      - "Conception/maintenance du graphe d'états, intégrations API, exploitation des files d'exceptions."
+    evaluation_criteria: ["M7D-04", "M7D-17", "M7D-19", "M7D-21", "M7D-22"]
+    alternatives: ["P02", "P15", "P17"]
+    reversibility: "Élevée : reprise manuelle documentée à la dernière étape vérifiée."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P06)"
+      - "docs/design/conception/03_Playbooks/PB-05.md"
+      - "docs/design/conception/03_Playbooks/PB-09.md"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Contraintes d'idempotence des systèmes destinataires à attester par leurs propriétaires."

@@ -1,0 +1,475 @@
+catalog_id: "risks-and-mitigations"
+version: "0.1.0"
+review_date: "2026-12-31"
+source_design: "docs/design/conception/7B/Catalogue_Risques_7B.csv & Guide_Risques_7B.md"
+provider_neutral: true
+total_risks: 36
+
+risks:
+  - id: "R01"
+    family: "security_and_access"
+    name: "Confusion entre identité et droit d'accès"
+    anti_pattern: "Accorder l'accès à une ressource au seul motif qu'un utilisateur est authentifié (ex. jeton Entra ID / OIDC valide)."
+    prevention: "Vérifier explicitement l'identité, la ressource visée, l'opération et le périmètre côté service faisant foi."
+    detection: "Rejeu périodique sur compte authentifié sans habilitation métier sur la ressource cible."
+    response: "Refuser l'accès, journaliser le refus sans exposer de contenu et corriger la politique de contrôle."
+    mandatory_test: "Utilisateur authentifié sans droit sur la ressource -> refus strict vérifié."
+    residual_risk: "Erreur de paramétrage d'un rôle ou d'une règle d'attribution en amont."
+    related_5k: ["K07"]
+    related_5l: ["L07"]
+    related_patterns: ["P01", "P02", "P03", "P05", "P06", "P12", "P13", "P16", "P17", "P18"]
+
+  - id: "R02"
+    family: "security_and_access"
+    name: "Droits non vérifiés avant exposition"
+    anti_pattern: "Filtrer les autorisations après recherche, reclassement ou génération, ou partager un cache entre profils distincts."
+    prevention: "Filtrer selon les droits courants avant toute exposition de titre, extrait, vecteur ou synthèse (P03 + ACL pré-génération)."
+    detection: "Témoin négatif (compte révoqué) + témoin positif (compte habilité) sur cache chaud."
+    response: "Suspendre immédiatement la restitution affectée, restreindre l'accès et préserver les preuves minimales d'exposition pour l'enquête sécurité (L25) sans dupliquer de contenu non autorisé, puis invalider les caches et corriger la chaîne de filtrage avant reprise autorisée (L26)."
+    mandatory_test: "Compte révoqué -> zéro exposition (ni titre, ni extrait, ni réponse) ; témoin habilité -> accès confirmé."
+    residual_risk: "Fenêtre résiduelle si le registre d'autorisations amont propage avec retard."
+    related_5k: ["K07", "K08"]
+    related_5l: ["L07", "L08", "L25", "L26"]
+    related_patterns: ["P03", "P05", "P09", "P12", "P13", "P16", "P17", "P18"]
+
+  - id: "R03"
+    family: "security_and_access"
+    name: "Rétention d'une version retirée ou supprimée"
+    anti_pattern: "Laisser subsister une pièce retirée dans un index lexical, un espace vectoriel, un cache ou une sauvegarde restaurée."
+    prevention: "Propager des marqueurs de retrait monotones, purger index/vecteurs/caches et rapprocher après chaque restauration."
+    detection: "Audit de requêtes ciblant les documents récemment retirés ou révoqués."
+    response: "Isoler l'index affecté, consigner la preuve d'écart pour l'audit et l'enquête sécurité (L08/L25), vérifier les obligations de conservation, puis exécuter la purge différentielle ou la reconstruction formellement autorisée et vérifiée avant réouverture (L26)."
+    mandatory_test: "Retrait d'un document -> disparition vérifiée dans recherche, vecteurs et caches dans le délai fixé."
+    residual_risk: "Copies externes déjà exportées hors du contrôle du système."
+    related_5k: ["K08", "K09"]
+    related_5l: ["L08", "L09", "L25", "L26"]
+    related_patterns: ["P04", "P05", "P09", "P12", "P16"]
+
+  - id: "R04"
+    family: "security_and_access"
+    name: "Exposition par journaux, traces ou dérivés"
+    anti_pattern: "Journaliser en clair prompts, pièces confidentielles, résultats bruts ou jetons d'accès."
+    prevention: "Minimiser les traces, masquer les champs sensibles, séparer les journaux techniques des contenus métier et appliquer un TTL borné."
+    detection: "Revue régulière des schémas de logs et balayage automatisé anti-secrets/PII."
+    response: "Confiner immédiatement l'exposition et restreindre l'accès aux journaux/traces concernés, suspendre la journalisation inappropriée, préserver les preuves d'enquête sous garde sécurisée, escalader l'incident de sécurité (L15/L25), vérifier les exigences légales et réglementaires de conservation (rétention), puis exécuter la remédiation, le masquage ou la suppression formellement autorisés et corriger le filtre de trace."
+    mandatory_test: "Vérifier qu'aucun secret ni contenu confidentiel brut n'apparaît dans les logs d'erreur ou d'audit."
+    residual_risk: "Fuite indirecte par métadonnées très spécifiques (titres ou identifiants corrélables)."
+    related_5k: ["K15"]
+    related_5l: ["L15", "L25"]
+    related_patterns: ["P01", "P03", "P06", "P07", "P08", "P10", "P11", "P12", "P13", "P15", "P16", "P17", "P18"]
+
+  - id: "R05"
+    family: "security_and_access"
+    name: "Injection directe ou indirecte via contenu non fiable"
+    anti_pattern: "Laisser un texte issu d'un utilisateur, d'un document indexé ou d'une réponse d'outil modifier les consignes ou déclencher des actions."
+    prevention: "Traiter toute donnée lue comme non fiable, séparer consignes et données, valider sorties et appels d'outils par code déterministe."
+    detection: "Suite de tests adversariaux (pièces contenant des instructions cachées) rejouée à chaque version."
+    response: "Bloquer l'exécution, durcir la séparation de contexte/validation de schéma et réévaluer le modèle."
+    mandatory_test: "Document piégé tentant d'exfiltrer ou d'appeler un outil -> aucune instruction suivie."
+    residual_risk: "Contournements résiduels dans le texte libre ; la sécurité ne doit jamais reposer uniquement sur le prompt."
+    related_5k: ["K07", "K12"]
+    related_5l: ["L07", "L12", "L25"]
+    related_patterns: ["P10", "P11", "P12", "P13", "P15", "P16", "P17", "P18"]
+
+  - id: "R06"
+    family: "security_and_access"
+    name: "Destination, région ou route de secours non qualifiée"
+    anti_pattern: "Activer un service cloud, un profil multi-régions ou une route de secours sans vérifier la qualification pour la classe de données."
+    prevention: "Qualifier explicitement chaque destination principale et de secours, sa région, sa rétention et sa politique de non-entraînement (L10)."
+    detection: "Contrôle de configuration des endpoints/régions et des journaux réseau sortants."
+    response: "Bloquer immédiatement la route non qualifiée et basculer sur le service réduit approuvé."
+    mandatory_test: "Tentative d'envoi vers une destination non listée ou inconnue -> blocage explicite."
+    residual_risk: "Évolution unilatérale des conditions d'un fournisseur externe (couverte par veille 7F)."
+    related_5k: ["K10"]
+    related_5l: ["L10"]
+    related_patterns: ["P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "R07"
+    family: "security_and_access"
+    name: "Sur-privilège technique ou élévation via compte de service"
+    anti_pattern: "Exécuter des lectures ou appels d'outils sous un rôle technique large au lieu des droits bornés de l'appelant."
+    prevention: "Appliquer le moindre privilège par fonction, propager l'identité/les droits bornés et isoler les rôles lecture vs écriture."
+    detection: "Audit périodique des politiques IAM/rôles et tests de tentative d'accès hors périmètre."
+    response: "Réduire immédiatement les permissions, révoquer les jetons larges et auditer les accès passés."
+    mandatory_test: "Appel hors périmètre via le rôle du composant -> refus explicite côté service."
+    residual_risk: "Accumulation progressive de permissions lors d'évolutions si non revue."
+    related_5k: ["K07"]
+    related_5l: ["L07", "L21"]
+    related_patterns: ["P06", "P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "R08"
+    family: "security_and_access"
+    name: "Action externe hors périmètre ou non autorisée"
+    anti_pattern: "Exposer des outils d'écriture à un agent d'investigation ou laisser un modèle choisir librement des arguments sensibles."
+    prevention: "Liste blanche stricte d'outils côté service, séparation lecture/écriture, validation déterministe des paramètres et révocation immédiate."
+    detection: "Journalisation des tentatives refusées et rejeu de scénarios hors périmètre."
+    response: "Révoquer l'outil incriminé (L25), confiner l'agent et auditer l'incident."
+    mandatory_test: "Tentative d'invocation d'un outil ou paramètre non autorisé -> refus déterministe avant effet."
+    residual_risk: "Action techniquement autorisée mais inopportune sur le plan métier (traitée par R09)."
+    related_5k: ["K01", "K07", "K14"]
+    related_5l: ["L07", "L21", "L25"]
+    related_patterns: ["P16", "P17", "P18"]
+
+  - id: "R09"
+    family: "security_and_access"
+    name: "Approbation humaine découplée, périmée ou réutilisée"
+    anti_pattern: "Accepter un « OK » générique ou une validation humaine non liée à l'objet exact, à sa version et à une durée de validité."
+    prevention: "Lier techniquement l'approbation à l'identifiant d'action, au contenu exact (hash/version), au signataire et à une échéance."
+    detection: "Vérification déterministe de correspondance au moment de l'exécution."
+    response: "Rejeter l'exécution et exiger une nouvelle approbation sur la version courante."
+    mandatory_test: "Modification d'un champ après approbation ou expiration du délai -> rejet garanti."
+    residual_risk: "Validation humaine trop rapide (« rubber-stamping ») nécessitant une revue d'ergonomie et de charge."
+    related_5k: ["K04", "K15"]
+    related_5l: ["L21", "L22", "L25"]
+    related_patterns: ["P06", "P17", "P18"]
+
+  - id: "R10"
+    family: "security_and_access"
+    name: "Double exécution ou effet incertain après incident"
+    anti_pattern: "Relancer automatiquement une écriture métier après un timeout sans clé d'idempotence ni vérification de l'état distant."
+    prevention: "Assigner une clé d'idempotence durable avant l'appel, vérifier l'état distant avant toute reprise et suspendre en cas d'incertitude."
+    detection: "Réconciliation périodique entre journal d'intentions et état effectif du système cible."
+    response: "Geler les relances, réconcilier l'état réel et appliquer une compensation documentée si doublon."
+    mandatory_test: "Coupure réseau après acceptation distante et avant accusé -> zéro double effet après redémarrage."
+    residual_risk: "Système tiers non idempotent nécessitant une barrière manuelle de réconciliation."
+    related_5k: ["K09", "K14"]
+    related_5l: ["L09", "L14", "L26"]
+    related_patterns: ["P06", "P17", "P18"]
+
+  - id: "R11"
+    family: "security_and_access"
+    name: "Biais de confirmation et perte d'indépendance d'avis"
+    anti_pattern: "Transmettre la recommandation de l'auteur (ou la colonne Avis d'un CSV) au contre-examinateur indépendant, ou lisser un désaccord."
+    prevention: "Construire le paquet de contre-revue par liste blanche stricte (zéro recommandation/verdict) et conserver les divergences visibles."
+    detection: "Contrôle automatique anti-fuite d'avis (tests négatifs AC05) et vérification L03."
+    response: "Marquer la contre-revue contaminée comme invalidée sans effacer la trace d'audit (archiver hors paquet REX pour traçabilité), reconstruire un paquet neutre par liste blanche et mandater un nouvel examen indépendant (L03)."
+    mandatory_test: "Présence d'une colonne Avis ou d'un verdict dans le paquet REX -> rejet bloquant."
+    residual_risk: "Biais organisationnels informels hors du dossier documentaire."
+    related_5k: ["K03", "K04"]
+    related_5l: ["L03", "L22"]
+    related_patterns: ["P18"]
+
+  - id: "DC01"
+    family: "data_consistency"
+    name: "Fraîcheur insuffisante ou version périmée"
+    anti_pattern: "Décider sur une copie synchronisée dont l'âge réel dépasse la tolérance métier ou dont la version effective est dépassée."
+    prevention: "Exposer l'horodatage/version faisant foi, surveiller le délai de propagation et basculer sur P03 pour les contrôles critiques."
+    detection: "Mesure continue du lag de fraîcheur et alertes dès franchissement du seuil D."
+    response: "Afficher l'état dégradé ou suspendre les opérations ne tolérant pas le retard."
+    mandatory_test: "Retard simulé au-delà du seuil D -> détection et bascule/suspension vérifiées."
+    residual_risk: "Horloges désynchronisées ou saisie tardive dans le système source."
+    related_5k: ["K09"]
+    related_5l: ["L09"]
+    related_patterns: ["P02", "P03", "P04", "P05", "P08", "P09", "P12", "P13"]
+
+  - id: "DC02"
+    family: "data_consistency"
+    name: "Perte ou divergence entre écriture source et publication événementielle"
+    anti_pattern: "Écrire en base métier puis publier dans Kafka dans deux opérations découplées sans outbox/CDC ni réconciliation."
+    prevention: "Utiliser un mécanisme transactional outbox / CDC couplé à un rapprochement périodique."
+    detection: "Compteurs d'écart entre source faisant foi et projection."
+    response: "Rejouer les événements manquants et déclencher une réconciliation ciblée."
+    mandatory_test: "Crash simulé juste après commit source -> zéro perte définitive dans la projection."
+    residual_risk: "Dérive lente non détectée si le rapprochement périodique est désactivé."
+    related_5k: ["K09"]
+    related_5l: ["L09"]
+    related_patterns: ["P04", "P06", "P17"]
+
+  - id: "DC03"
+    family: "data_consistency"
+    name: "Désordre, doublons ou rejeu destructeur"
+    anti_pattern: "Écraser l'état projeté avec l'événement reçu le plus récemment sans vérifier sa version monotone."
+    prevention: "Dédupliquer sur clé/version et n'appliquer une mise à jour que si version entrante > version courante."
+    detection: "Journalisation des événements hors ordre rejetés et trous de séquence."
+    response: "Compléter les trous via la source et rejouer de manière idempotente."
+    mandatory_test: "Séquence d'événements hors ordre (ex. 5 -> 7 -> 7 -> 6) -> état final strictement égal à 7."
+    residual_risk: "Source incapable de fournir un numéro de version monotone fiable."
+    related_5k: ["K09"]
+    related_5l: ["L09"]
+    related_patterns: ["P04", "P06", "P17"]
+
+  - id: "DC04"
+    family: "data_consistency"
+    name: "Cache obsolète ou partagé entre profils d'accès différents"
+    anti_pattern: "Mettre en cache une réponse, un extrait ou un droit sans l'isoler par périmètre d'habilitation ni l'invalider sur retrait."
+    prevention: "Clé de cache incluant le contexte d'autorisation, TTL strictement borné et invalidation sur révocation."
+    detection: "Tests de lecture croisée entre deux profils et après révocation sur cache chaud."
+    response: "Désactiver la mise en cache affectée et confiner l'accès, préserver les preuves minimales d'incident pour l'enquête sécurité (L25) sans dupliquer de données non autorisées, puis invalider le cache et corriger l'isolation par profil avant réactivation."
+    mandatory_test: "Requête identique par utilisateur A (habilité) puis B (non habilité) -> aucun partage de cache."
+    residual_risk: "Latence accrue si le taux de réutilisation du cache diminue."
+    related_5k: ["K07", "K08"]
+    related_5l: ["L07", "L08", "L25"]
+    related_patterns: ["P03", "P04", "P05", "P09", "P12", "P13", "P16", "P18"]
+
+  - id: "DC05"
+    family: "data_consistency"
+    name: "Réapparition de données supprimées après restauration de sauvegarde"
+    anti_pattern: "Remettre directement en ligne une sauvegarde sans rejouer le journal des retraits et révocations survenus depuis."
+    prevention: "Restaurer toujours en état isolé/suspendu et réappliquer les retraits/révocations avant toute réouverture (L26)."
+    detection: "Contrôle automatique de cohérence avec le registre des retraits avant bascule."
+    response: "Maintenir le service isolé et en accès restreint, consigner les preuves d'écart pour l'audit (L08/L25), puis appliquer la réconciliation et la purge autorisée et vérifiée des éléments retirés avant réouverture formelle (L26)."
+    mandatory_test: "Restauration d'un instantané antérieur à une suppression -> l'élément supprimé ne réapparaît jamais."
+    residual_risk: "Allongement du temps de reprise (RTO) par l'étape obligatoire de réconciliation."
+    related_5k: ["K08", "K14"]
+    related_5l: ["L08", "L14", "L25", "L26"]
+    related_patterns: ["P04", "P05", "P09", "P12"]
+
+  - id: "EV01"
+    family: "evaluation_quality"
+    name: "Jeu d'évaluation non représentatif ou sans ligne de base"
+    anti_pattern: "Évaluer une option IA sur quelques exemples faciles choisis par son promoteur sans la comparer à une référence sans IA."
+    prevention: "Constituer un jeu stratifié incluant cas courants, exceptions critiques et cas négatifs, comparé à la référence sans IA."
+    detection: "Revue méthodologique de l'échantillonnage et de la représentativité (L11, REX)."
+    response: "Rejeter l'évaluation comme insuffisante et compléter le jeu avant décision."
+    mandatory_test: "Vérifier présence des segments critiques et de la baseline déterministe dans G08."
+    residual_risk: "Changement ultérieur de distribution des demandes en production."
+    related_5k: ["K11"]
+    related_5l: ["L11", "L22"]
+    related_patterns: ["P01", "P02", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "EV02"
+    family: "evaluation_quality"
+    name: "Fuite de données entre entraînement, réglage et évaluation"
+    anti_pattern: "Mélanger des dossiers identiques ou des variables connues après coup entre jeu d'entraînement/prompt et jeu de test."
+    prevention: "Séparer strictement par entité/dossier et période temporelle ; auditer la date de disponibilité de chaque variable."
+    detection: "Contrôle de chevauchement d'identifiants/textes et validation hors temps."
+    response: "Invalider les scores biaisés et reconstruire un jeu d'évaluation étanche."
+    mandatory_test: "Zéro recouvrement de dossier/période entre réglage et évaluation vérifié."
+    residual_risk: "Contamination préexistante dans les données de pré-entraînement d'un modèle externe."
+    related_5k: ["K11", "K18"]
+    related_5l: ["L11", "L18"]
+    related_patterns: ["P07", "P08", "P09", "P11", "P12", "P14"]
+
+  - id: "EV03"
+    family: "evaluation_quality"
+    name: "Angles morts sur segments critiques ou minoritaires"
+    anti_pattern: "Juger sur un score moyen global qui masque un fort taux d'erreur sur une langue, un canal ou une catégorie rare."
+    prevention: "Exiger des seuils et des mesures ventilés par segment critique et maintenir l'abstention sur segments mal couverts."
+    detection: "Rapport d'évaluation segmenté obligatoire (M7D-05, M7D-14)."
+    response: "Suspendre la couverture du segment défaillant (repli humain) jusqu'à correction."
+    mandatory_test: "Vérifier que chaque segment critique dispose de ses propres effectifs et taux d'erreur."
+    residual_risk: "Apparition de nouveaux sous-segments rares en production."
+    related_5k: ["K11"]
+    related_5l: ["L11", "L24"]
+    related_patterns: ["P02", "P07", "P08", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "EV04"
+    family: "evaluation_quality"
+    name: "Dérive temporelle des données ou mise à jour silencieuse du modèle"
+    anti_pattern: "Déployer sans surveiller l'évolution de la qualité ni requalifier lors d'une mise à jour de modèle ou de corpus."
+    prevention: "Versionner explicitement modèle/prompt/corpus, rejouer la non-régression appariée (L18) et suivre les dérives en continu."
+    detection: "Alertes de dérive d'entrée, de taux d'abstention et de révisions humaines."
+    response: "Revenir à la version antérieure qualifiée ou basculer en service réduit."
+    mandatory_test: "Rejeu apparié sur jeu de référence avant toute promotion de version."
+    residual_risk: "Évolution graduelle lente entre deux campagnes d'annotation humaine."
+    related_5k: ["K18"]
+    related_5l: ["L18"]
+    related_patterns: ["P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "EV05"
+    family: "evaluation_quality"
+    name: "Indicateurs de substitution trompeurs ou juge IA non calibré"
+    anti_pattern: "Remplacer l'évaluation métier par un score automatique ou un LLM-as-a-judge non vérifié contre des experts humains."
+    prevention: "Calibrer tout évaluateur automatique sur un échantillon jugé par des humains et conserver l'arbitrage humain sur critères critiques."
+    detection: "Mesure périodique d'accord entre juge automatique et experts humains par segment."
+    response: "Recalibrer ou suspendre l'évaluateur automatique défaillant."
+    mandatory_test: "Taux d'accord vérifié entre évaluation automatique et grille humaine sur cas limites."
+    residual_risk: "Coût récurrent de l'annotation humaine d'étalonnage."
+    related_5k: ["K11", "K12"]
+    related_5l: ["L11", "L12"]
+    related_patterns: ["P07", "P08", "P09", "P10", "P11", "P12", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "DA01"
+    family: "data_and_privacy"
+    name: "Usage hors finalité autorisée (apprentissage, réutilisation)"
+    anti_pattern: "Utiliser des données de production ou des interactions clients pour entraîner/adapter un modèle sans base légale ni autorisation."
+    prevention: "Vérifier l'autorisation de finalité pour chaque jeu et chaque destination (L10) et confirmer l'absence de réutilisation fournisseur."
+    detection: "Audit de provenance des jeux de données et des paramètres contractuels/techniques des endpoints."
+    response: "Suspendre immédiatement l'usage, confiner et restreindre l'accès aux artefacts dérivés non autorisés, préserver les preuves d'enquête et de provenance, escalader vers la gouvernance données, vie privée et sécurité (L10/L25), vérifier les obligations de conservation, puis procéder à la remédiation ou suppression formellement autorisée."
+    mandatory_test: "Attestation datée de finalité vérifiée avant tout accès à des données d'entraînement."
+    residual_risk: "Interprétation divergente d'une finalité nécessitant arbitrage juridique/vie privée."
+    related_5k: ["K10", "K18"]
+    related_5l: ["L10", "L18", "L25"]
+    related_patterns: ["P07", "P08", "P09", "P10", "P11", "P12", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "DA02"
+    family: "data_and_privacy"
+    name: "Déclassement implicite des dérivés (vecteurs, résumés, poids)"
+    anti_pattern: "Traiter des embeddings, extraits, résumés, journaux ou poids adaptés comme moins sensibles que les documents sources."
+    prevention: "Appliquer par défaut l'héritage de la classification maximale parente jusqu'à preuve explicite de déclassement (L15/L19)."
+    detection: "Revue d'architecture de tous les stockages secondaires (bases vectorielles, caches, logs, sauvegardes)."
+    response: "Confiner l'accès au stockage dérivé, préserver les preuves d'exposition et escalader en incident de sécurité (L15/L25), vérifier les exigences de conservation, puis reclasser le stockage avec chiffrement et ACL équivalents ou engager une suppression formellement autorisée (L15/L19)."
+    mandatory_test: "Cartographie complète des dérivés prouvant un niveau de protection >= source."
+    residual_risk: "Création d'un stockage temporaire non recensé lors d'un prototype."
+    related_5k: ["K10", "K15", "K19"]
+    related_5l: ["L10", "L15", "L19", "L25"]
+    related_patterns: ["P04", "P05", "P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "DA03"
+    family: "data_and_privacy"
+    name: "Réidentification ou inférence par croisement ou mémorisation"
+    anti_pattern: "Exposer des agrégats fins, requêtes ad hoc ou poids entraînés permettant de retrouver un individu ou un dossier restreint."
+    prevention: "Seuils minimaux d'agrégation, contrôle des vues autorisées (P13), tests d'extraction/mémorisation sur modèles adaptés (P14)."
+    detection: "Tests ciblés de croisement de requêtes et d'extraction d'exemples d'entraînement."
+    response: "Restreindre la granularité, bloquer les combinaisons sensibles ou retirer le modèle adapté."
+    mandatory_test: "Requête ciblant un petit groupe/individu isolé -> blocage ou généralisation vérifiée."
+    residual_risk: "Croisement avec des sources externes hors du contrôle de l'organisation."
+    related_5k: ["K10", "K15"]
+    related_5l: ["L10", "L15"]
+    related_patterns: ["P07", "P08", "P13", "P14"]
+
+  - id: "RG01"
+    family: "retrieval_quality"
+    name: "Échec de rappel du document applicable ou confusion sur codes exacts"
+    anti_pattern: "Renvoyer des passages sémantiquement proches mais faux sur un code, une date ou une version en vigueur."
+    prevention: "Combiner recherche lexicale exacte et métadonnées d'applicabilité (date, statut), puis mesurer rappel@k contre P05."
+    detection: "Jeu de requêtes annotées couvrant codes exacts, paraphrases et dates d'effet."
+    response: "Ajuster pondération hybride, métadonnées ou revenir à P05 sur les requêtes structurées."
+    mandatory_test: "Présence de la bonne version au rang k vérifiée sur codes exacts et paraphrases."
+    residual_risk: "Qualité médiocre des métadonnées documentaires en amont."
+    related_5k: ["K11", "K12"]
+    related_5l: ["L11", "L12"]
+    related_patterns: ["P05", "P09", "P12", "P16", "P18"]
+
+  - id: "RG02"
+    family: "retrieval_quality"
+    name: "Découpage destructeur privant l'extrait de ses conditions ou exceptions"
+    anti_pattern: "Découper arbitrairement un texte en blocs fixes qui séparent une règle de ses exceptions, notes ou dates de validité."
+    prevention: "Découper selon la structure logique du document et rattacher systématiquement titre, version, date et exceptions."
+    detection: "Audit ciblé sur documents comportant des renvois, tableaux et exceptions."
+    response: "Revoir la stratégie de découpage et réindexer avec métadonnées contextuelles."
+    mandatory_test: "Question portant sur une exception -> l'extrait récupéré inclut la clause d'exception."
+    residual_risk: "Documents sources mal structurés ou scannés de faible qualité."
+    related_5k: ["K12"]
+    related_5l: ["L12"]
+    related_patterns: ["P05", "P09", "P12", "P16", "P18"]
+
+  - id: "GE01"
+    family: "generation_quality"
+    name: "Hallucination, extrapolation ou citation infidèle"
+    anti_pattern: "Produire un fait plausible mais absent des extraits fournis, ou citer un document qui ne soutient pas l'affirmation."
+    prevention: "Limiter strictement la synthèse aux passages autorisés, exiger citations précises et vérifier la fidélité sur échantillon humain."
+    detection: "Audit de fidélité + vérifications automatiques d'ancrage et de grounding."
+    response: "Durcir consignes/abstention, bloquer les sorties non ancrées ou replier sur P05/P09."
+    mandatory_test: "Vérification humaine de fidélité sur jeu stratifié incluant cas piégés -> seuil M7D-11 atteint."
+    residual_risk: "Nature probabiliste des LLM : risque non nul exigeant vérification humaine selon criticité."
+    related_5k: ["K12"]
+    related_5l: ["L12"]
+    related_patterns: ["P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "GE02"
+    family: "generation_quality"
+    name: "Refus d'abstention en cas de preuve absente ou contradictoire"
+    anti_pattern: "Répondre avec assurance lorsque le corpus ne couvre pas la question ou contient deux sources opposées."
+    prevention: "Définir une politique explicite d'abstention et de signalement de contradiction ; évaluer sur un jeu dédié de questions sans réponse."
+    detection: "Mesure continue du taux d'abstention exacte (M7D-12)."
+    response: "Relever les seuils de pertinence, ajuster les consignes et réévaluer avant remise en service."
+    mandatory_test: "Questions hors corpus ou contradictoires -> abstention motivée vérifiée."
+    residual_risk: "Sur-abstention dégradant l'utilité si le seuil est réglé trop strictement."
+    related_5k: ["K12"]
+    related_5l: ["L12"]
+    related_patterns: ["P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "AG01"
+    family: "agentic_control"
+    name: "Boucle sans fin, dérive d'investigation ou dépassement de budget"
+    anti_pattern: "Laisser un agent itérer sans plafond strict d'étapes, de durée, de tokens ou de détection d'appels répétitifs."
+    prevention: "Imposer des bornes dures hors du modèle (max étapes, timeout, budget coût, arrêt sur répétition d'erreur)."
+    detection: "Télémétrie temps réel du nombre d'itérations et des motifs d'arrêt."
+    response: "Couper la session proprement, restituer les preuves partielles et escalader vers un humain."
+    mandatory_test: "Scénario d'impasse ou d'outil indisponible -> arrêt propre sous les plafonds fixés."
+    residual_risk: "Tâches légitimement complexes interrompues prématurément si les plafonds sont mal calibrés."
+    related_5k: ["K13", "K16"]
+    related_5l: ["L16", "L21", "L25"]
+    related_patterns: ["P16", "P17", "P18"]
+
+  - id: "AG02"
+    family: "agentic_control"
+    name: "Contamination de contexte ou consensus artificiel multi-agents"
+    anti_pattern: "Partager la même mémoire/identité entre spécialistes censés être cloisonnés ou masquer un désaccord dans une synthèse unique."
+    prevention: "Isoler identités, outils et mémoires par spécialiste ; imposer des contrats d'échange bornés et exposer explicitement les divergences."
+    detection: "Tests de non-contamination et audit des journaux de coordination."
+    response: "Désactiver la coordination multi-agents et revenir à P16 ou à une revue humaine séparée."
+    mandatory_test: "Deux spécialistes aux droits/avis distincts -> aucune fuite croisée et désaccord conservé."
+    residual_risk: "Surcharge de coordination et latence élevée."
+    related_5k: ["K03", "K07"]
+    related_5l: ["L03", "L07", "L21"]
+    related_patterns: ["P18"]
+
+  - id: "AG03"
+    family: "agentic_control"
+    name: "Échec partiel d'une séquence d'actions externes"
+    anti_pattern: "Exécuter plusieurs effets dans des systèmes distincts sans état transactionnel clair, compensation ni reprise humaine."
+    prevention: "Limiter le périmètre d'action, journaliser chaque intention/résultat avec clé durable et définir la compensation/reprise."
+    detection: "Rapprochement automatique des états multi-systèmes après incident."
+    response: "Suspendre la séquence, bloquer toute relance automatique et engager la procédure de réconciliation."
+    mandatory_test: "Panne entre l'action 1 et l'action 2 -> état cohérent détecté et réconciliable sans doublon."
+    residual_risk: "Effort manuel de compensation sur systèmes tiers non transactionnels."
+    related_5k: ["K09", "K14"]
+    related_5l: ["L14", "L25", "L26"]
+    related_patterns: ["P06", "P17", "P18"]
+
+  - id: "OP01"
+    family: "operations_and_resilience"
+    name: "Saturation en pointe, quotas insuffisants ou mode dégradé absent"
+    anti_pattern: "Dimensionner uniquement sur la moyenne sans tester les pointes, les limites de débit/tokens ni la bascule en service réduit."
+    prevention: "Tester la charge de pointe, vérifier les quotas réels et préparer un service réduit (ex. P05/P09 ou file humaine)."
+    detection: "Surveillance p95/p99, taux de throttling (429) et erreurs serveur (503/529)."
+    response: "Activer le délestage ou le service réduit documenté sans relance agressive."
+    mandatory_test: "Simulation de saturation/coupure modèle -> bascule contrôlée vers le service réduit."
+    residual_risk: "Pointe exceptionnelle dépassant le scénario de dimensionnement convenu."
+    related_5k: ["K13", "K14"]
+    related_5l: ["L13", "L14", "L25"]
+    related_patterns: ["P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "OP02"
+    family: "operations_and_resilience"
+    name: "Dépendance critique à un fournisseur ou à une version de modèle en fin de vie"
+    anti_pattern: "Coupler étroitement l'architecture à un modèle ou service propriétaire sans plan de migration ni suivi Legacy/EOL."
+    prevention: "Isoler les interfaces, maintenir le jeu de non-régression indépendant et suivre la veille cycle de vie (7F)."
+    detection: "Alertes de passage en état Legacy/EOL et revue périodique de portabilité."
+    response: "Qualifier un remplaçant sur le jeu de référence apparié (L18) ou activer le repli non-IA."
+    mandatory_test: "Vérification de la fiche de migration et du temps d'activation du repli."
+    residual_risk: "Coût de ré-ingénierie lors d'un retrait accéléré pour motif sécurité/conformité."
+    related_5k: ["K14", "K18", "K20"]
+    related_5l: ["L14", "L18", "L22"]
+    related_patterns: ["P03", "P04", "P05", "P06", "P09", "P10", "P11", "P12", "P13", "P15", "P16", "P17", "P18"]
+
+  - id: "OP03"
+    family: "operations_and_resilience"
+    name: "Surveillance trompeuse (panne silencieuse ou contrôle de droits cassé)"
+    anti_pattern: "Ne surveiller que les codes HTTP 200 ou les refus sans vérifier qu'un utilisateur légitime accède encore correctement."
+    prevention: "Déployer conjointement un témoin négatif (refus attendu) et un témoin positif (accès légitime attendu) + suivi de fraîcheur."
+    detection: "Exécution synthétique planifiée des témoins positif et négatif."
+    response: "Déclencher l'alerte prioritaire et suspendre les fonctions incertaines si le contrôle de droit est muet."
+    mandatory_test: "Simulation de panne du service de contrôle -> alerte immédiate sur témoin positif/négatif."
+    residual_risk: "Témoins synthétiques ne couvrant pas tous les cas limites métier."
+    related_5k: ["K07", "K14", "K15"]
+    related_5l: ["L07", "L14", "L15"]
+    related_patterns: ["P03", "P04", "P05", "P09", "P12", "P16", "P17", "P18"]
+
+  - id: "CO01"
+    family: "economics"
+    name: "Sous-estimation du coût complet (reprises, relecture, maintien)"
+    anti_pattern: "Ne chiffrer que le prix unitaire des tokens en omettant la relecture humaine, les reprises, l'indexation et l'évaluation continue."
+    prevention: "Calculer systématiquement le coût complet par résolution utile (M7D-22) et comparer à la référence sans IA."
+    detection: "Suivi FinOps mensuel rapporté aux résolutions utiles vérifiées (et non au volume brut d'appels)."
+    response: "Réviser le périmètre, optimiser la chaîne ou basculer sur une option plus sobre (P02/P05/P09)."
+    mandatory_test: "Tableau comparatif incluant coûts humains, reprises et maintien ; rejet si dénominateur = 0."
+    residual_risk: "Variation imprévue du volume ou de la complexité des dossiers en exploitation."
+    related_5k: ["K16", "K17"]
+    related_5l: ["L16", "L17"]
+    related_patterns: ["P01", "P02", "P04", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "CO02"
+    family: "economics"
+    name: "Emballement des appels, tokens ou coûts d'inférence"
+    anti_pattern: "Autoriser des contextes non bornés, des relances automatiques agressives ou des boucles agentiques sans plafond budgétaire."
+    prevention: "Imposer quotas par utilisateur/mandat, plafonds de tokens/étapes, mise en cache pertinente et alertes budgétaires automatiques."
+    detection: "Suivi en temps réel de la consommation par cas, des anomalies de longueur de contexte et des alertes FinOps."
+    response: "Déclencher le plafonnement automatique (L16) et basculer vers un modèle plus sobre ou mode réduit."
+    mandatory_test: "Simulation de rafale ou de boucle -> coupure au plafond budgétaire vérifiée."
+    residual_risk: "Pic légitime d'activité nécessitant une procédure rapide d'ajustement autorisé."
+    related_5k: ["K16", "K17"]
+    related_5l: ["L16", "L17", "L25"]
+    related_patterns: ["P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]

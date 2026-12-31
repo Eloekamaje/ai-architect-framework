@@ -1,0 +1,29 @@
+act_id,requirements_5k,decision_summary,synthetic_responsible_role,synthetic_accountable_authority,delegation_status,requires_explicit_human_act
+L01,K01,Confirmer objectif et perimetre du mandat,synthetic-architect,synthetic-sponsor,synthetic_exercise_only,true
+L02,K02,Autoriser la remise d une piece a un expert,synthetic-architect,synthetic-data-owner,synthetic_exercise_only,true
+L03,K03,Qualifier l independance de la contre-revue REX,synthetic-independent-reviewer,synthetic-review-chair,synthetic_exercise_only,true
+L04,K04,Valider la tracabilite du dossier presente,synthetic-rapporteur,synthetic-lead-architect,synthetic_exercise_only,true
+L05,K05,Accepter la reprise par un autre architecte,synthetic-incoming-architect,synthetic-mandate-owner,synthetic_exercise_only,true
+L06,K06,Autoriser ou retirer le partage d une lecon,synthetic-source-mandate-owner,synthetic-sharing-authority,synthetic_exercise_only,true
+L07,K07,Qualifier le controle de lecture par ressource,synthetic-identity-team,synthetic-access-authority,synthetic_exercise_only,true
+L08,K08,Statuer sur l effet d un retrait de droit,synthetic-security-team,synthetic-rights-owner,synthetic_exercise_only,true
+L09,K09,Confirmer la convergence apres retard,synthetic-integration-team,synthetic-registry-owner,synthetic_exercise_only,true
+L10,K10,Autoriser une destination de traitement determinee,synthetic-platform-team,synthetic-data-owner,synthetic_exercise_only,true
+L11,K11,Approuver les criteres d exactitude par segment,synthetic-eval-team,synthetic-business-owner,synthetic_exercise_only,true
+L12,K12,Qualifier fidelite et abstention,synthetic-eval-team,synthetic-domain-expert,synthetic_exercise_only,true
+L13,K13,Valider le profil de charge et la performance,synthetic-ops-team,synthetic-service-owner,synthetic_exercise_only,true
+L14,K14,Qualifier le service reduit et la reprise,synthetic-ops-team,synthetic-service-owner,synthetic_exercise_only,true
+L15,K15,Valider les traces admissibles et leur conservation,synthetic-security-team,synthetic-retention-owner,synthetic_exercise_only,true
+L16,K16,Fixer le budget de revue,synthetic-finops,synthetic-sponsor,synthetic_exercise_only,true
+L17,K17,Accepter le cout par resolution utile,synthetic-finops,synthetic-budget-owner,synthetic_exercise_only,true
+L18,K18,Qualifier une nouvelle version,synthetic-eval-team,synthetic-release-owner,synthetic_exercise_only,true
+L19,K19,Autoriser un resultat expurge vers l atelier,synthetic-rapporteur,synthetic-result-owner,synthetic_exercise_only,true
+L20,K20,Admettre la continuite manuelle de l atelier,synthetic-architect,synthetic-framework-owner,synthetic_exercise_only,true
+L21,K01 K02 K16,Accorder une delegation d investigation bornee,synthetic-architect,synthetic-mandate-owner,synthetic_exercise_only,true
+L22,K03 K04 K18,Trancher une decision d architecture,synthetic-architect,synthetic-architecture-authority,synthetic_exercise_only,true
+L23,K01 K04 K15,Statuer sur une derogation a un standard,synthetic-requester,synthetic-derogation-authority,synthetic_exercise_only,true
+L24,K04 K08 K10,Accepter un risque residuel identifie,synthetic-architect,synthetic-risk-authority,synthetic_exercise_only,true
+L25,K08 K14 K15,Coordonner la suspension et le confinement,synthetic-ops-team,synthetic-incident-commander,synthetic_exercise_only,true
+L26,K07 K08 K09 K10 K14,Autoriser la reprise d un parcours metier,synthetic-ops-team,synthetic-service-owner,synthetic_exercise_only,true
+L27,K03 K04 K05 K18 K20,Publier une revision du framework,synthetic-framework-maintainer,synthetic-method-owner,synthetic_exercise_only,true
+L28,K01 K10 K11 K14 K17,Autoriser un pilote sur un perimetre defini,synthetic-pilot-lead,synthetic-pilot-authority,synthetic_exercise_only,true

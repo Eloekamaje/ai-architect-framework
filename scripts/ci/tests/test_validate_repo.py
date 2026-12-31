@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+"""Negative and mutation-based regression tests for scripts/ci/validate_repo.py (R06 & R07).
+
+Every mutation operates strictly on an isolated temporary copy of the
+repository artifacts (`tempfile.TemporaryDirectory`) and never touches
+the working tree.
+"""
+
+from __future__ import annotations
+
+import copy
+import csv
+import json
+import pathlib
+import shutil
+import sys
+import tempfile
+import unittest
+
+import yaml
+
+CI_DIR = pathlib.Path(__file__).resolve().parents[1]
+REPO_ROOT = CI_DIR.parents[1]
+if str(CI_DIR) not in sys.path:
+    sys.path.insert(0, str(CI_DIR))
+
+import validate_repo  # noqa: E402
+
+
+def _make_temp_repo_copy() -> tuple[tempfile.TemporaryDirectory[str], pathlib.Path]:
+    tmpdir = tempfile.TemporaryDirectory(prefix="repo-validate-test-")
+    dst = pathlib.Path(tmpdir.name)
+    for rel in ("framework", "profiles", "providers", ".github", "scripts"):
+        shutil.copytree(REPO_ROOT / rel, dst / rel)
+    shutil.copytree(REPO_ROOT / "docs" / "architecture", dst / "docs" / "architecture")
+    for rel_file in ("README.md", "AGENTS.md", ".gitleaks.toml", ".gitignore"):
+        shutil.copy2(REPO_ROOT / rel_file, dst / rel_file)
+    return tmpdir, dst
+
+
+def _read_yaml(path: pathlib.Path) -> dict:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def _write_yaml(path: pathlib.Path, data: dict) -> None:
+    path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
+
+
+class TestProfileValidationR06(unittest.TestCase):
+    """Negative regression tests for strict synthetic profile validation (R06)."""
+
+    def setUp(self) -> None:
+        self._tmpdir, self.tmp_root = _make_temp_repo_copy()
+
+    def tearDown(self) -> None:
+        self._tmpdir.cleanup()
+
+    def _run(self) -> list[str]:
+        _, errors = validate_repo.run_validation(repo_root=self.tmp_root, base_ref=None)
+        return errors
+
+    def test_pristine_copy_passes(self) -> None:
+        self.assertEqual(self._run(), [])
+
+    def test_rejects_web_access_enabled_in_synthetic_manual(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-manual/profile.yaml"
+        data = _read_yaml(p)
+        data["execution_and_network_policy"]["web_access"]["status"] = "allowed"
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_POLICY_VIOLATION]" in e and "web_access" in e for e in errors), errors)
+
+    def test_rejects_unrestricted_inference_in_synthetic_agentic(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        data = _read_yaml(p)
+        data["execution_and_network_policy"]["approved_model_inference_destinations"]["status"] = "allowed"
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(
+            any("[PROFILE_POLICY_VIOLATION]" in e and "approved_model_inference_destinations" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_removal_of_mandatory_synthetic_manual_profile(self) -> None:
+        shutil.rmtree(self.tmp_root / "profiles/examples/synthetic-manual")
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_MANDATORY_PROFILE]" in e and "synthetic-manual" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_removal_of_mandatory_synthetic_agentic_profile(self) -> None:
+        shutil.rmtree(self.tmp_root / "profiles/examples/synthetic-agentic")
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_MANDATORY_PROFILE]" in e and "synthetic-agentic" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_profile_id_directory_mismatch(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-manual/profile.yaml"
+        data = _read_yaml(p)
+        data["profile_id"] = "wrong-profile-id"
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_ID_MISMATCH]" in e for e in errors), errors)
+
+    def test_rejects_non_synthetic_profile_kind(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        data = _read_yaml(p)
+        data["profile_kind"] = "enterprise"
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_KIND_INVALID]" in e for e in errors), errors)
+
+    def test_rejects_real_enterprise_data_permitted(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        data = _read_yaml(p)
+        data["data_constraints"]["real_enterprise_data_permitted"] = True
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_REAL_DATA_VIOLATION]" in e for e in errors), errors)
+
+    def test_rejects_non_synthetic_allowed_data_class(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-manual/profile.yaml"
+        data = _read_yaml(p)
+        data["data_constraints"]["allowed_data_classes"].append("real_internal")
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_NON_SYNTHETIC_CLASS]" in e for e in errors), errors)
+
+    def test_rejects_missing_policy_dimension(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-manual/profile.yaml"
+        data = _read_yaml(p)
+        del data["execution_and_network_policy"]["web_access"]
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_POLICY_INCOMPLETE]" in e for e in errors), errors)
+
+    def test_rejects_invalid_capability_enumeration(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-manual/profile.yaml"
+        data = _read_yaml(p)
+        data["enterprise_capability_constraints"]["ai_and_cloud_services"][0]["status"] = "maybe"
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_CAPABILITY_ENUM_INVALID]" in e for e in errors), errors)
+
+    def test_rejects_missing_model_pinning_in_synthetic_agentic(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        data = _read_yaml(p)
+        data["execution_and_network_policy"]["approved_model_inference_destinations"]["allowed_hosts"][0]["model_id_pin_required"] = False
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_MODEL_PIN_MISSING]" in e for e in errors), errors)
+
+    def test_rejects_wildcard_host_in_synthetic_agentic(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        data = _read_yaml(p)
+        data["execution_and_network_policy"]["approved_model_inference_destinations"]["allowed_hosts"][0]["host_id"] = "*"
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_HOST_WILDCARD]" in e for e in errors), errors)
+
+    def test_rejects_legacy_free_text_network_restriction_reproduced_case(self) -> None:
+        """R06.1 reproduced negative test: free-text network_restriction must be rejected."""
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        data = _read_yaml(p)
+        host = data["execution_and_network_policy"]["approved_model_inference_destinations"]["allowed_hosts"][0]
+        host["network_restriction"] = "Allow all outbound network traffic"
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_HOST_UNEXPECTED_FIELDS]" in e for e in errors), errors)
+
+    def test_rejects_permissive_host_network_mode_free_text_or_unknown(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        for bad_mode in ("Allow all outbound network traffic", "unrestricted", "allow_all", "offline", ""):
+            data = _read_yaml(p)
+            data["execution_and_network_policy"]["approved_model_inference_destinations"]["allowed_hosts"][0]["network_mode"] = bad_mode
+            _write_yaml(p, data)
+            errors = self._run()
+            self.assertTrue(
+                any("[PROFILE_HOST_NETWORK_MODE_INVALID]" in e for e in errors),
+                f"Expected rejection for host network_mode={bad_mode!r}, got {errors}",
+            )
+
+    def test_rejects_non_offline_network_mode_in_synthetic_manual(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-manual/profile.yaml"
+        for bad_mode in ("inference_only", "allow_all", "Allow all outbound network traffic"):
+            data = _read_yaml(p)
+            data["execution_and_network_policy"]["network_mode"] = bad_mode
+            _write_yaml(p, data)
+            errors = self._run()
+            self.assertTrue(
+                any("[PROFILE_NETWORK_MODE_INVALID]" in e for e in errors),
+                f"Expected rejection for synthetic-manual network_mode={bad_mode!r}, got {errors}",
+            )
+
+    def test_rejects_inconsistent_network_mode_in_synthetic_agentic(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        data = _read_yaml(p)
+        data["execution_and_network_policy"]["network_mode"] = "offline"
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_NETWORK_MODE_INVALID]" in e for e in errors), errors)
+        self.assertTrue(any("[PROFILE_CROSS_FIELD_CONFLICT]" in e for e in errors), errors)
+
+    def test_rejects_missing_or_permissive_pinned_inference_destinations(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        for bad_dests in ([], ["*"], ["https://*.example.invalid"], ["any"], ["Allow all outbound network traffic"]):
+            data = _read_yaml(p)
+            data["execution_and_network_policy"]["approved_model_inference_destinations"]["allowed_hosts"][0]["pinned_inference_destinations"] = bad_dests
+            _write_yaml(p, data)
+            errors = self._run()
+            self.assertTrue(
+                any("[PROFILE_PINNED_DESTINATIONS_INVALID]" in e for e in errors),
+                f"Expected rejection for pinned_inference_destinations={bad_dests!r}, got {errors}",
+            )
+
+    def test_informational_notes_are_not_parsed_normatively(self) -> None:
+        """Human-readable notes stay informational when machine-readable policy enums are valid."""
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        data = _read_yaml(p)
+        data["execution_and_network_policy"]["approved_model_inference_destinations"]["allowed_hosts"][0]["notes"] = (
+            "Informational prose only: static config validation is separate from runtime enforcement."
+        )
+        _write_yaml(p, data)
+        self.assertEqual(self._run(), [])
+
+    def test_rejects_cross_field_conflict_forbidden_inference_with_destinations(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-manual/profile.yaml"
+        data = _read_yaml(p)
+        data["execution_and_network_policy"]["approved_model_inference_destinations"]["destinations"] = [
+            "https://example.invalid/inference"
+        ]
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_CROSS_FIELD_CONFLICT]" in e for e in errors), errors)
+
+    def test_rejects_incomplete_authorities_csv(self) -> None:
+        auth_csv = self.tmp_root / "profiles/examples/synthetic-manual/authorities.csv"
+        with auth_csv.open("r", encoding="utf-8", newline="") as handle:
+            rows = list(csv.reader(handle))
+        with auth_csv.open("w", encoding="utf-8", newline="") as handle:
+            csv.writer(handle).writerows(rows[:-1])
+        errors = self._run()
+        self.assertTrue(any("[PROFILE_ACTS_INCOMPLETE]" in e for e in errors), errors)
+
+
+class TestKnowledgeIntegrityR07(unittest.TestCase):
+    """Mutation-based negative tests for deterministic knowledge integrity (R07)."""
+
+    def setUp(self) -> None:
+        self._tmpdir, self.tmp_root = _make_temp_repo_copy()
+
+    def tearDown(self) -> None:
+        self._tmpdir.cleanup()
+
+    def _run(self) -> list[str]:
+        _, errors = validate_repo.run_validation(repo_root=self.tmp_root, base_ref=None)
+        return errors
+
+    def test_rejects_invalid_risk_ref_in_pattern_risk_matrix(self) -> None:
+        p = self.tmp_root / "framework/catalogs/risks-and-mitigations/pattern-risk-matrix.yaml"
+        data = _read_yaml(p)
+        data["mappings"][0]["primary_risks"].append("R99")
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[MATRIX_UNKNOWN_RISK]" in e and "R99" in e for e in errors), errors)
+
+    def test_rejects_duplicate_pattern_id(self) -> None:
+        p = self.tmp_root / "framework/catalogs/architecture-patterns/deterministic-and-integration.yaml"
+        data = _read_yaml(p)
+        data["patterns"].append(copy.deepcopy(data["patterns"][0]))
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[DUPLICATE_PATTERN_ID]" in e for e in errors), errors)
+
+    def test_rejects_invalid_risk_ref_in_pattern_catalog(self) -> None:
+        p = self.tmp_root / "framework/catalogs/architecture-patterns/deterministic-and-integration.yaml"
+        data = _read_yaml(p)
+        data["patterns"][0]["risks_and_mitigations"]["primary_risks"].append("ZZ99")
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PATTERN_UNKNOWN_RISK]" in e and "ZZ99" in e for e in errors), errors)
+
+    def test_rejects_primary_secondary_risk_overlap(self) -> None:
+        p = self.tmp_root / "framework/catalogs/architecture-patterns/deterministic-and-integration.yaml"
+        data = _read_yaml(p)
+        overlap_risk = data["patterns"][0]["risks_and_mitigations"]["primary_risks"][0]
+        data["patterns"][0]["risks_and_mitigations"]["secondary_risks"].append(overlap_risk)
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[PATTERN_RISK_OVERLAP]" in e for e in errors), errors)
+
+    def test_rejects_bidirectional_mismatch_in_risks_yaml(self) -> None:
+        p = self.tmp_root / "framework/catalogs/risks-and-mitigations/risks.yaml"
+        data = _read_yaml(p)
+        data["risks"][0]["related_patterns"].pop()
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[BIDIRECTIONAL_MISMATCH_PAT_ONLY]" in e for e in errors), errors)
+
+    def test_rejects_matrix_catalog_primary_secondary_drift(self) -> None:
+        p = self.tmp_root / "framework/catalogs/risks-and-mitigations/pattern-risk-matrix.yaml"
+        data = _read_yaml(p)
+        moved = data["mappings"][0]["primary_risks"].pop()
+        data["mappings"][0]["secondary_risks"].append(moved)
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[MATRIX_CATALOG_PRIMARY_MISMATCH]" in e for e in errors), errors)
+
+    def test_rejects_incomplete_architecture_index(self) -> None:
+        p = self.tmp_root / "framework/catalogs/architecture-patterns/index.yaml"
+        data = _read_yaml(p)
+        data["routing_table"].pop()
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[ARCH_INDEX_INCOMPLETE]" in e for e in errors), errors)
+
+    def test_rejects_unknown_authority_reference(self) -> None:
+        p = self.tmp_root / "framework/catalogs/evaluation-criteria/criteria.yaml"
+        data = _read_yaml(p)
+        data["criteria"][0]["related_acts"].append("L99")
+        _write_yaml(p, data)
+        errors = self._run()
+        self.assertTrue(any("[CRITERION_UNKNOWN_ACT]" in e and "L99" in e for e in errors), errors)
+
+    def test_rejects_broken_manifest_file_reference(self) -> None:
+        p = self.tmp_root / "framework/manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["catalogs"]["evaluation_criteria"]["path"] = "framework/catalogs/missing.yaml"
+        p.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        errors = self._run()
+        self.assertTrue(any("[MANIFEST_BROKEN_REF]" in e for e in errors), errors)
+
+    def test_rejects_provider_neutrality_violation(self) -> None:
+        p = self.tmp_root / "framework/catalogs/architecture-patterns/generative-and-adaptation.yaml"
+        text = p.read_text(encoding="utf-8") + "\n# accidental mention of Amazon Bedrock\n"
+        p.write_text(text, encoding="utf-8")
+        errors = self._run()
+        self.assertTrue(any("[PROVIDER_NEUTRALITY_VIOLATION]" in e for e in errors), errors)
+
+    def test_supports_extensible_catalog_growth_without_hardcoded_counts(self) -> None:
+        """Adding a consistent P19 pattern must pass (proves zero hardcoded 18/36 limit)."""
+        pat_file = self.tmp_root / "framework/catalogs/architecture-patterns/deterministic-and-integration.yaml"
+        pat_data = _read_yaml(pat_file)
+        p19 = copy.deepcopy(pat_data["patterns"][0])
+        p19["id"] = "P19"
+        p19["name"] = "Pattern synthétique d'extension"
+        p19["risks_and_mitigations"]["primary_risks"] = ["R01"]
+        p19["risks_and_mitigations"]["secondary_risks"] = []
+        pat_data["patterns"].append(p19)
+        _write_yaml(pat_file, pat_data)
+
+        idx_file = self.tmp_root / "framework/catalogs/architecture-patterns/index.yaml"
+        idx_data = _read_yaml(idx_file)
+        idx_data["routing_table"].append(
+            {
+                "id": "P19",
+                "name": "Pattern synthétique d'extension",
+                "family": p19["family"],
+                "trigger_question": "Test d'extensibilité ?",
+                "baseline_comparator": "P01",
+                "module": "deterministic-and-integration.yaml",
+            }
+        )
+        _write_yaml(idx_file, idx_data)
+
+        mat_file = self.tmp_root / "framework/catalogs/risks-and-mitigations/pattern-risk-matrix.yaml"
+        mat_data = _read_yaml(mat_file)
+        mat_data["mappings"].append(
+            {
+                "pattern_id": "P19",
+                "pattern_name": "Pattern synthétique d'extension",
+                "primary_risks": ["R01"],
+                "secondary_risks": [],
+                "starting_question": "Test d'extensibilité ?",
+            }
+        )
+        _write_yaml(mat_file, mat_data)
+
+        risk_file = self.tmp_root / "framework/catalogs/risks-and-mitigations/risks.yaml"
+        risk_data = _read_yaml(risk_file)
+        for r in risk_data["risks"]:
+            if r["id"] == "R01":
+                r["related_patterns"].append("P19")
+        _write_yaml(risk_file, risk_data)
+
+        mf_file = self.tmp_root / "framework/manifest.json"
+        mf_data = json.loads(mf_file.read_text(encoding="utf-8"))
+        mf_data["catalogs"]["architecture_patterns"]["item_count"] = len(idx_data["routing_table"])
+        mf_file.write_text(json.dumps(mf_data, indent=2), encoding="utf-8")
+
+        errors = self._run()
+        self.assertEqual(errors, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

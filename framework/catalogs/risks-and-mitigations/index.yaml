@@ -1,0 +1,54 @@
+catalog_id: "risks-and-mitigations-index"
+version: "0.1.0"
+review_date: "2026-12-31"
+source_design: "docs/design/conception/7B/Guide_Risques_7B.md, Catalogue_Risques_7B.csv & Risques_par_architecture_7B.csv"
+provider_neutral: true
+total_risks: 36
+
+progressive_loading_rule: >-
+  Consulter d'abord pattern-risk-matrix.yaml pour identifier les risques prioritaires
+  et complémentaires des seuls patterns 7A envisagés, puis lire les fiches détaillées
+  correspondantes dans risks.yaml. Ne charger l'ensemble de risks.yaml que lors d'une
+  revue de sécurité ou d'architecture complète.
+
+risk_families:
+  - code_prefix: "R"
+    count: 11
+    ids: ["R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09", "R10", "R11"]
+    domain: "Sécurité, droits, confidentialité, injection, destinations, actions et indépendance d'avis"
+  - code_prefix: "DC"
+    count: 5
+    ids: ["DC01", "DC02", "DC03", "DC04", "DC05"]
+    domain: "Données, fraîcheur, désordre/rejeu, caches et restaurations"
+  - code_prefix: "EV"
+    count: 5
+    ids: ["EV01", "EV02", "EV03", "EV04", "EV05"]
+    domain: "Évaluation, biais d'échantillon, segments rares, dérive et métriques trompeuses"
+  - code_prefix: "DA"
+    count: 3
+    ids: ["DA01", "DA02", "DA03"]
+    domain: "Finalité d'apprentissage, classification des dérivés et réidentification"
+  - code_prefix: "RG"
+    count: 2
+    ids: ["RG01", "RG02"]
+    domain: "Recherche, rappel de la bonne version et découpage contextuel"
+  - code_prefix: "GE"
+    count: 2
+    ids: ["GE01", "GE02"]
+    domain: "Génération, fidélité aux sources et abstention"
+  - code_prefix: "AG"
+    count: 3
+    ids: ["AG01", "AG02", "AG03"]
+    domain: "Agents : boucles/coût, cloisonnement multi-agents et effets externes partiels"
+  - code_prefix: "OP"
+    count: 3
+    ids: ["OP01", "OP02", "OP03"]
+    domain: "Exploitation : charge/dégradation, dépendance fournisseur et surveillance trompeuse"
+  - code_prefix: "CO"
+    count: 2
+    ids: ["CO01", "CO02"]
+    domain: "Coût complet réel et dérive d'usage/tokens"
+
+modules:
+  pattern_matrix: "pattern-risk-matrix.yaml"
+  detailed_register: "risks.yaml"

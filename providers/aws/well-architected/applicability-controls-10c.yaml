@@ -1,0 +1,130 @@
+module_id: "aws-applicability-controls-10c"
+provider: "aws"
+version: "0.1.0"
+verified_at: "2026-12-31"
+source_design: "docs/design/conception/10/Controles_AWS_10C.csv"
+default_status: "to_be_qualified_per_workload"
+f10_reserve: >-
+  Ces 17 contrôles traduisent les exigences de gouvernance locale en vérifications
+  concrètes sur cible AWS. Leur satisfaction n'est jamais présumée par la documentation
+  publique : chaque contrôle exige une preuve datée sur le compte et la charge visés.
+
+controls:
+  - id: "C10-01"
+    domain: "Ségrégation de comptes et frontières"
+    wa_groups: ["FND02", "SEC01", "SEC02"]
+    local_acts: ["L07", "L10"]
+    verification_objective: "Vérifier l'isolement des environnements (bac à sable, pilote, production), les SCP, les rôles dédiés et l'absence de partage de comptes ou d'identifiants."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-02"
+    domain: "Stockage, chiffrement et restauration isolée"
+    wa_groups: ["SEC08", "REL09"]
+    local_acts: ["L10", "L14", "L26"]
+    verification_objective: "Vérifier chiffrement au repos/en transit (KMS CMK si requis), rétention et restauration toujours isolée avec réconciliation des retraits avant réouverture (DC05)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-03"
+    domain: "Traçabilité minimale et auditabilité"
+    wa_groups: ["SEC04", "OPS08", "GENOPS04"]
+    local_acts: ["L15"]
+    verification_objective: "Vérifier CloudTrail/CloudWatch/logs d'invocation sans fuite de contenu brut confidentiel ni de secrets (R04, DA02) avec rétention conforme."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-04"
+    domain: "Traitement des contenus récupérés non fiables"
+    wa_groups: ["GENSEC03", "AGENTSEC04"]
+    local_acts: ["L07", "L12"]
+    verification_objective: "Vérifier que tout document ou sortie d'outil récupéré est traité comme donnée non fiable et ne peut déclencher aucune instruction ni appel d'outil non validé (R05)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-05"
+    domain: "Provenance des données, corpus et versions"
+    wa_groups: ["GENOPS02", "GENSEC01"]
+    local_acts: ["L02", "L10", "L18"]
+    verification_objective: "Tracer source, version, date d'effet et autorisation de finalité pour chaque corpus, index vectoriel, prompt et modèle (DA01, EV02)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-06"
+    domain: "Interruption distribuée, idempotence et reprise"
+    wa_groups: ["REL11", "AGENTREL03"]
+    local_acts: ["L09", "L14", "L26"]
+    verification_objective: "Vérifier la clé d'idempotence durable et la réconciliation sans double effet après coupure entre appel distant et accusé (R10, AG03)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-07"
+    domain: "Révocation rapide des outils agentiques et arrêt d'urgence"
+    wa_groups: ["AGENTSEC02", "AGENTREL05"]
+    local_acts: ["L21", "L25"]
+    verification_objective: "Démontrer qu'un outil ou un agent peut être révoqué/suspendu en urgence indépendamment du modèle (kill-switch et révocation d'accès effectifs)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-08"
+    domain: "Détection de boucles et plafonds d'exécution"
+    wa_groups: ["AGENTREL02", "AGENTCOST02"]
+    local_acts: ["L16", "L21"]
+    verification_objective: "Vérifier les plafonds durs d'étapes, de temps, d'appels d'outils et de budget hors du modèle, avec arrêt propre sur boucle ou impasse (AG01, CO02)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-09"
+    domain: "Propagation effective des suppressions et révocations"
+    wa_groups: ["GENSEC02", "REL09"]
+    local_acts: ["L08", "L09"]
+    verification_objective: "Vérifier la disparition des documents/droits retirés dans S3, OpenSearch, Bedrock Knowledge Bases, mémoires AgentCore et caches dans le délai cible (R02, R03, DC04)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-10"
+    domain: "Identité d'appelant et intégrité des messages inter-composants"
+    wa_groups: ["SEC02", "AGENTSEC01", "AGENTSEC05"]
+    local_acts: ["L07", "L21"]
+    verification_objective: "Vérifier la propagation bornée de l'identité utilisateur (sans élévation via rôle de service) et l'intégrité des contrats échangés entre agents/services (R01, R07, AG02)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-11"
+    domain: "État suspendu obligatoire après restauration"
+    wa_groups: ["REL09", "REL13"]
+    local_acts: ["L14", "L26"]
+    verification_objective: "Garantir qu'un environnement restauré depuis snapshot démarre en mode isolé/suspendu jusqu'à réapplication des retraits et acte explicite L26 (DC05)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-12"
+    domain: "Conservation des avis divergents et indépendance"
+    wa_groups: ["AGENTOPS05", "AGENTREL06"]
+    local_acts: ["L03", "L22"]
+    verification_objective: "Vérifier qu'un désaccord entre spécialistes ou contre-revue n'est jamais écrasé par un consensus artificiel et remonte intact à l'arbitrage humain (R11, AG02)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-13"
+    domain: "Plafonds de ressources, quotas et protection anti-emballement"
+    wa_groups: ["REL05", "COST03", "GENREL01", "GENCOST03"]
+    local_acts: ["L13", "L16", "L17"]
+    verification_objective: "Vérifier quotas réels par modèle/région/mode d'appel, burndown tokens, budgets AWS et alertes de dérive (OP01, CO02)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-14"
+    domain: "Résidence des données, régions et routes de secours"
+    wa_groups: ["SEC08", "GENSEC05", "GENREL03"]
+    local_acts: ["L10"]
+    verification_objective: "Vérifier la région principale, les régions exactes d'un profil cross-Region (notamment réserve Canada) et l'interdiction de routage global non autorisé (R06)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-15"
+    domain: "Qualification des versions de modèles, prompts et outils"
+    wa_groups: ["GENOPS01", "GENOPS03", "AGENTOPS03"]
+    local_acts: ["L18"]
+    verification_objective: "Imposer épinglage explicite de version et test de non-régression apparié avant toute promotion ou remplacement de modèle Legacy/EOL (EV04, OP02)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-16"
+    domain: "Témoins positifs et négatifs en observabilité"
+    wa_groups: ["OPS08", "GENOPS04", "AGENTOPS04"]
+    local_acts: ["L14", "L15"]
+    verification_objective: "Vérifier la surveillance conjointe d'un refus attendu (compte révoqué) et d'un accès légitime (témoin habilité) pour détecter les pannes silencieuses (OP03)."
+    status: "to_be_qualified_per_workload"
+
+  - id: "C10-17"
+    domain: "Reprise humaine et continuité hors IA"
+    wa_groups: ["REL12", "AGENTOPS06", "AGENTREL07"]
+    local_acts: ["L14", "L20", "L26"]
+    verification_objective: "Démontrer qu'en cas d'indisponibilité Bedrock/AgentCore, le parcours bascule proprement vers le service réduit (P05/P09 ou traitement humain) sans perte de dossier (OP01, OP02)."
+    status: "to_be_qualified_per_workload"

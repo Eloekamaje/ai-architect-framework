@@ -1,0 +1,81 @@
+name: Static Repository Validation (MVP-0A)
+
+on:
+  pull_request:
+    branches: [main, "docs/**", "feat/**"]
+  push:
+    branches: [main, "feat/**", "docs/**"]
+
+permissions:
+  contents: read
+
+env:
+  # Official agentskills/agentskills repository commit (2026-11-04, Apache-2.0).
+  # Pinned directly from the official source repository instead of the unofficial
+  # third-party PyPI `skills-ref` package (agentskills/agentskills#114, #355).
+  SKILLS_REF_PINNED_SPEC: "git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref"
+
+jobs:
+  static-hygiene:
+    name: Static Hygiene, Profiles (R06), Knowledge Integrity (R07) & Frozen Design
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML (only dependency needed for static-hygiene)
+        run: python3 -m pip install --no-cache-dir "PyYAML==6.0.3"
+
+      - name: Run static repository & knowledge integrity validator
+        run: |
+          BASE_REF="origin/main"
+          if ! git rev-parse --verify "$BASE_REF" >/dev/null 2>&1; then
+            BASE_REF="HEAD~1"
+          fi
+          python3 scripts/ci/validate_repo.py --base-ref "$BASE_REF"
+
+      - name: Run profile (R06) and knowledge integrity (R07) negative regression tests
+        run: python3 -m unittest scripts/ci/tests/test_validate_repo.py -v
+
+  validate-agent-skills:
+    name: Dedicated Agent Skills Validation & Regression Tests (R03 / R05)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned official skills-ref validator
+        run: python3 -m pip install --no-cache-dir "$SKILLS_REF_PINNED_SPEC"
+
+      - name: Validate repository Agent Skills individually (handles 0 skills in A1 cleanly)
+        run: python3 scripts/ci/validate_skills.py --skills-dir framework/skills
+
+      - name: Run Agent Skills CI regression tests against temporary synthetic fixtures (R05)
+        run: python3 -m unittest scripts/ci/tests/test_validate_skills.py -v
+
+  secret-detection:
+    name: Secret Detection (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml

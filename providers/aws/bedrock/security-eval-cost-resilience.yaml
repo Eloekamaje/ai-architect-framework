@@ -1,0 +1,93 @@
+module_id: "aws-bedrock-security-eval-cost-resilience"
+provider: "aws"
+version: "0.1.0"
+verified_at: "2026-12-31"
+authoritative_urls:
+  - "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html"
+  - "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-limited-model-selection.html"
+  - "https://docs.aws.amazon.com/bedrock/latest/userguide/quotas-runtime.html"
+  - "https://docs.aws.amazon.com/bedrock/latest/userguide/scaling-throughput-best-practices.html"
+  - "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
+  - "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-runtime-metrics.html"
+  - "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-observability.html"
+  - "https://docs.aws.amazon.com/prescriptive-guidance/latest/gen-ai-inference-architecture-and-best-practices-on-aws/amazon-bedrock.html"
+f10_reserve: "Tous les points ci-dessous reflètent la documentation publique AWS vérifiée le 2026-12-31 ; les valeurs réelles de compte (quotas, SCP, PrivateLink, KMS, tarifs) restent à vérifier dans le compte cible."
+
+security_and_governance:
+  iam_and_network:
+    - "IAM/SCP autorise l'appel API AWS ; il ne remplace jamais l'autorisation métier par document ou par opération (R01, R02)."
+    - "Privilégier AWS PrivateLink (VPC endpoints) et clés KMS gérées par le client (CMK) selon la classification (L10, C10-02)."
+    - "Configurer la journalisation d'invocation avec minimisation/masquage et rétention bornée (R04, L15, C10-03)."
+  cross_region_and_data_residency:
+    verified_facts:
+      - "Amazon Bedrock distingue les profils d'inférence **géographiques** (ex. zone géographique dédiée) et **globaux** (routage mondial)."
+      - "Les profils d'inférence **Canada (`ca-central-1`, `ca-west-1`)** sont explicitement répertoriés par AWS dans les **profils à sélection limitée de modèles** (`inference-profiles-limited-model-selection.html`) : catalogue plus restreint, disponibilité différée des nouveaux modèles et délais d'ajustement de quotas potentiellement plus longs."
+    architectural_rules:
+      - "Interdire tout profil Global sur données soumises à exigence de résidence nationale (L10, R06, C10-14)."
+      - "Toujours documenter la région d'entrée ET toutes les régions cibles possibles d'un profil cross-Region dans la fiche de destination L10."
+  bedrock_guardrails:
+    verified_facts:
+      - "6 familles de filtres configurables en entrée et/ou sortie : (1) Content Filters (Classic / Standard couvrant aussi le code), (2) Denied Topics, (3) Word Filters, (4) Sensitive Information Filters (PII + regex personnalisées), (5) Contextual Grounding Checks (détection d'hallucinations RAG), (6) Automated Reasoning Checks (validation logique)."
+      - "Invocable en ligne lors de l'inférence ou de façon autonome via l'API `ApplyGuardrail` (y compris devant un modèle hors Bedrock)."
+    critical_caveats:
+      - "La détection de renseignements personnels (PII) dans Sensitive Information Filters est **probabiliste** : elle ne remplace jamais un contrôle déterministe de classification/masquage en amont (R04, DA02)."
+      - "Les taux d'efficacité marketing cités par AWS sont des repères génériques ; toujours mesurer les faux positifs et faux négatifs sur le jeu de test du mandat (L11, L12)."
+
+evaluation_and_observability:
+  cloudwatch_runtime_metrics:
+    namespace: "AWS/Bedrock"
+    endpoint_note: "Distinction explicite entre les métriques `bedrock-runtime.region.amazonaws.com` et `bedrock-mantle.region.api.aws`."
+    key_metrics:
+      - name: "Invocations"
+        caveat: "Inclut les requêtes acceptées ayant échoué ensuite (client/serveur) ; n'inclut pas les requêtes throttlées ni rejetées en validation d'entrée."
+      - name: "InvocationLatency"
+        caveat: "Toujours corréler avec les tokens/seconde en sortie (OTPS) pour séparer latence service vs longueur de réponse."
+      - name: "InvocationClientErrors"
+        caveat: "Inclut les rejets pour dépassement de quota de service (qui ne sont PAS comptés dans `InvocationThrottles`) !"
+      - name: "InvocationServerErrors"
+        caveat: "Erreurs serveur AWS (ex. 5xx)."
+      - name: "InvocationThrottles"
+        caveat: "Requêtes throttlées (429), comptées séparément des erreurs client et serveur."
+  cloudwatch_kb_metrics:
+    namespace: "AWS/Bedrock/KnowledgeBases"
+    key_metrics: ["Invocations", "ClientErrors", "ServerErrors", "Throttles"]
+  evaluation_discipline:
+    - "Séparer systématiquement métriques de recherche (`Retrieve`) et métriques de génération (`Converse` / `InvokeModel`)."
+    - "Calibrer tout évaluateur automatique (ex. Bedrock Model Evaluation / LLM-as-a-judge) contre des experts humains et conserver l'arbitrage humain sur critères critiques (EV05, L11, L12)."
+    - "Déployer conjointement témoin positif (utilisateur habilité) et témoin négatif (utilisateur révoqué) (OP03, C10-16)."
+
+cost_optimization:
+  invocation_modes:
+    - mode: "On-Demand"
+      guidance: "Défaut pour volumes variables ou pilotes ; quotas généralement non ajustables."
+    - mode: "Cross-Region Inference Profile"
+      guidance: "Améliore la résilience de débit entre régions d'une zone autorisée ; **ne supporte pas Provisioned Throughput**."
+    - mode: "Provisioned Throughput"
+      guidance: "À envisager uniquement sur charge stable prévisible justifiant l'engagement ; non compatible avec les profils d'inférence cross-Region."
+    - mode: "Batch Inference"
+      guidance: "Pertinent pour traitements asynchrones volumineux tolérant la latence."
+  prompt_caching:
+    source_url: "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
+    types:
+      - name: "Implicit Prompt Caching"
+        behavior: "Automatique (best-effort) sur préfixes statiques répétés ; **aucune garantie de cache hit** et taux variables."
+      - name: "Explicit Prompt Caching"
+        behavior: "Points de contrôle explicites (cache checkpoints) selon modèle/API ; placer le contenu statique au début du prompt et le dynamique à la fin."
+  finops_guardrails:
+    - "Rapporter toujours le coût total AWS + humain + reprises par **résolution utile** (M7D-22, CO01), jamais au coût brut par token."
+    - "Activer budgets, plafonds par session/mandat et alertes de dérive (L16, CO02, C10-13)."
+
+resilience_and_fallback:
+  quotas_and_throttling:
+    verified_facts:
+      - "Les quotas `bedrock-runtime` et `bedrock-mantle` sont distincts."
+      - "Les quotas varient par **modèle**, par **région** et par **mode d'appel** (On-demand, Cross-region, Global, Latency-optimized)."
+      - "Les tokens de sortie peuvent consommer le quota à un facteur multiplicateur propre au modèle (token burndown rate)."
+      - "Le cross-Region inference **ne garantit pas** le succès d'une requête lors d'un pic de demande (`503` / `529` possibles)."
+  fallback_strategy:
+    - "Implémenter backoff exponentiel avec jitter et nombre maximal de tentatives borné (éviter l'amplification de charge et de coût CO02)."
+    - "Prévoir une cascade de repli explicitement qualifiée L10/L18 : modèle secondaire qualifié -> recherche sans génération (P05/P09) -> traitement humain (K20, C10-17)."
+    - "Alerte opérationnelle : un modèle de secours en état `LEGACY` risque une perte d'accès après 15 jours d'inactivité (vérifier et migrer vers `ACTIVE`)."
+
+uncertainties:
+  - "Les facteurs exacts de burndown tokens par modèle, les grilles tarifaires par région et les quotas initiaux par compte doivent être relevés dans Service Quotas / Pricing pour la région du mandat."
