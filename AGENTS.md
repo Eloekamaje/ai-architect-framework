@@ -36,20 +36,24 @@ En cas de contradiction entre deux références, **citer explicitement les deux 
 
 ## 4. Vérifications statiques actives (`MVP-0A` Fondation)
 
-1. **Validation statique du dépôt (liens, références `conception/`, YAML/JSON/CSV, skills par répertoire si présents, intégrité `docs/design/conception/`) :**
+1. **Validation statique du dépôt, profils (`R06`), intégrité du savoir (`R07`) et intégrité `docs/design/conception/` :**
    ```bash
-   python3 scripts/ci/validate_repo.py
+   python3 scripts/ci/validate_repo.py --base-ref main
    ```
-2. **Détection de secrets :**
+2. **Tests de régression négatifs (`R05`, `R06`, `R07`) :**
+   ```bash
+   python3 -m unittest discover -s scripts/ci/tests -v
+   ```
+3. **Validation dédiée des Agent Skills par répertoire (`R03` / `R05`, découplée de `validate_repo.py`) :**
+   ```bash
+   python3 scripts/ci/validate_skills.py --skills-dir framework/skills
+   ```
+4. **Détection de secrets :**
    ```bash
    gitleaks detect --source . --config .gitleaks.toml --no-git
    ```
-3. **Validation individuelle des Agent Skills (`R03`, lorsque `framework/skills/*/SKILL.md` existe) :**
-   ```bash
-   for d in framework/skills/*/; do [ -f "${d}SKILL.md" ] && skills-ref validate "$d"; done
-   ```
 
-> **Note de phasage :** les vérifications TDD déterministes (`ruff`, `mypy --strict`, `pytest`, `architect-kernel`) seront activées uniquement en **`MVP-0B`** (`B1-01`). Ne jamais prétendre qu'elles sont actives en `MVP-0A`.
+> **Distinction obligatoire (`R06`) :** ces contrôles assurent la **validation statique de configuration et d'intégrité du savoir** en CI ; ils ne constituent pas une barrière d'exécution runtime (C3/C4/C5). Les vérifications TDD du noyau métier (`ruff`, `mypy --strict`, `pytest`, `architect-kernel`) seront activées uniquement en **`MVP-0B`** (`B1-01`). Ne jamais prétendre qu'elles sont actives en `MVP-0A`.
 
 ## 5. Fichiers sensibles nécessitant une revue humaine renforcée
 

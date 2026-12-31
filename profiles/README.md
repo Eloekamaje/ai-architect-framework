@@ -18,8 +18,10 @@ Afin de lever définitivement l'ambiguïté réseau relevée en revue architectu
 | **`web_access`** | `forbidden` | `forbidden` *(aucun accès Web non restreint)* | `forbidden_by_default` (exceptions explicites hors données sensibles) |
 | **`arbitrary_external_tool_execution`** | `forbidden` | `forbidden` | `forbidden` (liste blanche d'outils qualifiés `AC15` / `L21` uniquement) |
 
-### Ce qu'un profil déclare vs ce qui l'applique (`ADR-006`)
-Un fichier `profile.yaml` est une **déclaration de politique** (Couche C1 en `MVP-0A`, vérifiable par le futur CLI en `MVP-0B` / Couche C2). Il **n'empêche pas physiquement** un assistant IA d'accéder au réseau ou au disque : le blocage effectif repose sur les permissions d'hôte (C3), les permissions OS/sandbox réseau (C4) et les contrôles d'entreprise (C5).
+### Validation statique de configuration vs application sécuritaire à l'exécution (`ADR-006`, `R06`)
+Il est impératif de distinguer deux niveaux totalement différents :
+1. **Validation statique de configuration (CI `scripts/ci/validate_repo.py`) :** vérifie de manière déterministe la présence des deux profils obligatoires (`synthetic-manual`, `synthetic-agentic`), leur identité, leurs 5 axes réseau/exécution, l'absence de données réelles, l'épinglage modèle/hôte et la cohérence inter-champs. Cette validation empêche l'introduction d'une configuration incohérente ou permissive dans le dépôt, mais **ne constitue pas un contrôle d'exécution**.
+2. **Application sécuritaire à l'exécution (Couches C3 / C4 / C5) :** un fichier `profile.yaml` validé par la CI **n'empêche pas physiquement** un assistant IA d'accéder au réseau, au Web ou au disque. Le blocage effectif au moment de l'exécution repose exclusivement sur les permissions d'outils de l'hôte (C3), l'isolement OS / permissions fichiers / pare-feu local (C4) et, en `MVP-1C`, les contrôles d'entreprise IAM/DLP/endpoints (C5).
 
 ---
 

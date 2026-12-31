@@ -25,11 +25,11 @@ risks:
     anti_pattern: "Filtrer les autorisations après recherche, reclassement ou génération, ou partager un cache entre profils distincts."
     prevention: "Filtrer selon les droits courants avant toute exposition de titre, extrait, vecteur ou synthèse (P03 + ACL pré-génération)."
     detection: "Témoin négatif (compte révoqué) + témoin positif (compte habilité) sur cache chaud."
-    response: "Suspendre immédiatement la restitution affectée, purger les caches et corriger la chaîne de filtrage."
+    response: "Suspendre immédiatement la restitution affectée, restreindre l'accès et préserver les preuves minimales d'exposition pour l'enquête sécurité (L25) sans dupliquer de contenu non autorisé, puis invalider les caches et corriger la chaîne de filtrage avant reprise autorisée (L26)."
     mandatory_test: "Compte révoqué -> zéro exposition (ni titre, ni extrait, ni réponse) ; témoin habilité -> accès confirmé."
     residual_risk: "Fenêtre résiduelle si le registre d'autorisations amont propage avec retard."
     related_5k: ["K07", "K08"]
-    related_5l: ["L07", "L08"]
+    related_5l: ["L07", "L08", "L25", "L26"]
     related_patterns: ["P03", "P05", "P09", "P12", "P13", "P16", "P17", "P18"]
 
   - id: "R03"
@@ -38,11 +38,11 @@ risks:
     anti_pattern: "Laisser subsister une pièce retirée dans un index lexical, un espace vectoriel, un cache ou une sauvegarde restaurée."
     prevention: "Propager des marqueurs de retrait monotones, purger index/vecteurs/caches et rapprocher après chaque restauration."
     detection: "Audit de requêtes ciblant les documents récemment retirés ou révoqués."
-    response: "Isoler l'index, relancer la purge différentielle ou la reconstruction complète avant réouverture."
+    response: "Isoler l'index affecté, consigner la preuve d'écart pour l'audit et l'enquête sécurité (L08/L25), vérifier les obligations de conservation, puis exécuter la purge différentielle ou la reconstruction formellement autorisée et vérifiée avant réouverture (L26)."
     mandatory_test: "Retrait d'un document -> disparition vérifiée dans recherche, vecteurs et caches dans le délai fixé."
     residual_risk: "Copies externes déjà exportées hors du contrôle du système."
     related_5k: ["K08", "K09"]
-    related_5l: ["L08", "L09"]
+    related_5l: ["L08", "L09", "L25", "L26"]
     related_patterns: ["P04", "P05", "P09", "P12", "P16"]
 
   - id: "R04"
@@ -51,11 +51,11 @@ risks:
     anti_pattern: "Journaliser en clair prompts, pièces confidentielles, résultats bruts ou jetons d'accès."
     prevention: "Minimiser les traces, masquer les champs sensibles, séparer les journaux techniques des contenus métier et appliquer un TTL borné."
     detection: "Revue régulière des schémas de logs et balayage automatisé anti-secrets/PII."
-    response: "Purger les journaux exposés, corriger le filtre de trace et notifier l'autorité de sécurité (L15)."
+    response: "Confiner immédiatement l'exposition et restreindre l'accès aux journaux/traces concernés, suspendre la journalisation inappropriée, préserver les preuves d'enquête sous garde sécurisée, escalader l'incident de sécurité (L15/L25), vérifier les exigences légales et réglementaires de conservation (rétention), puis exécuter la remédiation, le masquage ou la suppression formellement autorisés et corriger le filtre de trace."
     mandatory_test: "Vérifier qu'aucun secret ni contenu confidentiel brut n'apparaît dans les logs d'erreur ou d'audit."
     residual_risk: "Fuite indirecte par métadonnées très spécifiques (titres ou identifiants corrélables)."
     related_5k: ["K15"]
-    related_5l: ["L15"]
+    related_5l: ["L15", "L25"]
     related_patterns: ["P01", "P03", "P06", "P07", "P08", "P10", "P11", "P12", "P13", "P15", "P16", "P17", "P18"]
 
   - id: "R05"
@@ -142,7 +142,7 @@ risks:
     anti_pattern: "Transmettre la recommandation de l'auteur (ou la colonne Avis d'un CSV) au contre-examinateur indépendant, ou lisser un désaccord."
     prevention: "Construire le paquet de contre-revue par liste blanche stricte (zéro recommandation/verdict) et conserver les divergences visibles."
     detection: "Contrôle automatique anti-fuite d'avis (tests négatifs AC05) et vérification L03."
-    response: "Invalider la contre-revue contaminée, reconstruire un paquet neutre et mandater un examen indépendant."
+    response: "Marquer la contre-revue contaminée comme invalidée sans effacer la trace d'audit (archiver hors paquet REX pour traçabilité), reconstruire un paquet neutre par liste blanche et mandater un nouvel examen indépendant (L03)."
     mandatory_test: "Présence d'une colonne Avis ou d'un verdict dans le paquet REX -> rejet bloquant."
     residual_risk: "Biais organisationnels informels hors du dossier documentaire."
     related_5k: ["K03", "K04"]
@@ -194,11 +194,11 @@ risks:
     anti_pattern: "Mettre en cache une réponse, un extrait ou un droit sans l'isoler par périmètre d'habilitation ni l'invalider sur retrait."
     prevention: "Clé de cache incluant le contexte d'autorisation, TTL strictement borné et invalidation sur révocation."
     detection: "Tests de lecture croisée entre deux profils et après révocation sur cache chaud."
-    response: "Vider le cache affecté et désactiver la mise en cache jusqu'à correction."
+    response: "Désactiver la mise en cache affectée et confiner l'accès, préserver les preuves minimales d'incident pour l'enquête sécurité (L25) sans dupliquer de données non autorisées, puis invalider le cache et corriger l'isolation par profil avant réactivation."
     mandatory_test: "Requête identique par utilisateur A (habilité) puis B (non habilité) -> aucun partage de cache."
     residual_risk: "Latence accrue si le taux de réutilisation du cache diminue."
     related_5k: ["K07", "K08"]
-    related_5l: ["L07", "L08"]
+    related_5l: ["L07", "L08", "L25"]
     related_patterns: ["P03", "P04", "P05", "P09", "P12", "P13", "P16", "P18"]
 
   - id: "DC05"
@@ -207,11 +207,11 @@ risks:
     anti_pattern: "Remettre directement en ligne une sauvegarde sans rejouer le journal des retraits et révocations survenus depuis."
     prevention: "Restaurer toujours en état isolé/suspendu et réappliquer les retraits/révocations avant toute réouverture (L26)."
     detection: "Contrôle automatique de cohérence avec le registre des retraits avant bascule."
-    response: "Maintenir le service isolé jusqu'à purge complète des éléments retirés."
+    response: "Maintenir le service isolé et en accès restreint, consigner les preuves d'écart pour l'audit (L08/L25), puis appliquer la réconciliation et la purge autorisée et vérifiée des éléments retirés avant réouverture formelle (L26)."
     mandatory_test: "Restauration d'un instantané antérieur à une suppression -> l'élément supprimé ne réapparaît jamais."
     residual_risk: "Allongement du temps de reprise (RTO) par l'étape obligatoire de réconciliation."
     related_5k: ["K08", "K14"]
-    related_5l: ["L08", "L14", "L26"]
+    related_5l: ["L08", "L14", "L25", "L26"]
     related_patterns: ["P04", "P05", "P09", "P12"]
 
   - id: "EV01"
@@ -285,11 +285,11 @@ risks:
     anti_pattern: "Utiliser des données de production ou des interactions clients pour entraîner/adapter un modèle sans base légale ni autorisation."
     prevention: "Vérifier l'autorisation de finalité pour chaque jeu et chaque destination (L10) et confirmer l'absence de réutilisation fournisseur."
     detection: "Audit de provenance des jeux de données et des paramètres contractuels/techniques des endpoints."
-    response: "Arrêter l'usage, détruire les artefacts dérivés non autorisés et notifier la gouvernance données."
+    response: "Suspendre immédiatement l'usage, confiner et restreindre l'accès aux artefacts dérivés non autorisés, préserver les preuves d'enquête et de provenance, escalader vers la gouvernance données, vie privée et sécurité (L10/L25), vérifier les obligations de conservation, puis procéder à la remédiation ou suppression formellement autorisée."
     mandatory_test: "Attestation datée de finalité vérifiée avant tout accès à des données d'entraînement."
     residual_risk: "Interprétation divergente d'une finalité nécessitant arbitrage juridique/vie privée."
     related_5k: ["K10", "K18"]
-    related_5l: ["L10", "L18"]
+    related_5l: ["L10", "L18", "L25"]
     related_patterns: ["P07", "P08", "P09", "P10", "P11", "P12", "P14", "P15", "P16", "P17", "P18"]
 
   - id: "DA02"
@@ -298,11 +298,11 @@ risks:
     anti_pattern: "Traiter des embeddings, extraits, résumés, journaux ou poids adaptés comme moins sensibles que les documents sources."
     prevention: "Appliquer par défaut l'héritage de la classification maximale parente jusqu'à preuve explicite de déclassement (L15/L19)."
     detection: "Revue d'architecture de tous les stockages secondaires (bases vectorielles, caches, logs, sauvegardes)."
-    response: "Reclasser le stockage dérivé, appliquer chiffrement/ACL équivalents ou purger."
+    response: "Confiner l'accès au stockage dérivé, préserver les preuves d'exposition et escalader en incident de sécurité (L15/L25), vérifier les exigences de conservation, puis reclasser le stockage avec chiffrement et ACL équivalents ou engager une suppression formellement autorisée (L15/L19)."
     mandatory_test: "Cartographie complète des dérivés prouvant un niveau de protection >= source."
     residual_risk: "Création d'un stockage temporaire non recensé lors d'un prototype."
     related_5k: ["K10", "K15", "K19"]
-    related_5l: ["L10", "L15", "L19"]
+    related_5l: ["L10", "L15", "L19", "L25"]
     related_patterns: ["P04", "P05", "P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
 
   - id: "DA03"

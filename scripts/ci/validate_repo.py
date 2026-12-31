@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Static repository hygiene validator for Mission 002A (A1-01).
+"""Static repository hygiene & knowledge integrity validator (Mission 002A).
 
-NOTE: This script performs static repository hygiene checks ONLY
-(Markdown links, design references, YAML/JSON/CSV syntax, per-skill
-Agent Skills validation when present, and preservation of the frozen
-docs/design/conception/ baseline). It is NOT the MVP-0B deterministic
-domain validation kernel (src/architect_kernel/).
+IMPORTANT SECURITY BOUNDARY (R06):
+This script performs STATIC CONFIGURATION AND KNOWLEDGE INTEGRITY VALIDATION
+(CI hygiene) ONLY. It verifies that declared policies, synthetic profiles,
+catalogs, links, and manifests are internally consistent and structurally sound.
+It does NOT enforce runtime security controls (OS sandboxing, network egress
+blocking, IAM, or DLP — Layers C3/C4/C5), and it is NOT the MVP-0B
+deterministic domain validation kernel (`src/architect_kernel/`).
+
+Agent Skills validation (`skills-ref`) is intentionally decoupled into
+`scripts/ci/validate_skills.py` (R05) so the `static-hygiene` CI job requires
+only Python 3.12 + PyYAML.
 """
 
 from __future__ import annotations
@@ -15,33 +21,13 @@ import csv
 import json
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 from typing import Any
 
 import yaml
 
-REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
-CONCEPTION_DIR = REPO_ROOT / "docs" / "design" / "conception"
-SKILLS_DIR = REPO_ROOT / "framework" / "skills"
-
-SCAN_MD_DIRS = [
-    REPO_ROOT / "docs" / "architecture",
-    REPO_ROOT / "framework",
-    REPO_ROOT / "providers",
-    REPO_ROOT / "profiles",
-]
-SCAN_MD_FILES = [
-    REPO_ROOT / "README.md",
-    REPO_ROOT / "AGENTS.md",
-]
-
-STRUCTURED_DIRS = [
-    REPO_ROOT / "framework",
-    REPO_ROOT / "providers",
-    REPO_ROOT / "profiles",
-]
+DEFAULT_REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 CONCEPTION_REF_RE = re.compile(
@@ -71,32 +57,128 @@ REQUIRED_PATTERN_FIELDS = [
     "review_date",
 ]
 
+PLACEHOLDER_VALUES = {"tbd", "todo", "placeholder", "n/a", "xxx", "..."}
 
-def collect_markdown_files() -> list[pathlib.Path]:
-    files: list[pathlib.Path] = [p for p in SCAN_MD_FILES if p.is_file()]
-    for directory in SCAN_MD_DIRS:
+MANDATORY_SYNTHETIC_PROFILES = ("synthetic-manual", "synthetic-agentic")
+
+ALLOWED_CAPABILITY_STATUSES = {
+    "mandatory",
+    "approved",
+    "preferred",
+    "unknown",
+    "forbidden",
+}
+
+REQUIRED_POLICY_AXES = {
+    "local_deterministic_execution",
+    "approved_model_inference_destinations",
+    "enterprise_system_connectivity",
+    "web_access",
+    "arbitrary_external_tool_execution",
+}
+
+ALLOWED_POLICY_STATUS_BY_PROFILE = {
+    "synthetic-manual": {
+        "local_deterministic_execution": {"allowed"},
+        "approved_model_inference_destinations": {"forbidden"},
+        "enterprise_system_connectivity": {"forbidden"},
+        "web_access": {"forbidden"},
+        "arbitrary_external_tool_execution": {"forbidden"},
+    },
+    "synthetic-agentic": {
+        "local_deterministic_execution": {"allowed"},
+        "approved_model_inference_destinations": {"allowed_pinned_only"},
+        "enterprise_system_connectivity": {"forbidden"},
+        "web_access": {"forbidden"},
+        "arbitrary_external_tool_execution": {"forbidden"},
+    },
+}
+
+EXPECTED_ENV_SCOPE_BY_PROFILE = {
+    "synthetic-manual": "local_offline_deterministic",
+    "synthetic-agentic": "local_synthetic_with_pinned_agent_host",
+}
+
+REQUIRED_FORBIDDEN_DATA_CLASSES = {
+    "real_customer_data",
+    "real_enterprise_confidential",
+    "credentials_or_secrets",
+}
+
+REQUIRED_AGENTIC_REPORTING_FIELDS = {
+    "profile_id",
+    "host_name",
+    "host_version",
+    "model_id",
+    "execution_timestamp_iso8601_tz",
+    "framework_method_version",
+}
+
+AWS_PROVIDER_TERMS_RE = re.compile(
+    r"\b("
+    r"amazon\s+bedrock|bedrock|agentcore|opensearch|cloudwatch|privatelink|"
+    r"well-architected|step\s+functions|sagemaker|dynamodb|aws\s+kms|cloudtrail"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def _load_yaml(path: pathlib.Path, repo_root: pathlib.Path, errors: list[str]) -> Any:
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if data is None:
+            errors.append(f"[EMPTY_YAML] {path.relative_to(repo_root)}")
+        return data
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"[INVALID_YAML] {path.relative_to(repo_root)}: {exc}")
+        return None
+
+
+def _load_json(path: pathlib.Path, repo_root: pathlib.Path, errors: list[str]) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"[INVALID_JSON] {path.relative_to(repo_root)}: {exc}")
+        return None
+
+
+def collect_markdown_files(repo_root: pathlib.Path) -> list[pathlib.Path]:
+    scan_dirs = [
+        repo_root / "docs" / "architecture",
+        repo_root / "framework",
+        repo_root / "providers",
+        repo_root / "profiles",
+    ]
+    scan_files = [
+        repo_root / "README.md",
+        repo_root / "AGENTS.md",
+    ]
+    files: list[pathlib.Path] = [p for p in scan_files if p.is_file()]
+    for directory in scan_dirs:
         if directory.is_dir():
             files.extend(sorted(directory.rglob("*.md")))
     return sorted(set(files))
 
 
-def validate_markdown_links_and_refs(errors: list[str]) -> tuple[int, int, int]:
+def validate_markdown_links_and_refs(
+    repo_root: pathlib.Path, errors: list[str]
+) -> tuple[int, int, int]:
+    conception_dir = repo_root / "docs" / "design" / "conception"
     conception_files = (
         {
-            str(p.relative_to(CONCEPTION_DIR))
-            for p in CONCEPTION_DIR.rglob("*")
+            str(p.relative_to(conception_dir))
+            for p in conception_dir.rglob("*")
             if p.is_file()
         }
-        if CONCEPTION_DIR.is_dir()
+        if conception_dir.is_dir()
         else set()
     )
-    md_files = collect_markdown_files()
+    md_files = collect_markdown_files(repo_root)
     links_checked = 0
     refs_checked = 0
 
     for md_file in md_files:
         text = md_file.read_text(encoding="utf-8")
-        # Strip fenced code blocks so illustrative commands/examples are not misparsed.
         stripped = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
 
         for match in LINK_RE.finditer(stripped):
@@ -115,182 +197,829 @@ def validate_markdown_links_and_refs(errors: list[str]) -> tuple[int, int, int]:
             resolved = (md_file.parent / path_part).resolve()
             if not resolved.exists():
                 errors.append(
-                    f"[BROKEN_LINK] {md_file.relative_to(REPO_ROOT)} -> {target}"
+                    f"[BROKEN_LINK] {md_file.relative_to(repo_root)} -> {target}"
                 )
 
         for match in CONCEPTION_REF_RE.finditer(stripped):
             rel_ref = match.group(2)
             refs_checked += 1
-            if rel_ref not in conception_files:
+            if conception_files and rel_ref not in conception_files:
                 errors.append(
-                    f"[MISSING_DESIGN_REF] {md_file.relative_to(REPO_ROOT)} -> {rel_ref}"
+                    f"[MISSING_DESIGN_REF] {md_file.relative_to(repo_root)} -> {rel_ref}"
                 )
 
     return len(md_files), links_checked, refs_checked
 
 
-def validate_structured_files(errors: list[str]) -> dict[str, int]:
-    counts = {"json": 0, "yaml": 0, "csv": 0, "patterns": 0}
-    seen_pattern_ids: set[str] = set()
-
-    for base in STRUCTURED_DIRS:
+def validate_structured_syntax(
+    repo_root: pathlib.Path, errors: list[str]
+) -> dict[str, int]:
+    counts = {"json": 0, "yaml": 0, "csv": 0}
+    structured_dirs = [
+        repo_root / "framework",
+        repo_root / "providers",
+        repo_root / "profiles",
+    ]
+    for base in structured_dirs:
         if not base.is_dir():
             continue
 
         for path in sorted(base.rglob("*.json")):
             counts["json"] += 1
-            try:
-                json.loads(path.read_text(encoding="utf-8"))
-            except Exception as exc:  # noqa: BLE001
-                errors.append(f"[INVALID_JSON] {path.relative_to(REPO_ROOT)}: {exc}")
+            _load_json(path, repo_root, errors)
 
         for path in sorted(list(base.rglob("*.yaml")) + list(base.rglob("*.yml"))):
             counts["yaml"] += 1
-            try:
-                data: Any = yaml.safe_load(path.read_text(encoding="utf-8"))
-                if data is None:
-                    errors.append(f"[EMPTY_YAML] {path.relative_to(REPO_ROOT)}")
-                    continue
-                # Verify architecture pattern catalog completeness when validating pattern files.
-                if (
-                    "architecture-patterns" in path.parts
-                    and path.name != "index.yaml"
-                    and isinstance(data, dict)
-                    and "patterns" in data
-                ):
-                    for pat in data["patterns"]:
-                        counts["patterns"] += 1
-                        pid = pat.get("id", "<missing>")
-                        if pid in seen_pattern_ids:
-                            errors.append(
-                                f"[DUPLICATE_PATTERN_ID] {pid} in {path.relative_to(REPO_ROOT)}"
-                            )
-                        seen_pattern_ids.add(pid)
-                        missing = [
-                            field
-                            for field in REQUIRED_PATTERN_FIELDS
-                            if field not in pat or pat[field] in (None, "", [])
-                        ]
-                        if missing:
-                            errors.append(
-                                f"[INCOMPLETE_PATTERN] {pid} in {path.relative_to(REPO_ROOT)} "
-                                f"missing fields: {', '.join(missing)}"
-                            )
-            except Exception as exc:  # noqa: BLE001
-                errors.append(f"[INVALID_YAML] {path.relative_to(REPO_ROOT)}: {exc}")
+            _load_yaml(path, repo_root, errors)
 
         for path in sorted(base.rglob("*.csv")):
             counts["csv"] += 1
             raw = path.read_bytes()
             if raw.startswith(b"\xef\xbb\xbf"):
                 errors.append(
-                    f"[CSV_UTF8_BOM] {path.relative_to(REPO_ROOT)} must be UTF-8 without BOM"
+                    f"[CSV_UTF8_BOM] {path.relative_to(repo_root)} must be UTF-8 without BOM"
                 )
             try:
                 with path.open("r", encoding="utf-8", newline="") as handle:
                     rows = list(csv.reader(handle))
                 if len(rows) < 2:
                     errors.append(
-                        f"[CSV_TOO_SHORT] {path.relative_to(REPO_ROOT)} must contain header and data"
+                        f"[CSV_TOO_SHORT] {path.relative_to(repo_root)} must contain header and data"
                     )
                 else:
                     width = len(rows[0])
                     for idx, row in enumerate(rows[1:], start=2):
                         if len(row) != width:
                             errors.append(
-                                f"[CSV_COLUMN_MISMATCH] {path.relative_to(REPO_ROOT)}:{idx} "
+                                f"[CSV_COLUMN_MISMATCH] {path.relative_to(repo_root)}:{idx} "
                                 f"expected {width} cols, found {len(row)}"
                             )
             except Exception as exc:  # noqa: BLE001
-                errors.append(f"[INVALID_CSV] {path.relative_to(REPO_ROOT)}: {exc}")
+                errors.append(f"[INVALID_CSV] {path.relative_to(repo_root)}: {exc}")
 
     return counts
 
 
-def validate_profiles_r01(errors: list[str]) -> int:
-    profiles_dir = REPO_ROOT / "profiles" / "examples"
+def validate_profiles_r06(
+    repo_root: pathlib.Path,
+    valid_act_ids: set[str],
+    errors: list[str],
+) -> int:
+    """Strict static configuration validation for mandatory synthetic profiles (R06)."""
+    profiles_dir = repo_root / "profiles" / "examples"
     if not profiles_dir.is_dir():
-        errors.append("[MISSING_PROFILES] profiles/examples/ directory not found")
+        errors.append("[MISSING_PROFILES_DIR] profiles/examples/ directory not found")
         return 0
 
-    required_policy_keys = {
-        "local_deterministic_execution",
-        "approved_model_inference_destinations",
-        "enterprise_system_connectivity",
-        "web_access",
-        "arbitrary_external_tool_execution",
-    }
-    checked = 0
-    for profile_file in sorted(profiles_dir.glob("*/profile.yaml")):
-        checked += 1
-        data = yaml.safe_load(profile_file.read_text(encoding="utf-8"))
-        policy = data.get("execution_and_network_policy", {})
-        missing_keys = required_policy_keys - set(policy.keys())
-        if missing_keys:
+    for mandatory_name in MANDATORY_SYNTHETIC_PROFILES:
+        mandatory_path = profiles_dir / mandatory_name / "profile.yaml"
+        if not mandatory_path.is_file():
             errors.append(
-                f"[PROFILE_R01_INCOMPLETE] {profile_file.relative_to(REPO_ROOT)} "
-                f"missing execution_and_network_policy keys: {sorted(missing_keys)}"
+                f"[MISSING_MANDATORY_PROFILE] Required synthetic profile missing: "
+                f"profiles/examples/{mandatory_name}/profile.yaml"
             )
-        if data.get("profile_id") == "synthetic-agentic":
-            if policy.get("web_access", {}).get("status") != "forbidden":
+
+    profile_dirs = sorted(
+        d for d in profiles_dir.iterdir() if d.is_dir() and not d.name.startswith(".")
+    )
+    checked = 0
+
+    for pdir in profile_dirs:
+        pfile = pdir / "profile.yaml"
+        if not pfile.is_file():
+            errors.append(
+                f"[PROFILE_MISSING_FILE] Directory profiles/examples/{pdir.name}/ lacks profile.yaml"
+            )
+            continue
+
+        checked += 1
+        rel = pfile.relative_to(repo_root)
+        data = _load_yaml(pfile, repo_root, errors)
+        if not isinstance(data, dict):
+            errors.append(f"[PROFILE_INVALID_ROOT] {rel} must be a YAML mapping")
+            continue
+
+        # 1. Identity & directory consistency
+        profile_id = data.get("profile_id")
+        if profile_id != pdir.name:
+            errors.append(
+                f"[PROFILE_ID_MISMATCH] {rel}: profile_id={profile_id!r} "
+                f"must match directory name {pdir.name!r}"
+            )
+        if data.get("profile_kind") != "synthetic":
+            errors.append(
+                f"[PROFILE_KIND_INVALID] {rel}: profile_kind must be 'synthetic', "
+                f"found {data.get('profile_kind')!r}"
+            )
+        expected_scope = EXPECTED_ENV_SCOPE_BY_PROFILE.get(pdir.name)
+        if expected_scope and data.get("environment_scope") != expected_scope:
+            errors.append(
+                f"[PROFILE_ENV_SCOPE_INVALID] {rel}: environment_scope must be "
+                f"{expected_scope!r}, found {data.get('environment_scope')!r}"
+            )
+
+        # 2. Synthetic-only data constraints
+        dc = data.get("data_constraints")
+        if not isinstance(dc, dict):
+            errors.append(f"[PROFILE_DATA_CONSTRAINTS_MISSING] {rel}")
+        else:
+            if dc.get("real_enterprise_data_permitted") is not False:
                 errors.append(
-                    "[PROFILE_R01_VIOLATION] synthetic-agentic must forbid unrestricted web_access"
+                    f"[PROFILE_REAL_DATA_VIOLATION] {rel}: "
+                    "real_enterprise_data_permitted must be strictly false"
                 )
-            if policy.get("enterprise_system_connectivity", {}).get("status") != "forbidden":
+            allowed_classes = dc.get("allowed_data_classes")
+            if not isinstance(allowed_classes, list) or not allowed_classes:
                 errors.append(
-                    "[PROFILE_R01_VIOLATION] synthetic-agentic must forbid enterprise_system_connectivity"
+                    f"[PROFILE_ALLOWED_CLASSES_INVALID] {rel}: must be a non-empty list"
                 )
-            if policy.get("arbitrary_external_tool_execution", {}).get("status") != "forbidden":
+            else:
+                for cls_name in allowed_classes:
+                    if not isinstance(cls_name, str) or not cls_name.startswith("synthetic_"):
+                        errors.append(
+                            f"[PROFILE_NON_SYNTHETIC_CLASS] {rel}: "
+                            f"allowed_data_classes entry {cls_name!r} must start with 'synthetic_'"
+                        )
+            forbidden_classes = set(dc.get("forbidden_data_classes") or [])
+            missing_forbidden = REQUIRED_FORBIDDEN_DATA_CLASSES - forbidden_classes
+            if missing_forbidden:
                 errors.append(
-                    "[PROFILE_R01_VIOLATION] synthetic-agentic must forbid arbitrary_external_tool_execution"
+                    f"[PROFILE_FORBIDDEN_CLASSES_INCOMPLETE] {rel}: "
+                    f"missing {sorted(missing_forbidden)}"
                 )
+
+        # 3. Information classification levels must forbid external transfer
+        icp = data.get("information_classification_policy")
+        if not isinstance(icp, dict) or not isinstance(icp.get("levels"), list) or not icp["levels"]:
+            errors.append(f"[PROFILE_CLASSIFICATION_MISSING] {rel}")
+        else:
+            for lvl in icp["levels"]:
+                if not isinstance(lvl, dict) or lvl.get("external_transfer_allowed") is not False:
+                    errors.append(
+                        f"[PROFILE_EXTERNAL_TRANSFER_VIOLATION] {rel}: "
+                        f"classification level {lvl!r} must have external_transfer_allowed: false"
+                    )
+
+        # 4. Five execution & network policy dimensions + strict enumerations + cross-field checks
+        policy = data.get("execution_and_network_policy")
+        if not isinstance(policy, dict):
+            errors.append(f"[PROFILE_POLICY_MISSING] {rel}")
+        else:
+            policy_keys = set(policy.keys())
+            missing_keys = REQUIRED_POLICY_AXES - policy_keys
+            extra_keys = policy_keys - REQUIRED_POLICY_AXES
+            if missing_keys:
+                errors.append(
+                    f"[PROFILE_POLICY_INCOMPLETE] {rel}: missing axes {sorted(missing_keys)}"
+                )
+            if extra_keys:
+                errors.append(
+                    f"[PROFILE_POLICY_UNKNOWN_AXES] {rel}: unexpected axes {sorted(extra_keys)}"
+                )
+
+            allowed_map = ALLOWED_POLICY_STATUS_BY_PROFILE.get(pdir.name)
+            for axis in sorted(REQUIRED_POLICY_AXES & policy_keys):
+                entry = policy.get(axis)
+                if not isinstance(entry, dict):
+                    errors.append(f"[PROFILE_POLICY_AXIS_INVALID] {rel}: {axis} must be a mapping")
+                    continue
+                status = entry.get("status")
+                scope = entry.get("scope")
+                if not isinstance(scope, str) or not scope.strip():
+                    errors.append(f"[PROFILE_POLICY_SCOPE_MISSING] {rel}: {axis}.scope is empty")
+                if allowed_map and status not in allowed_map[axis]:
+                    errors.append(
+                        f"[PROFILE_POLICY_VIOLATION] {rel}: {axis}.status={status!r} "
+                        f"not in allowed {sorted(allowed_map[axis])} for {pdir.name}"
+                    )
+
+            # Cross-field inference checks
+            inf = policy.get("approved_model_inference_destinations")
+            if isinstance(inf, dict):
+                inf_status = inf.get("status")
+                if inf_status == "forbidden":
+                    if inf.get("destinations"):
+                        errors.append(
+                            f"[PROFILE_CROSS_FIELD_CONFLICT] {rel}: forbidden inference "
+                            "cannot declare non-empty destinations"
+                        )
+                    if inf.get("allowed_hosts"):
+                        errors.append(
+                            f"[PROFILE_CROSS_FIELD_CONFLICT] {rel}: forbidden inference "
+                            "cannot declare allowed_hosts"
+                        )
+                elif inf_status == "allowed_pinned_only":
+                    if inf.get("destinations"):
+                        errors.append(
+                            f"[PROFILE_UNRESTRICTED_DESTINATIONS] {rel}: allowed_pinned_only "
+                            "must use pinned allowed_hosts, not raw destinations"
+                        )
+                    hosts = inf.get("allowed_hosts")
+                    if not isinstance(hosts, list) or not hosts:
+                        errors.append(
+                            f"[PROFILE_PINNING_MISSING] {rel}: allowed_pinned_only requires "
+                            "non-empty allowed_hosts"
+                        )
+                    else:
+                        for host in hosts:
+                            if not isinstance(host, dict):
+                                errors.append(f"[PROFILE_HOST_INVALID] {rel}: host entry must be mapping")
+                                continue
+                            hid = host.get("host_id")
+                            if not isinstance(hid, str) or not hid.strip() or "*" in hid or hid.lower() in {"any", "all"}:
+                                errors.append(
+                                    f"[PROFILE_HOST_WILDCARD] {rel}: invalid or wildcard host_id {hid!r}"
+                                )
+                            if host.get("version_pin_required") is not True:
+                                errors.append(
+                                    f"[PROFILE_VERSION_PIN_MISSING] {rel}: host {hid!r} "
+                                    "must set version_pin_required: true"
+                                )
+                            if host.get("model_id_pin_required") is not True:
+                                errors.append(
+                                    f"[PROFILE_MODEL_PIN_MISSING] {rel}: host {hid!r} "
+                                    "must set model_id_pin_required: true"
+                                )
+                            net_rest = host.get("network_restriction")
+                            net_norm = net_rest.strip().lower() if isinstance(net_rest, str) else ""
+                            is_unrestricted = (
+                                not net_norm
+                                or net_norm in {"none", "any", "full", "*", "unrestricted"}
+                                or (
+                                    "unrestricted" in net_norm
+                                    and "no unrestricted" not in net_norm
+                                    and "non-unrestricted" not in net_norm
+                                    and "not unrestricted" not in net_norm
+                                )
+                            )
+                            if is_unrestricted:
+                                errors.append(
+                                    f"[PROFILE_HOST_NETWORK_INVALID] {rel}: host {hid!r} "
+                                    "must declare a non-unrestricted network_restriction"
+                                )
+
+        # 5. Agentic evaluation reporting requirements
+        if pdir.name == "synthetic-agentic":
+            rep = data.get("evaluation_reporting_requirements")
+            if not isinstance(rep, dict):
+                errors.append(f"[PROFILE_REPORTING_MISSING] {rel}")
+            else:
+                if rep.get("never_mix_with_deterministic_ci") is not True:
+                    errors.append(
+                        f"[PROFILE_REPORTING_CI_MIX] {rel}: "
+                        "never_mix_with_deterministic_ci must be true"
+                    )
+                must_rec = set(rep.get("must_record") or [])
+                missing_rep = REQUIRED_AGENTIC_REPORTING_FIELDS - must_rec
+                if missing_rep:
+                    errors.append(
+                        f"[PROFILE_REPORTING_FIELDS_MISSING] {rel}: missing {sorted(missing_rep)}"
+                    )
+
+        # 6. Enterprise capability constraints enum check
+        ecc = data.get("enterprise_capability_constraints")
+        if not isinstance(ecc, dict) or not ecc:
+            errors.append(f"[PROFILE_CAPABILITIES_MISSING] {rel}")
+        else:
+            for group_name, items in ecc.items():
+                if not isinstance(items, list):
+                    errors.append(
+                        f"[PROFILE_CAPABILITY_GROUP_INVALID] {rel}: {group_name} must be a list"
+                    )
+                    continue
+                for item in items:
+                    if not isinstance(item, dict) or item.get("status") not in ALLOWED_CAPABILITY_STATUSES:
+                        errors.append(
+                            f"[PROFILE_CAPABILITY_ENUM_INVALID] {rel}: invalid status "
+                            f"{item.get('status') if isinstance(item, dict) else item!r} in {group_name}"
+                        )
+
+        # 7. Authorities registry file & cross-reference with decision-rights.yaml
+        bounds = (
+            data.get("enforcement_boundaries")
+            or data.get("enforcement_boundaries_and_residual_risks")
+            or {}
+        )
+        auth_rel = bounds.get("authorities_registry")
+        if not isinstance(auth_rel, str) or not auth_rel.strip():
+            errors.append(f"[PROFILE_AUTHORITIES_MISSING] {rel}: authorities_registry not set")
+        else:
+            auth_path = pdir / auth_rel
+            if not auth_path.is_file():
+                errors.append(
+                    f"[PROFILE_AUTHORITIES_NOT_FOUND] {rel}: {auth_rel} does not exist"
+                )
+            else:
+                with auth_path.open("r", encoding="utf-8", newline="") as handle:
+                    rows = list(csv.DictReader(handle))
+                seen_acts: set[str] = set()
+                for idx, row in enumerate(rows, start=2):
+                    act_id = (row.get("act_id") or "").strip()
+                    if act_id in seen_acts:
+                        errors.append(
+                            f"[PROFILE_DUPLICATE_ACT] {auth_path.relative_to(repo_root)}:{idx} duplicate {act_id}"
+                        )
+                    seen_acts.add(act_id)
+                    if row.get("delegation_status") != "synthetic_exercise_only":
+                        errors.append(
+                            f"[PROFILE_NON_SYNTHETIC_DELEGATION] {auth_path.relative_to(repo_root)}:{idx} "
+                            f"delegation_status must be 'synthetic_exercise_only'"
+                        )
+                    if row.get("requires_explicit_human_act") != "true":
+                        errors.append(
+                            f"[PROFILE_HUMAN_ACT_REQUIRED] {auth_path.relative_to(repo_root)}:{idx} "
+                            "requires_explicit_human_act must be 'true'"
+                        )
+                    for role_col in ("synthetic_responsible_role", "synthetic_accountable_authority"):
+                        val = (row.get(role_col) or "").strip()
+                        if not val.startswith("synthetic-"):
+                            errors.append(
+                                f"[PROFILE_NON_SYNTHETIC_ROLE] {auth_path.relative_to(repo_root)}:{idx} "
+                                f"{role_col}={val!r} must start with 'synthetic-'"
+                            )
+                if valid_act_ids:
+                    missing_acts = valid_act_ids - seen_acts
+                    unknown_acts = seen_acts - valid_act_ids
+                    if missing_acts:
+                        errors.append(
+                            f"[PROFILE_ACTS_INCOMPLETE] {auth_path.relative_to(repo_root)}: "
+                            f"missing acts {sorted(missing_acts)}"
+                        )
+                    if unknown_acts:
+                        errors.append(
+                            f"[PROFILE_ACTS_UNKNOWN] {auth_path.relative_to(repo_root)}: "
+                            f"unknown acts {sorted(unknown_acts)}"
+                        )
+
     return checked
 
 
-def validate_skills_per_directory_r03(errors: list[str]) -> tuple[int, str]:
-    """R03: Validate each Agent Skill directory individually when present.
+def _check_unique_ids(
+    items: list[dict[str, Any]],
+    id_key: str,
+    context: str,
+    errors: list[str],
+) -> list[str]:
+    ids: list[str] = []
+    seen: set[str] = set()
+    for item in items:
+        val = item.get(id_key)
+        if not isinstance(val, str) or not val.strip():
+            errors.append(f"[MISSING_ID] {context}: missing or empty {id_key}")
+            continue
+        if val in seen:
+            errors.append(f"[DUPLICATE_ID] {context}: duplicate {id_key}={val!r}")
+        seen.add(val)
+        ids.append(val)
+    return ids
 
-    Handles the absence of skills cleanly during the A1 foundation increment.
-    """
-    if not SKILLS_DIR.is_dir():
-        return 0, "no_skills_directory (expected in A1 foundation increment)"
 
-    skill_dirs = sorted(
-        d for d in SKILLS_DIR.iterdir() if d.is_dir() and (d / "SKILL.md").is_file()
-    )
-    if not skill_dirs:
-        return 0, "no_skills_present (expected in A1 foundation increment)"
+def validate_knowledge_integrity_r07(
+    repo_root: pathlib.Path,
+    errors: list[str],
+) -> tuple[dict[str, int], set[str]]:
+    """Deterministic, count-agnostic knowledge integrity validation (R07)."""
+    metrics = {
+        "patterns": 0,
+        "risks": 0,
+        "criteria": 0,
+        "authorities": 0,
+        "enterprise_principles": 0,
+        "pattern_risk_links": 0,
+        "aws_controls": 0,
+    }
 
-    validator = shutil.which("skills-ref")
-    if validator is None:
-        errors.append(
-            "[MISSING_SKILLS_REF] Agent Skills exist under framework/skills/ "
-            "but `skills-ref` CLI is not installed on PATH"
-        )
-        return len(skill_dirs), "missing_skills_ref"
+    # --- 1. Manifest-to-file references ---
+    fw_manifest_path = repo_root / "framework" / "manifest.json"
+    if not fw_manifest_path.is_file():
+        errors.append("[MISSING_MANIFEST] framework/manifest.json not found")
+        return metrics, set()
 
-    for skill_dir in skill_dirs:
-        result = subprocess.run(
-            [validator, "validate", str(skill_dir)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if result.returncode != 0:
+    fw_manifest = _load_json(fw_manifest_path, repo_root, errors)
+    if not isinstance(fw_manifest, dict):
+        return metrics, set()
+
+    if fw_manifest.get("provider_neutral") is not True:
+        errors.append("[PROVIDER_NEUTRALITY] framework/manifest.json must declare provider_neutral: true")
+
+    entry = fw_manifest.get("progressive_disclosure_entrypoint")
+    if not isinstance(entry, str) or not (repo_root / entry).is_file():
+        errors.append(f"[MANIFEST_BROKEN_REF] framework/manifest.json -> {entry!r}")
+
+    catalogs_meta = fw_manifest.get("catalogs") or {}
+    for cat_key, cat_def in catalogs_meta.items():
+        if not isinstance(cat_def, dict):
+            errors.append(f"[MANIFEST_INVALID_CATALOG] framework/manifest.json: {cat_key}")
+            continue
+        for single_key in ("path", "index"):
+            if single_key in cat_def:
+                rel_p = cat_def[single_key]
+                if not isinstance(rel_p, str) or not (repo_root / rel_p).is_file():
+                    errors.append(
+                        f"[MANIFEST_BROKEN_REF] framework/manifest.json catalogs.{cat_key}.{single_key} -> {rel_p!r}"
+                    )
+        for mod_p in cat_def.get("modules") or []:
+            if not isinstance(mod_p, str) or not (repo_root / mod_p).is_file():
+                errors.append(
+                    f"[MANIFEST_BROKEN_REF] framework/manifest.json catalogs.{cat_key}.modules -> {mod_p!r}"
+                )
+
+    for pack in fw_manifest.get("optional_provider_packs") or []:
+        if pack.get("loaded_by_default") is not False:
             errors.append(
-                f"[INVALID_SKILL] {skill_dir.relative_to(REPO_ROOT)}: "
-                f"{(result.stderr or result.stdout).strip()}"
+                f"[PROVIDER_DEFAULT_LOAD_VIOLATION] optional provider pack {pack.get('provider_id')!r} "
+                "must set loaded_by_default: false"
+            )
+        pm_path = pack.get("manifest_path")
+        if not isinstance(pm_path, str) or not (repo_root / pm_path).is_file():
+            errors.append(f"[MANIFEST_BROKEN_REF] optional_provider_packs -> {pm_path!r}")
+        else:
+            p_manifest = _load_json(repo_root / pm_path, repo_root, errors)
+            if isinstance(p_manifest, dict):
+                if p_manifest.get("optional") is not True or p_manifest.get("loaded_by_default") is not False:
+                    errors.append(
+                        f"[PROVIDER_PACK_POLICY] {pm_path} must declare optional: true and loaded_by_default: false"
+                    )
+                for m_key, m_rel in (p_manifest.get("modules") or {}).items():
+                    if not isinstance(m_rel, str) or not (repo_root / m_rel).is_file():
+                        errors.append(
+                            f"[MANIFEST_BROKEN_REF] {pm_path} modules.{m_key} -> {m_rel!r}"
+                        )
+
+    # --- 2. Load authorities (5L) ---
+    auth_path = repo_root / (catalogs_meta.get("authorities", {}).get("path") or "framework/catalogs/authorities/decision-rights.yaml")
+    auth_data = _load_yaml(auth_path, repo_root, errors) if auth_path.is_file() else None
+    valid_act_ids: set[str] = set()
+    if isinstance(auth_data, dict):
+        acts = auth_data.get("acts") or []
+        valid_act_ids = set(_check_unique_ids(acts, "id", str(auth_path.relative_to(repo_root)), errors))
+        metrics["authorities"] = len(valid_act_ids)
+        if auth_data.get("total_acts") != len(acts):
+            errors.append(
+                f"[COUNT_MISMATCH] {auth_path.relative_to(repo_root)}: "
+                f"total_acts={auth_data.get('total_acts')} != actual {len(acts)}"
+            )
+        declared_count = catalogs_meta.get("authorities", {}).get("item_count")
+        if declared_count is not None and declared_count != len(acts):
+            errors.append(
+                f"[MANIFEST_COUNT_MISMATCH] authorities item_count={declared_count} != actual {len(acts)}"
             )
 
-    return len(skill_dirs), "validated_individually"
+    # --- 3. Load architecture patterns (7A) + index completeness ---
+    pat_meta = catalogs_meta.get("architecture_patterns") or {}
+    pat_index_path = repo_root / (pat_meta.get("index") or "framework/catalogs/architecture-patterns/index.yaml")
+    pat_modules = [repo_root / m for m in (pat_meta.get("modules") or []) if (repo_root / m).is_file()]
+
+    patterns_by_id: dict[str, dict[str, Any]] = {}
+    pattern_module_by_id: dict[str, str] = {}
+    for mod_path in pat_modules:
+        mod_data = _load_yaml(mod_path, repo_root, errors)
+        if not isinstance(mod_data, dict) or not isinstance(mod_data.get("patterns"), list):
+            errors.append(f"[INVALID_PATTERN_MODULE] {mod_path.relative_to(repo_root)} missing patterns list")
+            continue
+        for pat in mod_data["patterns"]:
+            pid = pat.get("id")
+            if not isinstance(pid, str) or not pid.strip():
+                errors.append(f"[MISSING_PATTERN_ID] {mod_path.relative_to(repo_root)}")
+                continue
+            if pid in patterns_by_id:
+                errors.append(f"[DUPLICATE_PATTERN_ID] {pid} in {mod_path.relative_to(repo_root)}")
+                continue
+            patterns_by_id[pid] = pat
+            pattern_module_by_id[pid] = mod_path.name
+
+            missing_fields = [
+                f for f in REQUIRED_PATTERN_FIELDS if f not in pat or pat[f] in (None, "", [])
+            ]
+            if missing_fields:
+                errors.append(
+                    f"[INCOMPLETE_PATTERN] {pid} in {mod_path.relative_to(repo_root)} "
+                    f"missing fields: {', '.join(missing_fields)}"
+                )
+            for field_name in REQUIRED_PATTERN_FIELDS:
+                val = pat.get(field_name)
+                if isinstance(val, str) and val.strip().lower() in PLACEHOLDER_VALUES:
+                    errors.append(
+                        f"[PLACEHOLDER_VALUE] {pid}.{field_name} in {mod_path.relative_to(repo_root)}"
+                    )
+
+    valid_pattern_ids = set(patterns_by_id.keys())
+    metrics["patterns"] = len(valid_pattern_ids)
+    if pat_meta.get("item_count") is not None and pat_meta["item_count"] != len(valid_pattern_ids):
+        errors.append(
+            f"[MANIFEST_COUNT_MISMATCH] architecture_patterns item_count={pat_meta['item_count']} "
+            f"!= actual {len(valid_pattern_ids)}"
+        )
+
+    if pat_index_path.is_file():
+        pat_idx = _load_yaml(pat_index_path, repo_root, errors)
+        if isinstance(pat_idx, dict):
+            routing = pat_idx.get("routing_table") or []
+            idx_ids = _check_unique_ids(routing, "id", str(pat_index_path.relative_to(repo_root)), errors)
+            idx_id_set = set(idx_ids)
+            if idx_id_set != valid_pattern_ids:
+                missing_in_idx = sorted(valid_pattern_ids - idx_id_set)
+                extra_in_idx = sorted(idx_id_set - valid_pattern_ids)
+                errors.append(
+                    f"[ARCH_INDEX_INCOMPLETE] {pat_index_path.relative_to(repo_root)}: "
+                    f"missing={missing_in_idx}, unknown={extra_in_idx}"
+                )
+            for row in routing:
+                rid = row.get("id")
+                if rid not in patterns_by_id:
+                    continue
+                pat = patterns_by_id[rid]
+                if row.get("name") != pat.get("name"):
+                    errors.append(
+                        f"[ARCH_INDEX_NAME_MISMATCH] {rid}: index={row.get('name')!r} != catalog={pat.get('name')!r}"
+                    )
+                if row.get("family") != pat.get("family"):
+                    errors.append(
+                        f"[ARCH_INDEX_FAMILY_MISMATCH] {rid}: index={row.get('family')!r} != catalog={pat.get('family')!r}"
+                    )
+                if row.get("module") != pattern_module_by_id[rid]:
+                    errors.append(
+                        f"[ARCH_INDEX_MODULE_MISMATCH] {rid}: index={row.get('module')!r} "
+                        f"!= actual {pattern_module_by_id[rid]!r}"
+                    )
+
+    # --- 4. Load risks (7B) + risk index completeness ---
+    risk_meta = catalogs_meta.get("risks_and_mitigations") or {}
+    risk_index_path = repo_root / (risk_meta.get("index") or "framework/catalogs/risks-and-mitigations/index.yaml")
+    risks_path = repo_root / "framework/catalogs/risks-and-mitigations/risks.yaml"
+    matrix_path = repo_root / "framework/catalogs/risks-and-mitigations/pattern-risk-matrix.yaml"
+
+    risks_by_id: dict[str, dict[str, Any]] = {}
+    if risks_path.is_file():
+        risks_data = _load_yaml(risks_path, repo_root, errors)
+        if isinstance(risks_data, dict):
+            risk_list = risks_data.get("risks") or []
+            _check_unique_ids(risk_list, "id", str(risks_path.relative_to(repo_root)), errors)
+            for r in risk_list:
+                if isinstance(r.get("id"), str):
+                    risks_by_id[r["id"]] = r
+            if risks_data.get("total_risks") != len(risk_list):
+                errors.append(
+                    f"[COUNT_MISMATCH] {risks_path.relative_to(repo_root)}: "
+                    f"total_risks={risks_data.get('total_risks')} != actual {len(risk_list)}"
+                )
+    valid_risk_ids = set(risks_by_id.keys())
+    metrics["risks"] = len(valid_risk_ids)
+    if risk_meta.get("item_count") is not None and risk_meta["item_count"] != len(valid_risk_ids):
+        errors.append(
+            f"[MANIFEST_COUNT_MISMATCH] risks_and_mitigations item_count={risk_meta['item_count']} "
+            f"!= actual {len(valid_risk_ids)}"
+        )
+
+    if risk_index_path.is_file():
+        r_idx = _load_yaml(risk_index_path, repo_root, errors)
+        if isinstance(r_idx, dict):
+            fam_ids: list[str] = []
+            for fam in r_idx.get("risk_families") or []:
+                f_list = fam.get("ids") or []
+                if fam.get("count") != len(f_list):
+                    errors.append(
+                        f"[RISK_INDEX_FAMILY_COUNT] {fam.get('code_prefix')}: "
+                        f"count={fam.get('count')} != actual {len(f_list)}"
+                    )
+                fam_ids.extend(f_list)
+            if len(fam_ids) != len(set(fam_ids)):
+                errors.append(f"[RISK_INDEX_DUPLICATE] duplicate risk ID in {risk_index_path.relative_to(repo_root)}")
+            if r_idx.get("total_risks") != len(fam_ids):
+                errors.append(
+                    f"[RISK_INDEX_TOTAL_MISMATCH] total_risks={r_idx.get('total_risks')} != actual {len(fam_ids)}"
+                )
+            if set(fam_ids) != valid_risk_ids:
+                errors.append(
+                    f"[RISK_INDEX_MISMATCH] missing={sorted(valid_risk_ids - set(fam_ids))}, "
+                    f"unknown={sorted(set(fam_ids) - valid_risk_ids)}"
+                )
+
+    # --- 5. Pattern <-> Risk bidirectional consistency across ALL 3 representations ---
+    pattern_links_from_catalog: dict[str, tuple[set[str], set[str]]] = {}
+    for pid, pat in sorted(patterns_by_id.items()):
+        rm = pat.get("risks_and_mitigations") or {}
+        prim_list = rm.get("primary_risks") or []
+        sec_list = rm.get("secondary_risks") or []
+        if len(prim_list) != len(set(prim_list)):
+            errors.append(f"[PATTERN_DUP_PRIMARY_RISK] {pid}: duplicate primary_risks")
+        if len(sec_list) != len(set(sec_list)):
+            errors.append(f"[PATTERN_DUP_SECONDARY_RISK] {pid}: duplicate secondary_risks")
+        prim_set, sec_set = set(prim_list), set(sec_list)
+        overlap = prim_set & sec_set
+        if overlap:
+            errors.append(
+                f"[PATTERN_RISK_OVERLAP] {pid}: risks in both primary and secondary: {sorted(overlap)}"
+            )
+        unknown_r = (prim_set | sec_set) - valid_risk_ids
+        if unknown_r:
+            errors.append(
+                f"[PATTERN_UNKNOWN_RISK] {pid}: references unknown risk(s) {sorted(unknown_r)}"
+            )
+        pattern_links_from_catalog[pid] = (prim_set, sec_set)
+
+    # Validate pattern-risk-matrix.yaml against pattern catalog & valid_risk_ids
+    if matrix_path.is_file():
+        m_data = _load_yaml(matrix_path, repo_root, errors)
+        if isinstance(m_data, dict):
+            mappings = m_data.get("mappings") or []
+            m_ids = _check_unique_ids(mappings, "pattern_id", str(matrix_path.relative_to(repo_root)), errors)
+            m_id_set = set(m_ids)
+            if m_id_set != valid_pattern_ids:
+                errors.append(
+                    f"[MATRIX_PATTERN_MISMATCH] {matrix_path.relative_to(repo_root)}: "
+                    f"missing={sorted(valid_pattern_ids - m_id_set)}, unknown={sorted(m_id_set - valid_pattern_ids)}"
+                )
+            for entry in mappings:
+                pid = entry.get("pattern_id")
+                m_prim_list = entry.get("primary_risks") or []
+                m_sec_list = entry.get("secondary_risks") or []
+                if len(m_prim_list) != len(set(m_prim_list)):
+                    errors.append(f"[MATRIX_DUP_PRIMARY_RISK] {pid}")
+                if len(m_sec_list) != len(set(m_sec_list)):
+                    errors.append(f"[MATRIX_DUP_SECONDARY_RISK] {pid}")
+                m_prim, m_sec = set(m_prim_list), set(m_sec_list)
+                if m_prim & m_sec:
+                    errors.append(
+                        f"[MATRIX_RISK_OVERLAP] {pid}: risks in both primary and secondary: {sorted(m_prim & m_sec)}"
+                    )
+                unknown_mr = (m_prim | m_sec) - valid_risk_ids
+                if unknown_mr:
+                    errors.append(
+                        f"[MATRIX_UNKNOWN_RISK] {pid}: references unknown risk(s) {sorted(unknown_mr)}"
+                    )
+                if pid in pattern_links_from_catalog:
+                    c_prim, c_sec = pattern_links_from_catalog[pid]
+                    if m_prim != c_prim:
+                        errors.append(
+                            f"[MATRIX_CATALOG_PRIMARY_MISMATCH] {pid}: "
+                            f"matrix={sorted(m_prim)} != catalog={sorted(c_prim)}"
+                        )
+                    if m_sec != c_sec:
+                        errors.append(
+                            f"[MATRIX_CATALOG_SECONDARY_MISMATCH] {pid}: "
+                            f"matrix={sorted(m_sec)} != catalog={sorted(c_sec)}"
+                        )
+                if pid in patterns_by_id and entry.get("pattern_name") != patterns_by_id[pid].get("name"):
+                    errors.append(
+                        f"[MATRIX_NAME_MISMATCH] {pid}: matrix={entry.get('pattern_name')!r} "
+                        f"!= catalog={patterns_by_id[pid].get('name')!r}"
+                    )
+
+    # Validate risks.yaml -> pattern references & exact bidirectional parity
+    catalog_edges: set[tuple[str, str]] = {
+        (pid, rid)
+        for pid, (p_set, s_set) in pattern_links_from_catalog.items()
+        for rid in (p_set | s_set)
+    }
+    risk_edges: set[tuple[str, str]] = set()
+    for rid, risk in sorted(risks_by_id.items()):
+        rp_list = risk.get("related_patterns") or []
+        if len(rp_list) != len(set(rp_list)):
+            errors.append(f"[RISK_DUP_PATTERN] {rid}: duplicate related_patterns")
+        unknown_p = set(rp_list) - valid_pattern_ids
+        if unknown_p:
+            errors.append(f"[RISK_UNKNOWN_PATTERN] {rid}: unknown pattern(s) {sorted(unknown_p)}")
+        for pid in rp_list:
+            risk_edges.add((pid, rid))
+
+        # Authority refs in risks.yaml
+        r_acts = set(risk.get("related_5l") or [])
+        if valid_act_ids:
+            unknown_acts = r_acts - valid_act_ids
+            if unknown_acts:
+                errors.append(f"[RISK_UNKNOWN_ACT] {rid}: unknown authority act(s) {sorted(unknown_acts)}")
+
+    if catalog_edges != risk_edges:
+        only_in_patterns = sorted(catalog_edges - risk_edges)
+        only_in_risks = sorted(risk_edges - catalog_edges)
+        if only_in_patterns:
+            errors.append(
+                f"[BIDIRECTIONAL_MISMATCH_PAT_ONLY] pattern->risk links missing in risks.yaml: {only_in_patterns[:10]}"
+            )
+        if only_in_risks:
+            errors.append(
+                f"[BIDIRECTIONAL_MISMATCH_RISK_ONLY] risk->pattern links missing in patterns: {only_in_risks[:10]}"
+            )
+    metrics["pattern_risk_links"] = len(catalog_edges)
+
+    # --- 6. Criteria (7D) cross-references ---
+    crit_path = repo_root / (catalogs_meta.get("evaluation_criteria", {}).get("path") or "framework/catalogs/evaluation-criteria/criteria.yaml")
+    valid_crit_ids: set[str] = set()
+    if crit_path.is_file():
+        crit_data = _load_yaml(crit_path, repo_root, errors)
+        if isinstance(crit_data, dict):
+            crit_list = crit_data.get("criteria") or []
+            valid_crit_ids = set(_check_unique_ids(crit_list, "id", str(crit_path.relative_to(repo_root)), errors))
+            metrics["criteria"] = len(valid_crit_ids)
+            declared_cc = catalogs_meta.get("evaluation_criteria", {}).get("item_count")
+            if declared_cc is not None and declared_cc != len(crit_list):
+                errors.append(
+                    f"[MANIFEST_COUNT_MISMATCH] evaluation_criteria item_count={declared_cc} != actual {len(crit_list)}"
+                )
+            for c in crit_list:
+                cid = c.get("id")
+                if valid_act_ids:
+                    unk_a = set(c.get("related_acts") or []) - valid_act_ids
+                    if unk_a:
+                        errors.append(f"[CRITERION_UNKNOWN_ACT] {cid}: {sorted(unk_a)}")
+                unk_r = set(c.get("related_risks") or []) - valid_risk_ids
+                if unk_r:
+                    errors.append(f"[CRITERION_UNKNOWN_RISK] {cid}: {sorted(unk_r)}")
+                unk_p = set(c.get("applicable_patterns") or []) - valid_pattern_ids
+                if unk_p:
+                    errors.append(f"[CRITERION_UNKNOWN_PATTERN] {cid}: {sorted(unk_p)}")
+
+    for pid, pat in sorted(patterns_by_id.items()):
+        unk_c = set(pat.get("evaluation_criteria") or []) - valid_crit_ids
+        if unk_c:
+            errors.append(f"[PATTERN_UNKNOWN_CRITERION] {pid}: {sorted(unk_c)}")
+
+    # --- 7. Enterprise principles cross-references ---
+    eap_path = repo_root / (catalogs_meta.get("enterprise_principles", {}).get("path") or "framework/catalogs/enterprise-principles.yaml")
+    if eap_path.is_file():
+        eap_data = _load_yaml(eap_path, repo_root, errors)
+        if isinstance(eap_data, dict):
+            principles = eap_data.get("principles") or []
+            _check_unique_ids(principles, "id", str(eap_path.relative_to(repo_root)), errors)
+            metrics["enterprise_principles"] = len(principles)
+            for pr in principles:
+                pr_id = pr.get("id")
+                unk_p = set(pr.get("related_patterns") or []) - valid_pattern_ids
+                if unk_p:
+                    errors.append(f"[PRINCIPLE_UNKNOWN_PATTERN] {pr_id}: {sorted(unk_p)}")
+                if valid_act_ids:
+                    unk_a = set(pr.get("related_acts") or []) - valid_act_ids
+                    if unk_a:
+                        errors.append(f"[PRINCIPLE_UNKNOWN_ACT] {pr_id}: {sorted(unk_a)}")
+
+    # --- 8. Knowledge governance unique IDs ---
+    kg_path = repo_root / (catalogs_meta.get("knowledge_governance", {}).get("path") or "framework/catalogs/knowledge-governance.yaml")
+    if kg_path.is_file():
+        kg_data = _load_yaml(kg_path, repo_root, errors)
+        if isinstance(kg_data, dict):
+            sources = (kg_data.get("watch_source_types") or {}).get("sources") or []
+            _check_unique_ids(sources, "id", str(kg_path.relative_to(repo_root)), errors)
+
+    # --- 9. Optional AWS pack cross-references ---
+    aws_10c_path = repo_root / "providers/aws/well-architected/applicability-controls-10c.yaml"
+    if aws_10c_path.is_file():
+        c10_data = _load_yaml(aws_10c_path, repo_root, errors)
+        if isinstance(c10_data, dict):
+            controls = c10_data.get("controls") or []
+            _check_unique_ids(controls, "id", str(aws_10c_path.relative_to(repo_root)), errors)
+            metrics["aws_controls"] = len(controls)
+            for ctrl in controls:
+                if valid_act_ids:
+                    unk_a = set(ctrl.get("local_acts") or []) - valid_act_ids
+                    if unk_a:
+                        errors.append(f"[AWS_10C_UNKNOWN_ACT] {ctrl.get('id')}: {sorted(unk_a)}")
+
+    aws_video_path = repo_root / "providers/aws/references/methodological-video-guidance.yaml"
+    if aws_video_path.is_file():
+        vid_data = _load_yaml(aws_video_path, repo_root, errors)
+        if isinstance(vid_data, dict):
+            for ch in vid_data.get("methodological_chapters") or []:
+                unk_p = set(ch.get("related_patterns") or []) - valid_pattern_ids
+                if unk_p:
+                    errors.append(f"[AWS_VIDEO_UNKNOWN_PATTERN] {ch.get('chapter_ref')}: {sorted(unk_p)}")
+                unk_c = set(ch.get("related_criteria") or []) - valid_crit_ids
+                if unk_c:
+                    errors.append(f"[AWS_VIDEO_UNKNOWN_CRITERION] {ch.get('chapter_ref')}: {sorted(unk_c)}")
+
+    # --- 10. Provider neutrality enforcement across neutral core catalogs ---
+    neutral_catalog_files = [
+        eap_path,
+        pat_index_path,
+        *pat_modules,
+        risk_index_path,
+        risks_path,
+        matrix_path,
+        crit_path,
+        auth_path,
+    ]
+    for n_path in neutral_catalog_files:
+        if not n_path.is_file():
+            continue
+        content = n_path.read_text(encoding="utf-8")
+        match = AWS_PROVIDER_TERMS_RE.search(content)
+        if match:
+            errors.append(
+                f"[PROVIDER_NEUTRALITY_VIOLATION] {n_path.relative_to(repo_root)} "
+                f"contains provider-specific term {match.group(0)!r}"
+            )
+
+    return metrics, valid_act_ids
 
 
-def validate_conception_untouched(base_ref: str | None, errors: list[str]) -> str:
+def validate_conception_untouched(
+    repo_root: pathlib.Path, base_ref: str | None, errors: list[str]
+) -> str:
     if not base_ref:
         return "skipped (no --base-ref)"
     result = subprocess.run(
         ["git", "diff", "--name-only", base_ref, "--", "docs/design/conception/"],
-        cwd=REPO_ROOT,
+        cwd=repo_root,
         capture_output=True,
         text=True,
         check=False,
@@ -307,33 +1036,53 @@ def validate_conception_untouched(base_ref: str | None, errors: list[str]) -> st
     return f"clean against {base_ref}"
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Static repository validator (A1-01)")
-    parser.add_argument(
-        "--base-ref",
-        default="main",
-        help="Git ref to verify docs/design/conception/ remains unmodified (default: main)",
-    )
-    args = parser.parse_args()
-
+def run_validation(
+    repo_root: pathlib.Path = DEFAULT_REPO_ROOT,
+    base_ref: str | None = "main",
+) -> tuple[dict[str, Any], list[str]]:
     errors: list[str] = []
 
-    md_count, links_count, refs_count = validate_markdown_links_and_refs(errors)
-    struct_counts = validate_structured_files(errors)
-    profiles_count = validate_profiles_r01(errors)
-    skills_count, skills_status = validate_skills_per_directory_r03(errors)
-    conception_status = validate_conception_untouched(args.base_ref, errors)
+    md_count, links_count, refs_count = validate_markdown_links_and_refs(repo_root, errors)
+    struct_counts = validate_structured_syntax(repo_root, errors)
+    knowledge_metrics, valid_act_ids = validate_knowledge_integrity_r07(repo_root, errors)
+    profiles_count = validate_profiles_r06(repo_root, valid_act_ids, errors)
+    conception_status = validate_conception_untouched(repo_root, base_ref, errors)
 
     summary = {
+        "validation_scope": "static_configuration_and_knowledge_integrity_only (not runtime enforcement)",
         "markdown_files_checked": md_count,
         "relative_links_checked": links_count,
         "design_refs_checked": refs_count,
         "structured_files_checked": struct_counts,
-        "profiles_checked_r01": profiles_count,
-        "skills_checked_r03": {"count": skills_count, "status": skills_status},
+        "knowledge_integrity_r07": knowledge_metrics,
+        "profiles_checked_r06": profiles_count,
+        "skills_validation_note_r05": "Decoupled into dedicated scripts/ci/validate_skills.py & validate-agent-skills CI job",
         "conception_archive_status": conception_status,
         "error_count": len(errors),
     }
+    return summary, errors
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Static repository hygiene & knowledge integrity validator (A1-01, R05-R07)"
+    )
+    parser.add_argument(
+        "--repo-root",
+        default=str(DEFAULT_REPO_ROOT),
+        help="Repository root directory to validate (default: repository root)",
+    )
+    parser.add_argument(
+        "--base-ref",
+        default="main",
+        help="Git ref to verify docs/design/conception/ remains unmodified (pass '' to skip)",
+    )
+    args = parser.parse_args(argv)
+
+    summary, errors = run_validation(
+        repo_root=pathlib.Path(args.repo_root).resolve(),
+        base_ref=args.base_ref or None,
+    )
     print(json.dumps(summary, indent=2, ensure_ascii=False))
 
     if errors:

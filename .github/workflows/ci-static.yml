@@ -9,9 +9,15 @@ on:
 permissions:
   contents: read
 
+env:
+  # Official agentskills/agentskills repository commit (2026-11-04, Apache-2.0).
+  # Pinned directly from the official source repository instead of the unofficial
+  # third-party PyPI `skills-ref` package (agentskills/agentskills#114, #355).
+  SKILLS_REF_PINNED_SPEC: "git+https://github.com/agentskills/agentskills.git@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref"
+
 jobs:
   static-hygiene:
-    name: Links, References, Structured Artifacts & Frozen Design Check
+    name: Static Hygiene, Profiles (R06), Knowledge Integrity (R07) & Frozen Design
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository with history
@@ -24,10 +30,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install PyYAML for static YAML validation
+      - name: Install PyYAML (only dependency needed for static-hygiene)
         run: python3 -m pip install --no-cache-dir "PyYAML==6.0.3"
 
-      - name: Run static repository validator
+      - name: Run static repository & knowledge integrity validator
         run: |
           BASE_REF="origin/main"
           if ! git rev-parse --verify "$BASE_REF" >/dev/null 2>&1; then
@@ -35,45 +41,29 @@ jobs:
           fi
           python3 scripts/ci/validate_repo.py --base-ref "$BASE_REF"
 
+      - name: Run profile (R06) and knowledge integrity (R07) negative regression tests
+        run: python3 -m unittest scripts/ci/tests/test_validate_repo.py -v
+
   validate-agent-skills:
-    name: Validate Agent Skills Individually (R03)
+    name: Dedicated Agent Skills Validation & Regression Tests (R03 / R05)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Discover Agent Skills
-        id: discover
-        run: |
-          SKILLS=$(find framework/skills -mindepth 2 -maxdepth 2 -name "SKILL.md" 2>/dev/null || true)
-          if [ -z "$SKILLS" ]; then
-            echo "has_skills=false" >> "$GITHUB_OUTPUT"
-            echo "No Agent Skills present under framework/skills/ yet (expected during A1 foundation increment)."
-          else
-            echo "has_skills=true" >> "$GITHUB_OUTPUT"
-            echo "Discovered skills:"
-            echo "$SKILLS"
-          fi
-
-      - name: Set up Python 3.12 (only when skills are present)
-        if: steps.discover.outputs.has_skills == 'true'
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install skills-ref validator (only when skills are present)
-        if: steps.discover.outputs.has_skills == 'true'
-        run: python3 -m pip install --no-cache-dir skills-ref
+      - name: Install pinned official skills-ref validator
+        run: python3 -m pip install --no-cache-dir "$SKILLS_REF_PINNED_SPEC"
 
-      - name: Validate each Agent Skill directory individually (R03)
-        if: steps.discover.outputs.has_skills == 'true'
-        run: |
-          set -euo pipefail
-          for skill_md in framework/skills/*/SKILL.md; do
-            skill_dir="$(dirname "$skill_md")"
-            echo "Validating skill directory: $skill_dir"
-            skills-ref validate "$skill_dir"
-          done
+      - name: Validate repository Agent Skills individually (handles 0 skills in A1 cleanly)
+        run: python3 scripts/ci/validate_skills.py --skills-dir framework/skills
+
+      - name: Run Agent Skills CI regression tests against temporary synthetic fixtures (R05)
+        run: python3 -m unittest scripts/ci/tests/test_validate_skills.py -v
 
   secret-detection:
     name: Secret Detection (Gitleaks)
