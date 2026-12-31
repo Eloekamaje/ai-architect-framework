@@ -1,0 +1,115 @@
+{
+  "manifest_version": "1.0",
+  "provider_id": "aws",
+  "pack_version": "0.1.0-alpha.1",
+  "optional": true,
+  "loaded_by_default": false,
+  "activation_rule": "Charger uniquement lorsqu'un mandat inclut explicitement AWS parmi les options ou l'hébergement cible. Ne jamais charger par défaut sur un mandat local, hybride sans AWS ou autre cloud.",
+  "design_reserve": {
+    "id": "F10",
+    "status": "open",
+    "statement": "La documentation publique AWS fournit des repères techniques de référence ; elle ne prouve JAMAIS la configuration d'un compte d'entreprise, les SCP/IAM actifs, la résidence effective des données, les quotas disponibles, la conformité réglementaire ni la qualification de mise en production."
+  },
+  "last_verified": "2026-12-31",
+  "verification_methodology": {
+    "observed_constraint": "Les requêtes HTTP directes (webfetch) vers docs.aws.amazon.com depuis l'environnement local ont renvoyé HTTP 403.",
+    "mitigation_used": "Vérification croisée effectuée le 2026-12-31 par recherche ciblée sur le domaine officiel docs.aws.amazon.com ; les dates de révision officielles publiées et extraits vérifiés sont consignés par source ci-dessous."
+  },
+  "modules": {
+    "well_architected_and_lenses": "providers/aws/well-architected/framework-and-lenses.yaml",
+    "applicability_controls_10c": "providers/aws/well-architected/applicability-controls-10c.yaml",
+    "bedrock_model_lifecycle": "providers/aws/bedrock/model-selection-and-lifecycle.yaml",
+    "bedrock_rag_and_agentic": "providers/aws/bedrock/rag-and-agentic-architectures.yaml",
+    "bedrock_security_eval_cost_resilience": "providers/aws/bedrock/security-eval-cost-resilience.yaml",
+    "methodological_video_guidance": "providers/aws/references/methodological-video-guidance.yaml"
+  },
+  "authoritative_sources": [
+    {
+      "id": "AWS-SRC-01",
+      "title": "AWS Well-Architected Framework — Release Notes",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/release-notes.html",
+      "observed_source_revision": "2026-11-16",
+      "verified_at": "2026-12-31",
+      "status": "verified_via_official_domain_search"
+    },
+    {
+      "id": "AWS-SRC-02",
+      "title": "AWS Well-Architected — Generative AI Lens (Document Revisions)",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/document-revisions.html",
+      "observed_source_revision": "2025-11-19",
+      "verified_at": "2026-12-31",
+      "status": "verified_via_official_domain_search"
+    },
+    {
+      "id": "AWS-SRC-03",
+      "title": "AWS Well-Architected — Agentic AI Lens (Document Revisions)",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/document-revisions.html",
+      "observed_source_revision": "2026-06-10",
+      "verified_at": "2026-12-31",
+      "status": "verified_via_official_domain_search"
+    },
+    {
+      "id": "AWS-SRC-04",
+      "title": "Amazon Bedrock — Model lifecycle (models launched >= 2026-09-07) & Legacy model lifecycle",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html",
+      "related_urls": [
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html",
+        "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_FoundationModelLifecycle.html"
+      ],
+      "observed_source_revision": "Policy split effective 2026-09-07",
+      "verified_at": "2026-12-31",
+      "status": "verified_via_official_domain_search"
+    },
+    {
+      "id": "AWS-SRC-05",
+      "title": "Amazon Bedrock — Cross-Region inference, Inference profiles & Canada limited model selection",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html",
+      "related_urls": [
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-limited-model-selection.html",
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/quotas-runtime.html",
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/scaling-throughput-best-practices.html"
+      ],
+      "observed_source_revision": "Current as of 2026-12-31",
+      "verified_at": "2026-12-31",
+      "status": "verified_via_official_domain_search"
+    },
+    {
+      "id": "AWS-SRC-06",
+      "title": "Amazon Bedrock — Guardrails, Knowledge Bases Observability, CloudWatch Metrics & Prompt Caching",
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-runtime-metrics.html",
+      "related_urls": [
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-observability.html",
+        "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/gen-ai-inference-architecture-and-best-practices-on-aws/amazon-bedrock.html"
+      ],
+      "observed_source_revision": "Current as of 2026-12-31",
+      "verified_at": "2026-12-31",
+      "status": "verified_via_official_domain_search"
+    },
+    {
+      "id": "AWS-SRC-07",
+      "title": "Amazon Bedrock AgentCore — Release Notes, Policy (Cedar), Gateway & Memory",
+      "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html",
+      "related_urls": [
+        "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html",
+        "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-gateway-fgac.html"
+      ],
+      "observed_source_revision": "Current as of 2026-12-31 (note: originIdentity in Preview)",
+      "verified_at": "2026-12-31",
+      "status": "verified_via_official_domain_search"
+    },
+    {
+      "id": "AWS-SRC-08",
+      "title": "Référence méthodologique vidéo AWS (pointeurs de chapitres 19 & 22 uniquement — sans transcription)",
+      "url": "https://www.youtube.com/watch?v=DCLIByl1H8I",
+      "observed_source_revision": "Référencée dans docs/design/conception/19/ & 22/ (v0.68)",
+      "verified_at": "2026-12-31",
+      "status": "methodological_reference_only_not_authoritative_technical_spec"
+    }
+  ],
+  "remaining_uncertainties": [
+    "Disponibilité exacte par modèle, tarifs et quotas effectifs dans une région ou un compte AWS client spécifique (notamment ca-central-1 / ca-west-1).",
+    "Statut GA vs Preview de fonctionnalités récentes d'AgentCore (ex. originIdentity, règles Cedar avancées) à la date effective d'un mandat.",
+    "Conditions contractuelles d'entreprise (BAA/DPA, résidence des journaux, SCP/VPC endpoints, PrivateLink, KMS CMK) qui relèvent exclusivement du compte et du profil enterprise-approved."
+  ]
+}

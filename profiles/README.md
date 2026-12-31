@@ -1,0 +1,54 @@
+# Profils d'évaluation et de gouvernance (`profiles/`)
+
+Conformément à [`ADR-003`](../docs/architecture/adr/ADR-003-separation-of-method-provider-profile-and-mandate.md) et à la stratégie de test ([`08-testing-and-agent-evaluation-strategy.md`](../docs/architecture/08-testing-and-agent-evaluation-strategy.md)), les profils constituent l'**Ensemble 3** : ils décrivent les contraintes d'architecture, les règles de classification, les autorités humaines (`L01`–`L28`) et la politique d'exécution/réseau propres à un contexte donné, sans jamais modifier la méthode commune (`framework/`).
+
+> **Règle de sécurité absolue :** ce dépôt public contient **exclusivement des profils synthétiques** sous `profiles/examples/`. Aucun profil réel d'entreprise, aucun nom de personne physique, aucun identifiant interne, aucun secret et aucune donnée réelle ne doivent y être publiés.
+
+---
+
+## 1. Séparation des 3 profils et matrice réseau granulaire (`R01`)
+
+Afin de lever définitivement l'ambiguïté réseau relevée en revue architecturale (**`R01`**), chaque profil distingue explicitement **cinq axes indépendants** d'exécution et de connectivité :
+
+| Axe (`execution_and_network_policy`) | `synthetic-manual` *(ici)* | `synthetic-agentic` *(ici)* | `enterprise-approved` *(hors dépôt public, `MVP-1C`)* |
+|---|---|---|---|
+| **`local_deterministic_execution`** | `allowed` (hors ligne, zéro LLM) | `allowed` (fichiers locaux synthétiques + futur CLI) | `allowed` (poste durci / CI interne approuvée) |
+| **`approved_model_inference_destinations`** | `forbidden` (aucun appel modèle) | `allowed_pinned_only` (hôte + modèle explicitement épinglés dans le rapport d'évaluation ; données synthétiques uniquement) | `allowed_qualified_only` (passerelle/endpoint interne qualifié `L10`/`L18` pour la classe exacte) |
+| **`enterprise_system_connectivity`** | `forbidden` | `forbidden` | `governed_per_mandate` (lecture seule qualifiée `L02`/`L07`/`L10` ; jamais implicite) |
+| **`web_access`** | `forbidden` | `forbidden` *(aucun accès Web non restreint)* | `forbidden_by_default` (exceptions explicites hors données sensibles) |
+| **`arbitrary_external_tool_execution`** | `forbidden` | `forbidden` | `forbidden` (liste blanche d'outils qualifiés `AC15` / `L21` uniquement) |
+
+### Ce qu'un profil déclare vs ce qui l'applique (`ADR-006`)
+Un fichier `profile.yaml` est une **déclaration de politique** (Couche C1 en `MVP-0A`, vérifiable par le futur CLI en `MVP-0B` / Couche C2). Il **n'empêche pas physiquement** un assistant IA d'accéder au réseau ou au disque : le blocage effectif repose sur les permissions d'hôte (C3), les permissions OS/sandbox réseau (C4) et les contrôles d'entreprise (C5).
+
+---
+
+## 2. Vocabulaire normalisé des contraintes (`14D` / `INC-14`)
+
+Chaque capacité ou technologie figurant dans un profil porte l'un des **5 statuts exclusifs** :
+1. **`mandatory`** — composant imposé par l'organisation sur ce périmètre (ex. Entra ID / OIDC) ;
+2. **`approved`** — composant autorisé dans les conditions de sa fiche ;
+3. **`preferred`** — préférence d'orientation (ne lève **jamais** une interdiction ni un statut `unknown`) ;
+4. **`unknown`** — statut non établi ou preuve manquante (**suspend** tout usage réel dépendant jusqu'à clarification) ;
+5. **`forbidden`** — explicitement interdit sur ce périmètre (écartement immédiat, sauf voie de dérogation `L23` formellement prévue par la règle).
+
+---
+
+## 3. Spécification du futur profil `enterprise-approved` (hors dépôt public · `MVP-1C`)
+
+Le profil **`enterprise-approved`** ne doit **jamais** être stocké dans ce dépôt public. Lorsqu'une organisation prépare un pilote contrôlé (`MVP-1C`), elle crée un **dépôt Git interne privé** (droits restreints, commits signés, revue Sécurité + Architecture) respectant le même contrat de fichiers :
+
+```text
+<private-enterprise-profile-repo>/
+├── profile.yaml            # Contraintes réelles (5 statuts), classification, destinations qualifiées L10/L15
+├── authorities.csv         # Liaisons réelles L01..L28 vers des rôles/instances nommés, suppléants et délais
+├── evidence-attestations/  # Références datées (ID, validité [start, end), propriétaire) sans secrets bruts
+└── CHANGELOG.md            # Journal des révisions visé par les autorités de domaine
+```
+
+### Prérequis obligatoires avant d'activer `enterprise-approved` (`5L` / `19H`)
+- **Identité & autorisations (C5) :** liaison effective avec Entra ID / OIDC, ACL Git privées et protection de branches.
+- **Destinations & traces (`L10`, `L15`) :** inventaire daté des régions, routes de secours, rétention et politique DLP/masquage pour chaque classe d'information.
+- **Validation des délégations (`L01`–`L28`) :** chaque acte `L*` relié à une autorité réelle confirmée avec suppléance (aucun rôle fictif résiduel).
+- **Revue réglementaire & risque (`F09`, `19H`) :** confirmation interne de l'applicabilité des directives (ex. BSIF `B-10`, `B-13`, `E-23` édition 2027, vie privée) par les fonctions compétentes — **le framework ne fournit aucun avis juridique ni attestation de conformité**.
+- **Acte d'ouverture (`L28`) :** autorisation écrite explicite de pilote délimité (distincte de la production).

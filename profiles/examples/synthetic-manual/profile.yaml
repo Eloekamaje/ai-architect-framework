@@ -1,0 +1,92 @@
+schema_version: "1.0-draft"
+profile_id: "synthetic-manual"
+profile_kind: "synthetic"
+environment_scope: "local_offline_deterministic"
+version: "0.1.0"
+review_date: "2026-12-31"
+description: >-
+  Profil synthétique strictement hors ligne, sans LLM, sans hôte agentique et sans
+  réseau. Utilisé pour la qualification déterministe TDD (MVP-0B, MVP-1A), les tests
+  de contrat CLI boîte noire et l'épreuve humaine manuelle (Essai 0, K20).
+
+data_constraints:
+  allowed_data_classes:
+    - "synthetic_public"
+    - "synthetic_internal_exercise"
+  forbidden_data_classes:
+    - "real_customer_data"
+    - "real_enterprise_confidential"
+    - "credentials_or_secrets"
+  real_enterprise_data_permitted: false
+  synthetic_only_notice: >-
+    Toutes les valeurs, rôles et contraintes ci-dessous sont exclusivement synthétiques
+    et servent uniquement à l'évaluation du framework.
+
+execution_and_network_policy:
+  local_deterministic_execution:
+    status: "allowed"
+    scope: "Lecture/écriture dans un répertoire de mandat synthétique isolé et exécution hors ligne des validateurs locaux."
+  approved_model_inference_destinations:
+    status: "forbidden"
+    scope: "Aucun appel à un modèle de langage (distant ou local) n'est autorisé sous synthetic-manual."
+    destinations: []
+  enterprise_system_connectivity:
+    status: "forbidden"
+    scope: "Aucun connecteur vers des systèmes d'entreprise (annuaire réel, Kafka réel, API métier, SharePoint, Jira)."
+  web_access:
+    status: "forbidden"
+    scope: "Aucun accès Web sortant pendant l'exécution d'un mandat ou d'une suite de tests."
+  arbitrary_external_tool_execution:
+    status: "forbidden"
+    scope: "Aucune exécution d'outil externe, serveur MCP ou binaire non qualifié."
+
+enterprise_capability_constraints:
+  identity_and_access:
+    - capability: "Microsoft Entra ID + OIDC (modèle synthétique)"
+      status: "mandatory"
+      note: "Modélise l'authentification fédérée obligatoire ; ne vaut jamais autorisation documentaire (R01)."
+    - capability: "Registre d'habilitations métier faisant foi (synthétique)"
+      status: "mandatory"
+      note: "Source de vérité des droits documentaires courants (P03, R02)."
+  integration_and_events:
+    - capability: "Apache Kafka interne existant (synthétique)"
+      status: "approved"
+      note: "Admis pour projections tolérant un délai borné (P04), jamais comme preuve unique de droit courant."
+    - capability: "APIs métier existantes"
+      status: "preferred"
+      note: "À évaluer avant tout nouveau service."
+  ai_and_cloud_services:
+    - capability: "Solutions déterministes locales sans IA (P01–P06)"
+      status: "preferred"
+      note: "Ligne de base obligatoire avant toute option IA."
+    - capability: "Amazon Bedrock (modèles et routes)"
+      status: "unknown"
+      note: "Statut inconnu par défaut dans ce profil hors ligne ; exige qualification de compte, région et repli (F10, L10)."
+    - capability: "Envoi de contenu vers un service public non qualifié"
+      status: "forbidden"
+      note: "Strictement interdit (AC03, L10)."
+
+information_classification_policy:
+  levels:
+    - id: "S0"
+      label: "Synthétique public"
+      external_transfer_allowed: false
+    - id: "S1"
+      label: "Synthétique interne exercice"
+      external_transfer_allowed: false
+    - id: "S2"
+      label: "Synthétique restreint exercice (simule confidentiel)"
+      external_transfer_allowed: false
+  derived_artifacts_rule: >-
+    Les titres, extraits, vecteurs, résumés et journaux héritent de la classification
+    la plus élevée de leurs sources tant qu'aucune règle explicite de déclassement (L15/L19)
+    n'est documentée (risque DA02).
+
+enforcement_boundaries:
+  active_layers_in_mvp_0a:
+    - "C1 (consignes documentaires)"
+    - "C4 (isolement manuel de répertoire et permissions OS si appliquées par l'opérateur)"
+  not_yet_active_in_mvp_0a:
+    - "C2 (noyau CLI déterministe — prévu en MVP-0B)"
+    - "C5 (autorisation d'entreprise IAM/DLP — prévue en MVP-1C)"
+  authorities_registry: "authorities.csv"

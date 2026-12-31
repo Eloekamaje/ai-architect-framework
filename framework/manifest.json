@@ -1,0 +1,71 @@
+{
+  "manifest_version": "1.0",
+  "framework_id": "ai-architect-framework",
+  "method_version": "0.1.0-alpha.1",
+  "increment": "MVP-0A-A1",
+  "design_baseline": "docs/design/conception/ (v0.68, read-only)",
+  "last_reviewed": "2026-12-31",
+  "provider_neutral": true,
+  "progressive_disclosure_entrypoint": "framework/catalogs/README.md",
+  "catalogs": {
+    "enterprise_principles": {
+      "version": "0.1.0",
+      "source_design": ["7A", "7C", "14D", "19D", "19G", "19H"],
+      "path": "framework/catalogs/enterprise-principles.yaml"
+    },
+    "architecture_patterns": {
+      "version": "0.1.0",
+      "source_design": ["7A", "19D"],
+      "index": "framework/catalogs/architecture-patterns/index.yaml",
+      "modules": [
+        "framework/catalogs/architecture-patterns/deterministic-and-integration.yaml",
+        "framework/catalogs/architecture-patterns/predictive-and-retrieval.yaml",
+        "framework/catalogs/architecture-patterns/generative-and-adaptation.yaml",
+        "framework/catalogs/architecture-patterns/orchestration-and-agentic.yaml"
+      ],
+      "item_count": 18
+    },
+    "risks_and_mitigations": {
+      "version": "0.1.0",
+      "source_design": ["7B"],
+      "index": "framework/catalogs/risks-and-mitigations/index.yaml",
+      "modules": [
+        "framework/catalogs/risks-and-mitigations/risks.yaml",
+        "framework/catalogs/risks-and-mitigations/pattern-risk-matrix.yaml"
+      ],
+      "item_count": 36
+    },
+    "evaluation_criteria": {
+      "version": "0.1.0",
+      "source_design": ["7D"],
+      "path": "framework/catalogs/evaluation-criteria/criteria.yaml",
+      "item_count": 24
+    },
+    "authorities": {
+      "version": "0.1.0",
+      "source_design": ["5L"],
+      "path": "framework/catalogs/authorities/decision-rights.yaml",
+      "item_count": 28
+    },
+    "knowledge_governance": {
+      "version": "0.1.0",
+      "source_design": ["7F"],
+      "path": "framework/catalogs/knowledge-governance.yaml"
+    }
+  },
+  "optional_provider_packs": [
+    {
+      "provider_id": "aws",
+      "manifest_path": "providers/aws/manifest.json",
+      "loaded_by_default": false,
+      "activation_condition": "Uniquement si le mandat declare explicitement une cible ou option AWS (reserve F10 active)."
+    }
+  ],
+  "pending_increments": {
+    "skills": "Prevu en MVP-0A (A2-02) — aucun skill actif dans A1",
+    "templates": "Prevu en MVP-0A (A2-01)",
+    "schemas": "Prevu en MVP-0B (B1-02)",
+    "deterministic_kernel": "Prevu en MVP-0B (B1-03..B3-02)",
+    "host_adapters": "Prevu en MVP-0C (C1-01..C1-03)"
+  }
+}

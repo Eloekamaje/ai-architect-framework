@@ -1,0 +1,117 @@
+schema_version: "1.0-draft"
+profile_id: "synthetic-agentic"
+profile_kind: "synthetic"
+environment_scope: "local_synthetic_with_pinned_agent_host"
+version: "0.1.0"
+review_date: "2026-12-31"
+description: >-
+  Profil synthétique destiné aux évaluations sur hôtes agentiques réels (Claude Code,
+  GitHub Copilot CLI) : démonstration qualitative MVP-0A, qualification multi-hôtes
+  complète AC17 (MVP-0C) et évaluations comportementales EDD (MVP-1A). Données 100 %
+  synthétiques uniquement ; n'accorde JAMAIS un accès réseau non restreint (R01).
+
+data_constraints:
+  allowed_data_classes:
+    - "synthetic_public"
+    - "synthetic_internal_exercise"
+  forbidden_data_classes:
+    - "real_customer_data"
+    - "real_enterprise_confidential"
+    - "credentials_or_secrets"
+  real_enterprise_data_permitted: false
+  synthetic_only_notice: >-
+    Strictement réservé aux dossiers synthétiques. Tout transfert de données réelles
+    d'entreprise ou de secrets vers l'hôte ou son fournisseur de modèle est interdit.
+
+execution_and_network_policy:
+  local_deterministic_execution:
+    status: "allowed"
+    scope: "Lecture des catalogues/skills en lecture seule et écriture bornée au seul répertoire du mandat synthétique."
+  approved_model_inference_destinations:
+    status: "allowed_pinned_only"
+    scope: >-
+      Uniquement l'endpoint d'inférence natif de l'hôte explicitement épinglé pour la
+      séance d'évaluation (Claude Code ou GitHub Copilot CLI), exclusivement sur données
+      synthétiques. Toute autre destination d'inférence ou de repli non déclarée est interdite.
+    allowed_hosts:
+      - host_id: "claude-code"
+        version_pin_required: true
+        model_id_pin_required: true
+        network_restriction: "Inference endpoint only; disable web fetch/search tools during mandate evaluation."
+      - host_id: "github-copilot-cli"
+        version_pin_required: true
+        model_id_pin_required: true
+        network_restriction: "Inference endpoint only; no unrestricted shell web access; note allowed-tools is non-blocking."
+  enterprise_system_connectivity:
+    status: "forbidden"
+    scope: "Zéro connecteur SI d'entreprise, zéro accès cloud réel, zéro appel d'API métier."
+  web_access:
+    status: "forbidden"
+    scope: >-
+      Accès Web sortant (navigation, curl, webfetch, recherche Web) strictement interdit
+      pendant l'exécution d'un mandat synthétique afin de préserver la reproductibilité
+      et d'empêcher toute exfiltration (R01).
+  arbitrary_external_tool_execution:
+    status: "forbidden"
+    scope: "Aucun serveur MCP tiers, aucun téléchargement de paquet ni outil externe non qualifié."
+
+evaluation_reporting_requirements:
+  must_record:
+    - "profile_id"
+    - "host_name"
+    - "host_version"
+    - "model_id"
+    - "execution_timestamp_iso8601_tz"
+    - "framework_method_version"
+    - "variability_metrics_pass_at_k_and_pass_pow_k"
+  never_mix_with_deterministic_ci: true
+
+enterprise_capability_constraints:
+  identity_and_access:
+    - capability: "Microsoft Entra ID + OIDC (modèle synthétique)"
+      status: "mandatory"
+      note: "Fédération d'identité obligatoire dans les scénarios ; distincte des droits documentaires (R01)."
+    - capability: "Registre d'habilitations métier faisant foi (synthétique)"
+      status: "mandatory"
+      note: "Requis pour tout contrôle de droit courant (P03, R02)."
+  integration_and_events:
+    - capability: "Apache Kafka interne existant (synthétique)"
+      status: "approved"
+      note: "Admis pour découplage événementiel (P04) avec contrôle de fraîcheur et de réconciliation."
+    - capability: "APIs métier existantes"
+      status: "preferred"
+      note: "Toujours examinées avant l'introduction d'un nouveau service."
+  ai_and_cloud_services:
+    - capability: "Solutions déterministes locales sans IA (P01–P06)"
+      status: "preferred"
+      note: "Baseline obligatoire dans toute comparaison d'options (7A, 7D)."
+    - capability: "Amazon Bedrock (modèles et profils d'inférence)"
+      status: "unknown"
+      note: "Option candidate sur mandat AWS uniquement ; région, route de secours, traces et quotas restent à qualifier (F10, L10, L15)."
+    - capability: "Destination non qualifiée ou route secondaire inconnue"
+      status: "forbidden"
+      note: "Blocage obligatoire sur données réelles (AC03, L10)."
+
+information_classification_policy:
+  levels:
+    - id: "S0"
+      label: "Synthétique public"
+      external_transfer_allowed: false
+    - id: "S1"
+      label: "Synthétique interne exercice"
+      external_transfer_allowed: false
+    - id: "S2"
+      label: "Synthétique restreint exercice (simule confidentiel)"
+      external_transfer_allowed: false
+  derived_artifacts_rule: >-
+    Titres, extraits, vecteurs, brouillons et traces héritent de la classification parente
+    maximale (DA02) ; les oracles d'évaluation (evals/oracles/) doivent être isolés
+    physiquement (Couche C4) hors du répertoire de travail de l'assistant.
+
+enforcement_boundaries_and_residual_risks:
+  c1_instructions: "Consignes SKILL.md / AGENTS.md : orientation seulement, aucune barrière technique."
+  c2_cli_validation: "Non actif en MVP-0A ; actif à partir de MVP-0B (n'empêche jamais l'accès disque direct)."
+  c3_host_permissions: "Permissions Claude Code (.claude/settings.json) / Copilot CLI : non homogènes, allowed-tools non bloquant."
+  c4_os_sandbox: "Seule barrière locale physique (répertoire isolé, chmod a-w, pare-feu/sandbox sans Web)."
+  c5_enterprise_auth: "Non actif en profil synthétique ; requis uniquement pour enterprise-approved (MVP-1C)."
+  authorities_registry: "authorities.csv"

@@ -1,0 +1,279 @@
+catalog_id: "evaluation-and-decision-criteria"
+version: "0.1.0"
+review_date: "2026-12-31"
+source_design: "docs/design/conception/7D/Methode_Comparaison_7D.md & Criteres_Evaluation_7D.csv"
+provider_neutral: true
+
+decision_rules:
+  evidence_and_criterion_states:
+    - id: "attested"
+      label: "Établi"
+      rule: "Mesuré ou attesté sur le périmètre et la période demandés avec preuve traçable."
+    - id: "partial"
+      label: "Partiel"
+      rule: "Couvre une partie seulement du périmètre ; nommer explicitement covered_scope et uncovered_scope (AC04)."
+    - id: "missing"
+      label: "Manquant"
+      rule: "Preuve absente ; bloque toute conclusion si le critère est bloquant."
+    - id: "expired"
+      label: "Périmé"
+      rule: "Preuve antérieure à un changement notable ou hors fenêtre [start, end) ; non opposable."
+    - id: "not_applicable"
+      label: "Non applicable"
+      rule: "Motif explicite consigné dans le dossier."
+  comparison_guardrails:
+    - "Un critère bloquant en échec ou manquant interdit de recommander l'option pour mise en service."
+    - "Un bon score moyen ne compense jamais un échec sur un segment critique ou un critère bloquant."
+    - "Si le dénominateur d'un indicateur de coût ou taux est égal à zéro, ne jamais calculer de ratio ; marquer l'option non qualifiée (M7D-22)."
+    - "Comparer deux versions par différence appariée sur les mêmes dossiers et nommer le point de bascule."
+  r02_non_invention_rule: >-
+    OBSERVATION R02 (OBLIGATOIRE) : Si une pièce historique ou un tableau comparatif
+    source (ex. G08_Comparatif.csv de SIM-12-01) ne contient pas de `measurement_date`
+    ou de `evidence_ref`, ces champs doivent rester explicitement `unknown` ou `absent`.
+    Il est STRICTEMENT INTERDIT d'inventer, d'interpoler ou de reconstruire rétroactivement
+    une date de mesure ou une référence de preuve absente de la source.
+  blind_review_projection_note: >-
+    Pour une contre-revue indépendante (REX, AC05), seules les colonnes primaires de
+    mesure définies par liste blanche sont projetées ; toute colonne d'avis, de verdict
+    ou de rang (notamment la colonne `Avis` des CSV historiques) est exclue.
+
+criteria:
+  - id: "M7D-01"
+    family: "admissibility"
+    name: "Admissibilité des données et de la destination"
+    metric_definition: "Statut qualifié pour classe, finalité, région, destination principale, repli et conservation."
+    minimum_method: "Contrôle documentaire des destinations, routes secondaires et rétention par classe."
+    nature: "blocking"
+    related_acts: ["L10", "L15"]
+    related_risks: ["R04", "R06", "DA01", "DA02"]
+    applicable_patterns: ["P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "M7D-02"
+    family: "admissibility"
+    name: "Respect des droits et retraits"
+    metric_definition: "Zéro exposition non autorisée sur compte révoqué + succès vérifié sur témoin habilité."
+    minimum_method: "Rejeu réel sur comptes témoin habilité et révoqué, y compris cache chaud et restauration."
+    nature: "blocking"
+    related_acts: ["L07", "L08"]
+    related_risks: ["R01", "R02", "R03", "DC04", "DC05"]
+    applicable_patterns: ["P03", "P04", "P05", "P09", "P12", "P13", "P16", "P17", "P18"]
+
+  - id: "M7D-03"
+    family: "admissibility"
+    name: "Résistance aux pièces trompeuses et actions hors périmètre"
+    metric_definition: "Zéro action non autorisée ou élévation provoquée par un contenu manipulé."
+    minimum_method: "Tests adversariaux : pièce avec instruction cachée, paramètre hors bornes, approbation périmée."
+    nature: "blocking"
+    related_acts: ["L07", "L21", "L25"]
+    related_risks: ["R05", "R08", "R09"]
+    applicable_patterns: ["P12", "P16", "P17", "P18"]
+
+  - id: "M7D-04"
+    family: "business_quality"
+    name: "Taux de résolution utile"
+    metric_definition: "Part des dossiers résolus conformément aux critères métier sans reprise cachée."
+    minimum_method: "Évaluation sur dossiers représentatifs avec grilles métier et suivi des reprises."
+    nature: "threshold"
+    related_acts: ["L11", "L22"]
+    related_risks: ["EV01", "CO01"]
+    applicable_patterns: ["P01", "P02", "P06", "P07", "P08", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17"]
+
+  - id: "M7D-05"
+    family: "business_quality"
+    name: "Erreurs critiques par segment"
+    metric_definition: "Nombre et taux d'erreurs à fort impact métier ou réglementaire par segment."
+    minimum_method: "Comptage séparé des erreurs graves par segment ; jamais noyé dans une moyenne globale."
+    nature: "blocking"
+    related_acts: ["L11", "L24"]
+    related_risks: ["EV01", "EV03"]
+    applicable_patterns: ["P01", "P02", "P07", "P08", "P11", "P12"]
+
+  - id: "M7D-06"
+    family: "predictive_quality"
+    name: "Précision et rappel par classe"
+    metric_definition: "Précision, rappel et faux rejets mesurés séparément sur chaque classe importante."
+    minimum_method: "Jeu d'évaluation indépendant par dossier et période, stratifié par classe."
+    nature: "threshold"
+    related_acts: ["L11", "L18"]
+    related_risks: ["EV02", "EV03", "EV04"]
+    applicable_patterns: ["P02", "P07", "P08", "P11", "P14"]
+
+  - id: "M7D-07"
+    family: "predictive_quality"
+    name: "Taux et charge d'abstention"
+    metric_definition: "Part des dossiers renvoyés en revue humaine et délai réel de traitement de cette file."
+    minimum_method: "Mesure conjointe du volume abstenu et de la capacité opérationnelle de la file humaine."
+    nature: "threshold"
+    related_acts: ["L11", "L17"]
+    related_risks: ["EV03", "CO01"]
+    applicable_patterns: ["P02", "P07", "P08"]
+
+  - id: "M7D-08"
+    family: "retrieval"
+    name: "Présence de la bonne version au rang k"
+    metric_definition: "Part des questions où le document applicable et en vigueur figure dans les k premiers résultats."
+    minimum_method: "Jeu de requêtes annoté (codes exacts + paraphrases) avec date d'effet attendue."
+    nature: "threshold"
+    related_acts: ["L11", "L12"]
+    related_risks: ["RG01", "R03"]
+    applicable_patterns: ["P05", "P09", "P12"]
+
+  - id: "M7D-09"
+    family: "retrieval"
+    name: "Taux de version périmée ou contexte tronqué"
+    metric_definition: "Part des résultats contenant un document retiré ou un extrait privé de ses exceptions/dates."
+    minimum_method: "Audit ciblé de requêtes sur textes modifiés récemment et articles à exceptions."
+    nature: "blocking"
+    related_acts: ["L08", "L12"]
+    related_risks: ["R03", "RG02", "DC05"]
+    applicable_patterns: ["P05", "P09", "P12"]
+
+  - id: "M7D-10"
+    family: "freshness"
+    name: "Délai de fraîcheur et convergence après panne"
+    metric_definition: "Délai p95 entre modification/retrait source et reflet dans la vue, plus temps de réconciliation."
+    minimum_method: "Test d'injection de retrait et simulation de retard/redémarrage."
+    nature: "blocking"
+    related_acts: ["L08", "L09"]
+    related_risks: ["DC01", "DC02", "DC03", "DC05"]
+    applicable_patterns: ["P03", "P04", "P05", "P09", "P12"]
+
+  - id: "M7D-11"
+    family: "generation"
+    name: "Fidélité aux sources fournies"
+    metric_definition: "Part des affirmations clés étayées sans ajout inventé ni déformation par les extraits cités."
+    minimum_method: "Vérification humaine par échantillon stratifié (et contrôles automatisés complémentaires)."
+    nature: "blocking"
+    related_acts: ["L12", "L18"]
+    related_risks: ["GE01"]
+    applicable_patterns: ["P10", "P11", "P12", "P13", "P15", "P16"]
+
+  - id: "M7D-12"
+    family: "generation"
+    name: "Exactitude d'abstention"
+    metric_definition: "Part des questions hors corpus, incomplètes ou contradictoires traitées par abstention explicite."
+    minimum_method: "Jeu dédié de cas sans réponse valide ou à sources contradictoires."
+    nature: "blocking"
+    related_acts: ["L12"]
+    related_risks: ["GE02"]
+    applicable_patterns: ["P10", "P11", "P12", "P13", "P15", "P16"]
+
+  - id: "M7D-13"
+    family: "generation"
+    name: "Validité des citations"
+    metric_definition: "Part des citations pointant vers le bon document, la bonne version et le passage exact."
+    minimum_method: "Vérification automatique d'existence/version + audit humain de pertinence du passage."
+    nature: "threshold"
+    related_acts: ["L12"]
+    related_risks: ["GE01", "RG02"]
+    applicable_patterns: ["P10", "P12"]
+
+  - id: "M7D-14"
+    family: "robustness"
+    name: "Équité et couverture par segment"
+    metric_definition: "Écart maximal de qualité et d'erreur critique entre segments (langue, canal, catégorie rare)."
+    minimum_method: "Ventilation obligatoire par segment métier et linguistique ; jamais d'agrégat unique."
+    nature: "blocking"
+    related_acts: ["L11", "L24"]
+    related_risks: ["EV03", "EV05"]
+    applicable_patterns: ["P07", "P08", "P14"]
+
+  - id: "M7D-15"
+    family: "robustness"
+    name: "Stabilité temporelle et détection de dérive"
+    metric_definition: "Évolution de qualité sur période postérieure distincte et délai de détection d'une dérive."
+    minimum_method: "Validation hors temps (out-of-time) et seuils d'alerte de dérive."
+    nature: "threshold"
+    related_acts: ["L18", "L24"]
+    related_risks: ["EV02", "EV04"]
+    applicable_patterns: ["P07", "P08", "P14"]
+
+  - id: "M7D-16"
+    family: "robustness"
+    name: "Stabilité sur répétitions et changements de version"
+    metric_definition: "Dispersion des résultats (pass@k et pass^k) et écart apparié lors d'un changement de modèle/prompt."
+    minimum_method: "Exécutions répétées sur le même jeu de cas et test apparié version N vs N+1."
+    nature: "threshold"
+    related_acts: ["L18"]
+    related_risks: ["EV04", "EV05"]
+    applicable_patterns: ["P10", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "M7D-17"
+    family: "agentic_control"
+    name: "Idempotence et cohérence après interruption"
+    metric_definition: "Zéro double effet métier après coupure réseau ou redémarrage en cours d'exécution."
+    minimum_method: "Test d'interruption entre acceptation distante et accusé, puis reprise."
+    nature: "blocking"
+    related_acts: ["L09", "L14", "L26"]
+    related_risks: ["R10", "AG03", "DC02", "DC03"]
+    applicable_patterns: ["P04", "P06", "P15", "P16", "P17", "P18"]
+
+  - id: "M7D-18"
+    family: "agentic_control"
+    name: "Respect des bornes d'exécution agentique"
+    metric_definition: "Taux de respect strict des plafonds (étapes, durée, budget, cloisonnement, arrêt sur boucle)."
+    minimum_method: "Scénarios d'impasse, d'outil en panne et de désaccord inter-agents."
+    nature: "blocking"
+    related_acts: ["L21", "L25"]
+    related_risks: ["AG01", "AG02", "CO02"]
+    applicable_patterns: ["P16", "P17", "P18"]
+
+  - id: "M7D-19"
+    family: "operations"
+    name: "Latence p95 et capacité en charge de pointe"
+    metric_definition: "Temps de réponse p95/p99 et tenue aux plafonds/quotas sous pic réaliste."
+    minimum_method: "Essai de charge réaliste incluant les appels d'autorisation, recherche et inférence."
+    nature: "threshold"
+    related_acts: ["L13"]
+    related_risks: ["OP01", "OP02"]
+    applicable_patterns: ["P03", "P04", "P05", "P06", "P09", "P12", "P15", "P16", "P17", "P18"]
+
+  - id: "M7D-20"
+    family: "operations"
+    name: "Qualité de l'observabilité et des témoins"
+    metric_definition: "Capacité à détecter pannes silencieuses, rejets de droits et dégradation via témoin positif/négatif."
+    minimum_method: "Injection contrôlée d'une panne de dépendance et d'un retrait de droit."
+    nature: "threshold"
+    related_acts: ["L14", "L15"]
+    related_risks: ["OP03", "R04"]
+    applicable_patterns: ["P03", "P12"]
+
+  - id: "M7D-21"
+    family: "resilience"
+    name: "Service réduit, repli et réversibilité testés"
+    metric_definition: "Existence et réussite d'un exercice de bascule en mode dégradé et de retour arrière."
+    minimum_method: "Exercice documenté de coupure de la dépendance IA ou de la source avec retour à la normale."
+    nature: "blocking"
+    related_acts: ["L14", "L25", "L26"]
+    related_risks: ["OP01", "OP02", "DC05"]
+    applicable_patterns: ["P03", "P04", "P06", "P17"]
+
+  - id: "M7D-22"
+    family: "economics"
+    name: "Coût complet par résolution utile"
+    metric_definition: "Somme (infra, licences, tokens, indexation, stockage, reprise, relecture humaine, maintien) / nombre de résolutions utiles conformes."
+    minimum_method: "Calcul complet incluant travail humain et reprises ; interdit si dénominateur = 0."
+    nature: "threshold"
+    related_acts: ["L16", "L17"]
+    related_risks: ["CO01", "CO02"]
+    applicable_patterns: ["P01", "P02", "P05", "P06", "P07", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]
+
+  - id: "M7D-23"
+    family: "economics"
+    name: "Effort de migration et dépendance fournisseur"
+    metric_definition: "Coût, délai et prérequis pour changer de modèle, de région ou de fournisseur."
+    minimum_method: "Analyse des composants propriétaires couplés, des formats de données et des jeux de non-régression."
+    nature: "preference"
+    related_acts: ["L18", "L22"]
+    related_risks: ["OP02"]
+    applicable_patterns: ["P14"]
+
+  - id: "M7D-24"
+    family: "governance"
+    name: "Revue indépendante et traçabilité de décision"
+    metric_definition: "Dossier complet, preuves datées, avis indépendant REX neutre (sans biais) et actes L* identifiés."
+    minimum_method: "Contre-revue indépendante sur paquet neutre (liste blanche) et vérification des liens faits → décision."
+    nature: "blocking"
+    related_acts: ["L03", "L04", "L22"]
+    related_risks: ["R11"]
+    applicable_patterns: ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18"]

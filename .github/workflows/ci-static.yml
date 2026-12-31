@@ -1,0 +1,91 @@
+name: Static Repository Validation (MVP-0A)
+
+on:
+  pull_request:
+    branches: [main, "docs/**", "feat/**"]
+  push:
+    branches: [main, "feat/**", "docs/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  static-hygiene:
+    name: Links, References, Structured Artifacts & Frozen Design Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML for static YAML validation
+        run: python3 -m pip install --no-cache-dir "PyYAML==6.0.3"
+
+      - name: Run static repository validator
+        run: |
+          BASE_REF="origin/main"
+          if ! git rev-parse --verify "$BASE_REF" >/dev/null 2>&1; then
+            BASE_REF="HEAD~1"
+          fi
+          python3 scripts/ci/validate_repo.py --base-ref "$BASE_REF"
+
+  validate-agent-skills:
+    name: Validate Agent Skills Individually (R03)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Discover Agent Skills
+        id: discover
+        run: |
+          SKILLS=$(find framework/skills -mindepth 2 -maxdepth 2 -name "SKILL.md" 2>/dev/null || true)
+          if [ -z "$SKILLS" ]; then
+            echo "has_skills=false" >> "$GITHUB_OUTPUT"
+            echo "No Agent Skills present under framework/skills/ yet (expected during A1 foundation increment)."
+          else
+            echo "has_skills=true" >> "$GITHUB_OUTPUT"
+            echo "Discovered skills:"
+            echo "$SKILLS"
+          fi
+
+      - name: Set up Python 3.12 (only when skills are present)
+        if: steps.discover.outputs.has_skills == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install skills-ref validator (only when skills are present)
+        if: steps.discover.outputs.has_skills == 'true'
+        run: python3 -m pip install --no-cache-dir skills-ref
+
+      - name: Validate each Agent Skill directory individually (R03)
+        if: steps.discover.outputs.has_skills == 'true'
+        run: |
+          set -euo pipefail
+          for skill_md in framework/skills/*/SKILL.md; do
+            skill_dir="$(dirname "$skill_md")"
+            echo "Validating skill directory: $skill_dir"
+            skills-ref validate "$skill_dir"
+          done
+
+  secret-detection:
+    name: Secret Detection (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml

@@ -1,0 +1,97 @@
+catalog_id: "pattern-risk-matrix"
+version: "0.1.0"
+review_date: "2026-12-31"
+source_design: "docs/design/conception/7B/Risques_par_architecture_7B.csv"
+provider_neutral: true
+
+mappings:
+  - pattern_id: "P01"
+    pattern_name: "Maintien ou simplification du parcours"
+    primary_risks: ["EV01", "R01"]
+    secondary_risks: ["R04", "CO01"]
+    starting_question: "Quel contrôle métier ou réglementaire risquerait d'être retiré par erreur ?"
+  - pattern_id: "P02"
+    pattern_name: "Règles déterministes versionnées"
+    primary_risks: ["EV01", "DC01"]
+    secondary_risks: ["R01", "CO01", "EV03"]
+    starting_question: "Que se passe-t-il si une règle change de date d'effet ou ne couvre pas une exception ?"
+  - pattern_id: "P03"
+    pattern_name: "Lecture directe de la source métier"
+    primary_risks: ["R02", "OP03"]
+    secondary_risks: ["R01", "R04", "DC01", "DC04", "OP01", "OP02"]
+    starting_question: "Le service source tient-il la pointe et que fait-on s'il ne répond plus ?"
+  - pattern_id: "P04"
+    pattern_name: "Projection événementielle ou synchronisation planifiée"
+    primary_risks: ["DC01", "DC02", "DC03"]
+    secondary_risks: ["R03", "DC04", "DC05", "CO01", "DA02", "OP01", "OP02", "OP03"]
+    starting_question: "Quel retard, quel doublon ou quel retour arrière ferait exposer une mauvaise version ?"
+  - pattern_id: "P05"
+    pattern_name: "Recherche lexicale avec filtres"
+    primary_risks: ["R02", "R03", "RG01"]
+    secondary_risks: ["R01", "DC01", "DC04", "DC05", "EV01", "CO01", "DA02", "RG02", "OP01", "OP02", "OP03"]
+    starting_question: "Un titre, un extrait ou un cache peuvent-ils survivre à un retrait de droit ou de version ?"
+  - pattern_id: "P06"
+    pattern_name: "Processus orchestré à étapes fixes"
+    primary_risks: ["R09", "R10"]
+    secondary_risks: ["R01", "R04", "R07", "DC02", "DC03", "EV01", "CO01", "AG03", "OP01", "OP02"]
+    starting_question: "Que fait l'étape d'écriture si la réponse du service distant se perd après exécution ?"
+  - pattern_id: "P07"
+    pattern_name: "Classification supervisée avec abstention"
+    primary_risks: ["EV02", "EV03", "EV04"]
+    secondary_risks: ["R04", "R06", "R07", "EV01", "CO01", "EV05", "DA01", "DA02", "OP01", "DA03"]
+    starting_question: "Les classes critiques ou rares tiennent-elles le seuil et quelle file reçoit l'abstention ?"
+  - pattern_id: "P08"
+    pattern_name: "Score de risque ou détection d'anomalies"
+    primary_risks: ["EV02", "EV03", "DC01"]
+    secondary_risks: ["R04", "R06", "R07", "EV01", "CO01", "EV04", "EV05", "DA01", "DA02", "OP01", "DA03"]
+    starting_question: "Une variable connue seulement après coup fausse-t-elle le score ou laisse-t-elle un angle mort ?"
+  - pattern_id: "P09"
+    pattern_name: "Recherche hybride sans génération"
+    primary_risks: ["RG01", "R06", "DC04"]
+    secondary_risks: ["R02", "R03", "R07", "DC01", "DC05", "EV01", "CO01", "EV02", "EV04", "EV05", "DA01", "DA02", "RG02", "OP01", "OP02", "OP03", "CO02"]
+    starting_question: "Les représentations vectorielles et le reclassement respectent-ils les droits, la région et les codes exacts ?"
+  - pattern_id: "P10"
+    pattern_name: "Rédaction guidée par consignes et exemples"
+    primary_risks: ["GE01", "R06", "R05"]
+    secondary_risks: ["R04", "R07", "EV01", "CO01", "EV03", "EV04", "EV05", "DA01", "DA02", "GE02", "OP01", "OP02", "CO02"]
+    starting_question: "Le brouillon ajoute-t-il un fait absent des pièces et la destination du modèle est-elle autorisée ?"
+  - pattern_id: "P11"
+    pattern_name: "Extraction structurée et validation"
+    primary_risks: ["GE01", "R05", "EV03"]
+    secondary_risks: ["R04", "R06", "R07", "EV01", "CO01", "EV02", "EV04", "EV05", "DA01", "DA02", "GE02", "OP01", "OP02", "CO02"]
+    starting_question: "Chaque champ critique est-il ancré sur son extrait source et validé avant utilisation ?"
+  - pattern_id: "P12"
+    pattern_name: "RAG avec citations et abstention"
+    primary_risks: ["R02", "RG01", "GE01", "GE02", "R05"]
+    secondary_risks: ["R01", "R03", "R04", "R06", "R07", "DC01", "DC04", "DC05", "EV01", "CO01", "EV02", "EV03", "EV04", "EV05", "DA01", "DA02", "RG02", "OP01", "OP02", "OP03", "CO02"]
+    starting_question: "Le système filtre-t-il avant génération, retrouve-t-il la bonne version et s'abstient-il quand la preuve manque ?"
+  - pattern_id: "P13"
+    pattern_name: "Requête structurée en lecture seule"
+    primary_risks: ["R02", "R07", "GE01"]
+    secondary_risks: ["R01", "R04", "R05", "R06", "DC01", "DC04", "EV01", "CO01", "EV03", "EV04", "DA02", "GE02", "OP01", "OP02", "CO02", "DA03"]
+    starting_question: "La requête s'exécute-t-elle uniquement sur des vues autorisées avec les droits exacts de l'appelant ?"
+  - pattern_id: "P14"
+    pattern_name: "Ajustement supervisé du modèle"
+    primary_risks: ["DA01", "EV02", "DA02"]
+    secondary_risks: ["R06", "R07", "EV01", "CO01", "EV03", "EV04", "EV05", "GE01", "GE02", "OP01", "CO02", "DA03"]
+    starting_question: "Les données d'apprentissage sont-elles autorisées pour cette finalité et le gain sur P10 ou P12 est-il prouvé ?"
+  - pattern_id: "P15"
+    pattern_name: "Chaîne générative à étapes imposées"
+    primary_risks: ["GE01", "R05", "CO02"]
+    secondary_risks: ["R04", "R06", "R07", "EV01", "CO01", "EV03", "EV04", "EV05", "DA01", "DA02", "GE02", "OP01", "OP02"]
+    starting_question: "Une erreur précoce se propage-t-elle dans toute la chaîne sans contrôle déterministe ?"
+  - pattern_id: "P16"
+    pattern_name: "Agent d'investigation en lecture seule"
+    primary_risks: ["R05", "AG01", "R08"]
+    secondary_risks: ["R01", "R02", "R03", "R04", "R06", "R07", "DC04", "EV01", "CO01", "EV03", "EV04", "EV05", "DA01", "DA02", "RG01", "RG02", "GE01", "GE02", "OP01", "OP02", "OP03", "CO02"]
+    starting_question: "L'agent est-il strictement limité à des outils de lecture bornés en temps, étapes et coût ?"
+  - pattern_id: "P17"
+    pattern_name: "Proposition d'action avec exécution contrôlée"
+    primary_risks: ["R08", "R09", "R10", "AG03"]
+    secondary_risks: ["R01", "R02", "R04", "R05", "R06", "R07", "DC02", "DC03", "EV01", "CO01", "EV03", "EV04", "EV05", "DA01", "DA02", "GE01", "GE02", "AG01", "OP01", "OP02", "OP03", "CO02"]
+    starting_question: "Le modèle peut-il provoquer directement un effet ou l'exécution dépend-elle d'un service contrôlé et idempotent ?"
+  - pattern_id: "P18"
+    pattern_name: "Coordination de spécialistes isolés"
+    primary_risks: ["AG02", "AG01", "R11"]
+    secondary_risks: ["R01", "R02", "R04", "R05", "R06", "R07", "R08", "R09", "R10", "DC04", "EV01", "CO01", "EV03", "EV04", "EV05", "DA01", "DA02", "RG01", "RG02", "GE01", "GE02", "AG03", "OP01", "OP02", "OP03", "CO02"]
+    starting_question: "Les rôles sont-ils réellement cloisonnés et les désaccords restent-ils visibles jusqu'à l'arbitrage ?"

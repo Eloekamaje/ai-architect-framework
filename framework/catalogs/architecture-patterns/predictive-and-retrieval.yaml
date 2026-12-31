@@ -1,0 +1,155 @@
+module_id: "predictive-and-retrieval"
+version: "0.1.0"
+review_date: "2026-12-31"
+source_design: "docs/design/conception/7A/Catalogue_Architectures_7A.md"
+provider_neutral: true
+
+patterns:
+  - id: "P07"
+    name: "Classification supervisée avec abstention"
+    family: "predictive_ai"
+    description: >-
+      Modèle d'apprentissage supervisé attribuant une catégorie à une demande variable
+      à partir d'entrées minimisées, avec seuils de confiance par classe et renvoi
+      automatique vers une file de revue humaine en cas d'incertitude.
+    business_problem: >-
+      Le volume et la variabilité des demandes dépassent ce que des règles P02 peuvent
+      maintenir, tout en exigeant une haute fiabilité sur les classes critiques.
+    applicability:
+      - "Tri, routage ou qualification de demandes disposant d'exemples historiques étiquetés fiables."
+      - "Uniquement lorsque P02 est démontré insuffisant sur les mêmes cas."
+    contraindications:
+      - "Étiquettes historiques peu fiables, biaisées ou non autorisées pour l'apprentissage (DA01)."
+      - "Classe critique trop rare ou mal couverte pour démontrer les seuils exigés (EV01, EV03)."
+    prerequisites:
+      - "Corpus admissible à finalité d'apprentissage confirmée (L10, L18) et séparation stricte train/eval par dossier et période (EV02)."
+      - "Seuils de précision/rappel par classe et capacité de la file d'abstention humaine validés."
+    existing_enterprise_capabilities:
+      - "Chaînes analytiques et plateformes ML internes existantes, gouvernance risque de modèle (19G)."
+    architecture_trade_offs:
+      gains: "Absorbe mieux la variabilité que P02 ; latence faible et coût prévisible comparé aux LLM."
+      limits: "Sensible à la dérive des données (EV04), exige réétiquetage continu et gestion du risque de modèle."
+    security_considerations:
+      - "Minimiser les variables en entrée (R04), vérifier la destination du traitement (R06) et le rôle d'invocation (R07)."
+      - "Empêcher tout réentraînement hors finalité autorisée (DA01) et toute réidentification par agrégation (DA03)."
+    information_classification_constraints: >-
+      Confirmer la classification du jeu d'apprentissage, du modèle entraîné (dérivé) et
+      des prédictions journalisées (DA01, DA02, L10, L15).
+    risks_and_mitigations:
+      primary_risks: ["EV02", "EV03", "EV04"]
+      secondary_risks: ["R04", "R06", "R07", "EV01", "CO01", "EV05", "DA01", "DA02", "OP01", "DA03"]
+      mitigation_summary: >-
+        Mesurer précision, rappel, faux rejets et charge humaine par classe sur période
+        distincte ; maintenir l'abstention sur toute zone mal couverte.
+    operational_considerations:
+      - "Surveillance continue de la dérive d'entrée et d'erreur, réévaluation périodique, gestion des versions."
+    cost_drivers:
+      - "Constitution/maintenance des étiquettes, entraînement/qualification, traitement de la file de renvoi."
+    evaluation_criteria: ["M7D-04", "M7D-05", "M7D-06", "M7D-07", "M7D-14", "M7D-15", "M7D-22"]
+    alternatives: ["P02", "P11"]
+    reversibility: "Élevée : retour au routage manuel ou aux règles P02 sur les cas sûrs."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P07)"
+      - "docs/design/conception/03_Playbooks/PB-03.md"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Applicabilité du cadre interne de risque de modèle (ex. BSIF E-23 si banque canadienne) à confirmer."
+
+  - id: "P08"
+    name: "Score de risque ou détection d'anomalies"
+    family: "predictive_ai"
+    description: >-
+      Calcul d'un score numérique à partir de signaux strictement disponibles à la date
+      considérée afin d'ordonner une file d'investigation examinée par un analyste humain.
+    business_problem: >-
+      Le volume d'événements ou de dossiers à examiner dépasse la capacité d'analyse
+      humaine et requiert une priorisation plus fine que des règles statiques.
+    applicability:
+      - "Priorisation de revues, détection d'anomalies ou tri d'alertes sous capacité d'analyse bornée."
+    contraindications:
+      - "Ne jamais confondre un score probabiliste avec une preuve ou une décision autonome définitive."
+      - "Exclure impérativement toute variable connue uniquement après l'événement (fuite temporelle)."
+    prerequisites:
+      - "Horodatage fiable de disponibilité des signaux (distinguer date du fait vs date de disponibilité, 19E)."
+      - "Échantillon de contrôle hors score pour mesurer les groupes sous-détectés."
+    existing_enterprise_capabilities:
+      - "Entrepôts de données, moteurs analytiques internes, files d'investigation métier existantes."
+    architecture_trade_offs:
+      gains: "Augmente les cas pertinents retrouvés à capacité humaine constante."
+      limits: "Sensible aux fuites temporelles, dérives de distribution et angles morts sur petits segments."
+    security_considerations:
+      - "Contrôler provenance, destinations (R06), accès au modèle (R07) et risque de réidentification (DA03)."
+      - "Vérifier que les variables utilisées respectent la politique vie privée et d'équité."
+    information_classification_constraints: >-
+      Les jeux d'entraînement, scores persistés et explications dérivées héritent des
+      restrictions de finalité et de sensibilité des données sources (DA01, DA02).
+    risks_and_mitigations:
+      primary_risks: ["EV02", "EV03", "DC01"]
+      secondary_risks: ["R04", "R06", "R07", "EV01", "CO01", "EV04", "EV05", "DA01", "DA02", "OP01", "DA03"]
+      mitigation_summary: >-
+        Auditer la disponibilité temporelle des variables, mesurer rappel à capacité fixe
+        et suivre les segments sous-détectés via un échantillon de contrôle.
+    operational_considerations:
+      - "Calibration périodique des seuils, suivi des retours d'analystes (souvent différés dans le temps)."
+    cost_drivers:
+      - "Ingénierie de données temporelles, gouvernance risque de modèle, charge d'investigation des faux positifs."
+    evaluation_criteria: ["M7D-04", "M7D-05", "M7D-06", "M7D-07", "M7D-14", "M7D-15"]
+    alternatives: ["P02", "P07"]
+    reversibility: "Élevée : retour à la file métier de référence avec échantillonnage de contrôle."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P08)"
+      - "docs/design/conception/19/Couverture_Architecte_IA_19.md (19E, 19G)"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Délai réel de confirmation des étiquettes métier et exigences de validation indépendante à préciser."
+
+  - id: "P09"
+    name: "Recherche hybride sans génération"
+    family: "assisted_retrieval"
+    description: >-
+      Combinaison d'une recherche lexicale (exacte sur codes/mots) et d'une recherche
+      vectorielle (sémantique sur paraphrases), suivie d'une fusion/reclassement et d'un
+      contrôle strict des droits courants avant restitution d'extraits sourcés et versionnés.
+    business_problem: >-
+      Les utilisateurs formulent des requêtes en langage naturel ou paraphrases que la
+      recherche lexicale P05 manque, sans pour autant justifier les risques et coûts d'une
+      synthèse générative P12.
+    applicability:
+      - "Consultation de procédures, politiques ou bases de connaissances riches en synonymes."
+      - "Souvent optimal face à P12 lorsque la lecture directe des extraits sourcés suffit."
+    contraindications:
+      - "Ne pas déployer si la recherche lexicale P05 atteint déjà les seuils (gain non démontré)."
+      - "À bloquer si les représentations vectorielles ou le modèle d'embedding franchissent une destination non qualifiée (R06, DA02)."
+    prerequisites:
+      - "Qualification du modèle d'embedding et de la base vectorielle (région, rétention, droits)."
+      - "Contrôle de droits appliqué avant reclassement et exposition ; gestion des retraits de vecteurs."
+    existing_enterprise_capabilities:
+      - "Moteurs de recherche existants, bus Kafka pour synchronisation incrémentale, registre d'habilitations métier."
+    architecture_trade_offs:
+      gains: "Améliore le rappel sur paraphrases tout en évitant les hallucinations de génération."
+      limits: "Ajoute coût et complexité des vecteurs (réindexation, dérive d'embedding, classification des dérivés)."
+    security_considerations:
+      - "Ne jamais exposer un document interdit pendant le reclassement ni partager un cache entre profils différents (R02, DC04)."
+      - "Qualifier la destination du service d'embedding (R06) et purger les vecteurs des versions retirées (R03, DC05)."
+    information_classification_constraints: >-
+      Les embeddings vectoriels sont des dérivés sensibles héritant de la classification du
+      document parent (DA02) ; jamais traités comme publics par défaut.
+    risks_and_mitigations:
+      primary_risks: ["RG01", "R06", "DC04"]
+      secondary_risks: ["R02", "R03", "R07", "DC01", "DC05", "EV01", "CO01", "EV02", "EV04", "EV05", "DA01", "DA02", "RG02", "OP01", "OP02", "OP03", "CO02"]
+      mitigation_summary: >-
+        Comparer P09 à P05 sur le même corpus et mêmes droits (rappel au rang k, erreurs
+        sur codes exacts, latence p95, coût complet par succès).
+    operational_considerations:
+      - "Versionner modèle d'embedding, stratégie de découpage et index ; tester la réindexation différentielle."
+    cost_drivers:
+      - "Calcul d'embeddings, stockage/mémoire vectorielle, reclassement, mises à jour et suppressions."
+    evaluation_criteria: ["M7D-02", "M7D-08", "M7D-09", "M7D-10", "M7D-19", "M7D-22"]
+    alternatives: ["P05", "P12"]
+    reversibility: "Élevée : retour immédiat à la voie lexicale P05 tant que les droits restent fiables."
+    references:
+      - "docs/design/conception/7A/Catalogue_Architectures_7A.md (P09)"
+      - "docs/design/conception/7D/Methode_Comparaison_7D.md (§4–§5)"
+    review_date: "2026-12-31"
+    unknowns_and_unverified:
+      - "Gain réel sur paraphrases vs coût marginal par résolution à mesurer sur jeu annoté du mandat."

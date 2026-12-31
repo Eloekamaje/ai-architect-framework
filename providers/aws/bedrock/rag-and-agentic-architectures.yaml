@@ -1,0 +1,75 @@
+module_id: "aws-bedrock-rag-and-agentic-architectures"
+provider: "aws"
+version: "0.1.0"
+verified_at: "2026-12-31"
+authoritative_urls:
+  - "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-observability.html"
+  - "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html"
+  - "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html"
+  - "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-gateway-fgac.html"
+source_design: "docs/design/conception/7C/Revue_AWS_7C.md, 7A/Catalogue_Architectures_7A.md & 10/Controles_AWS_10C.csv"
+f10_reserve: "Ces repères ne valent pas approbation de service dans un compte client ; vérifier statut GA vs Preview, disponibilité régionale Canada et qualification L10/L07."
+
+rag_architectures_on_aws:
+  neutral_pattern_mapping: ["P05", "P09", "P12"]
+  candidate_aws_building_blocks:
+    - component: "Amazon Bedrock Knowledge Bases (géré)"
+      when_relevant: "Prototypage rapide ou corpus S3 gouvernés lorsque les règles ACL/métadonnées supportées suffisent."
+      cautions:
+        - "Ne jamais supposer que l'ACL S3 équivaut aux droits documentaires métier courants (R01, R02)."
+        - "Vérifier la latence de réindexation et de purge effective lors d'un retrait de document (R03, C10-09)."
+        - "Surveiller séparément la qualité de récupération (`Retrieve` -> CloudWatch `AWS/Bedrock/KnowledgeBases`) et la fidélité de génération (`M7D-08` vs `M7D-11`)."
+    - component: "Amazon OpenSearch Service / Serverless + pipeline d'indexation dédié"
+      when_relevant: "Exigences fines de recherche hybride (lexicale exacte sur codes + vectorielle), filtrage ACL complexe, synchronisation incrémentale depuis Kafka interne."
+      cautions:
+        - "Les vecteurs stockés dans OpenSearch héritent de la classification des documents sources (DA02)."
+        - "Tester la restauration isolée d'un snapshot avec réapplication des retraits (DC05, C10-11)."
+  mandatory_enterprise_hybrid_checks:
+    - "Parité ACL Entra ID / registre métier : filtrer avant reclassement et génération (R02) ; zéro cache partagé entre profils (DC04)."
+    - "Réutiliser Apache Kafka existant pour la propagation différentielle avec gestion du désordre et des suppressions (P04, DC02, DC03)."
+    - "Prévoir systématiquement le repli vers la recherche sans génération (P05/P09) en cas de dégradation ou coupure de génération (C10-17)."
+
+agentic_architectures_on_aws:
+  neutral_pattern_mapping: ["P15", "P16", "P17", "P18"]
+  deterministic_first_rule: >-
+    Privilégier AWS Step Functions ou une orchestration applicative déterministe (P06/P15)
+    dès que l'enchaînement des étapes est connu. Ne recourir à un agent dynamique (P16–P18)
+    que si le gain sur P15 est mesuré.
+
+  bedrock_agentcore_capabilities_verified_2026_12_31:
+    source_urls:
+      - "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html"
+      - "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html"
+      - "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-gateway-fgac.html"
+    building_blocks:
+      - name: "AgentCore Policy (Cedar)"
+        verified_facts:
+          - "Évaluation de politiques déterministes en langage Cedar en approche fail-closed (refus par défaut si aucune règle n'autorise)."
+          - "Supporte la vérification de réponses streamées et l'évaluation d'attributs d'identité appelante (`originIdentity`, noté en Preview dans les release notes vérifiées le 2026-12-31)."
+        architectural_guidance: >-
+          Utile pour imposer la frontière déterministe d'autorisation d'outils hors du
+          modèle (R08, P17), mais vérifier le statut GA vs Preview avant toute dépendance
+          en production et conserver la validation côté service métier propriétaire.
+      - name: "AgentCore Gateway (OAuth / JWT & FGAC)"
+        verified_facts:
+          - "Authentification entrante OAuth/JWT (intégrable avec un IdP OIDC tel que Microsoft Entra ID) et contrôle d'accès fin (FGAC) vers les connecteurs et la mémoire."
+        architectural_guidance: >-
+          Aligne l'identité entrante sur Entra ID / OIDC (EAP-05) ; vérifier que les
+          revendications JWT sont bien traduites en droits bornés sans élévation de
+          privilège (R01, R07, C10-10).
+      - name: "AgentCore Memory (TTL & cloisonnement)"
+        verified_facts:
+          - "Supporte l'expiration configurée des enregistrements (`recordExpirySpecification` / TTL) et le contrôle d'accès fin par périmètre."
+        architectural_guidance: >-
+          Appliquer un TTL minimal (R04, L15), cloisonner strictement la mémoire entre
+          utilisateurs et entre spécialistes (P18, AG02) et traiter toute mémoire comme
+          dérivé classifié (DA02).
+
+  mandatory_agentic_guardrails:
+    - "Séparer strictement lecture (P16) et écriture contrôlée par service idempotent + approbation liée (P17, R08, R09, R10, C10-06)."
+    - "Imposer plafonds durs (étapes, durée, tokens, budget) hors du modèle (AG01, C10-08)."
+    - "Démontrer la révocation rapide d'un outil et l'arrêt d'urgence indépendant du LLM (L25, C10-07)."
+    - "Ne jamais supposer qu'AgentCore ou un SDK agentique (ex. Strands) est obligatoire : évaluer la portabilité (ADR-005)."
+
+uncertainties:
+  - "Disponibilité régionale exacte d'Amazon Bedrock AgentCore (notamment dans ca-central-1 / ca-west-1) et passage en GA des fonctionnalités en Preview (`originIdentity`) à vérifier à la date du mandat."

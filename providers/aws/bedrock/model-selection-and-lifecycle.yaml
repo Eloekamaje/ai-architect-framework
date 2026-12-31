@@ -1,0 +1,69 @@
+module_id: "aws-bedrock-model-selection-and-lifecycle"
+provider: "aws"
+version: "0.1.0"
+verified_at: "2026-12-31"
+authoritative_urls:
+  - "https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html"
+  - "https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html"
+  - "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_FoundationModelLifecycle.html"
+source_design: "docs/design/conception/7F/Gouvernance_Connaissances_7F.md & Dependances_AWS_7F.csv"
+f10_reserve: "Toujours vérifier l'état exact d'un modèle par appel API GetFoundationModel / ListFoundationModels et carte modèle dans la région du compte cible à la date d'usage."
+
+model_selection_discipline:
+  core_rules:
+    - "Ne jamais sélectionner un modèle sur son seul prix par million de tokens ; évaluer le coût complet par résolution utile (M7D-22), les erreurs critiques par segment (M7D-05), la fidélité/abstention (M7D-11/12) et la latence p95 (M7D-19)."
+    - "Tester un modèle sobre ou une option sans IA (P01–P06) avant d'escalader vers un grand modèle ; envisager le routage par complexité uniquement lorsque le gain net est démontré."
+    - "Vérifier en amont la disponibilité régionale effective du modèle dans la région autorisée (L10), en tenant compte de la sélection limitée dans les profils Canada (ca-central-1 / ca-west-1)."
+    - "Épingler explicitement l'identifiant de version du modèle ; ne pas s'appuyer sur un alias flottant non gouverné."
+
+bedrock_lifecycle_policies:
+  critical_note: >-
+    Les dates de cycle de vie Amazon Bedrock sont propres à Amazon Bedrock et peuvent
+    différer des dates publiées directement par les éditeurs de modèles (ex. Anthropic,
+    Cohere, OpenAI). Pour un usage sur Bedrock, seules les dates de la carte modèle
+    Bedrock et du champ `modelLifecycle` font foi.
+
+  policy_models_launched_on_or_after_2026_09_07:
+    source_url: "https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html"
+    states: ["ACTIVE", "LEGACY", "EOL"]
+    model_card_guarantees:
+      - "Date `EOL no sooner than` (date minimale avant fin de vie)."
+      - "Durée de préavis Legacy : deux durées possibles, `6 months` (majorité des modèles) ou `45 days`."
+    documented_exceptions:
+      - "Certains modèles (ex. GPT-6.1 Sol documenté le 2026-12-31) suivent le cycle de vie et les préavis de leur éditeur tiers (incluant exceptions sécurité/conformité) sans date minimale distincte Bedrock."
+
+  policy_models_launched_before_2026_09_07_legacy:
+    source_url: "https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html"
+    states: ["ACTIVE", "LEGACY", "EOL"]
+    guarantees:
+      - "Au moins 12 mois de disponibilité avant la date EOL à compter du lancement sur Bedrock."
+      - "Au moins 6 mois en état Legacy avant la date EOL."
+    operational_traps:
+      - "Les nouveaux clients ne peuvent plus activer un modèle en état Legacy."
+      - "Les clients existants peuvent perdre l'accès à un modèle Legacy après 15 jours d'inactivité (risque critique pour un modèle de secours peu sollicité !)."
+
+  api_contract_fields:
+    source_url: "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_FoundationModelLifecycle.html"
+    fields:
+      - "status: ACTIVE | LEGACY"
+      - "startOfLifeTime: date de lancement"
+      - "legacyTime: date d'entrée en état Legacy"
+      - "publicExtendedAccessTime: période d'accès étendu pendant Legacy avec tarification majorée attendue"
+      - "endOfLifeTime: date d'indisponibilité complète dans toutes les régions AWS"
+
+mandatory_migration_governance:
+  rule_7f: >-
+    Un avis de passage en Legacy ou EOL peut déclencher une suspension préventive, mais
+    n'autorise JAMAIS automatiquement la bascule vers un modèle remplaçant suggéré.
+    Tout remplaçant doit être qualifié à la date d'usage par comparaison appariée sur
+    le jeu de référence du mandat (L18).
+  required_version_card_fields:
+    - "model_id_and_exact_version"
+    - "target_region_and_inference_profile_id"
+    - "verified_lifecycle_status_and_eol_date"
+    - "fallback_model_or_non_ai_degraded_mode (alerte inactivité 15 jours si Legacy)"
+    - "paired_regression_evidence_ref (L18)"
+    - "destination_and_logging_qualification_ref (L10, L15)"
+
+uncertainties:
+  - "Les tarifs majorés exacts durant `publicExtendedAccessTime` et les dates EOL de chaque modèle spécifique doivent être relevés dans la console/API du compte cible au moment du mandat."

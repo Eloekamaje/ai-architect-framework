@@ -1,0 +1,10 @@
+title = "AI Architect Framework — Secret Detection Policy"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclude read-only historical design archive only if needed; scan all new implementation files strictly."
+paths = [
+  '''^docs/design/conception/''',
+]
