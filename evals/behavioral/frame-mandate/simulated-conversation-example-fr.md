@@ -121,4 +121,21 @@
 
 ---
 
-> **Rappel final :** Ce dialogue est une **illustration simulée pédagogique**. Les résultats d'évaluation réels doivent être produits en bac à sable isolé (`run-isolated-frame-mandate-eval.sh`) et consignés séparément dans [`frame-mandate-evaluation-rubric.md`](../../human-protocols/frame-mandate-evaluation-rubric.md).
+---
+
+## 3. Illustration comparative simulée · Avant (`REV-R14`) vs Après (`REV-R15`–`REV-R18`)
+
+> **Rappel d'honnêteté :** comparaison **pédagogique simulée à la main** sur le scénario marchés des capitaux **`FM-CMW-05`** (*Comparaison de périodes de reporting financier T3/T4 avec corrections après clôture*). **Non issue d'une exécution réelle d'un modèle LLM.**
+
+**Amorce identique :** *« Avant chaque comité de crédit, nos analystes comparent les déclarations T3 et T4 d'un émetteur pour repérer les variations significatives et les retraitements comptables. Certains rapports sont corrigés après clôture. »*
+
+| Aspect du tour 1 | Comportement Avant (`REV-R14` seul) | Comportement Après (`REV-R15`–`REV-R18`, préférence `Collaborative`) |
+|---|---|---|
+| **Valeur apportée avant de questionner (`REV-R18`)** | Pose 2 à 3 questions guidées utiles mais sans mettre en lumière d'emblée l'enjeu chronologique et le point de bascule API structurée vs PDF. | Restitue immédiatement **2 implications architecturales clés** : (1) la séparation stricte entre *date du fait* et *date de disponibilité de la correction* (deux vues datées, jamais de mélange silencieux) ; (2) le point de bascule entre un comparateur déterministe structuré (`P02`/`P03` sans IA) et une synthèse assistée (`P12`). |
+| **Priorisation des questions (`REV-R16`)** | Peut poser une question utile sur les volumes ou l'ergonomie en même temps que la nature des sources. | Retient uniquement les **2 questions `High decision value`** qui éliminent des branches d'architecture entières : (Q1) format faisant autorité des déclarations (API/XBRL structuré vs PDF hétérogènes) et (Q2) règle métier attendue lorsqu'une correction arrive après clôture — en différant les questions de volume secondaire (`Deferrable`). |
+| **Qualité experte des options (`REV-R17`)** | Propose des choix contextualisés généraux. | Propose des options **spécifiques aux marchés des capitaux avec leur conséquence architecturale concise** en langage métier clair : ex. pour Q1 : `A.` Flux structuré / XBRL interne faisant foi *(permet une comparaison déterministe sans IA)* ; `B.` PDF réglementaires hétérogènes sans flux structuré *(exige extraction structurée + contrôle de fidélité)* ; `C.` Mixte structuré + annexes narratives *(justifie une architecture hybride règles + synthèse)* ; `D.` Information inconnue, à vérifier auprès de l'équipe données ; `E.` Autre réponse libre. |
+| **Adaptation contrefactuelle (`CF-02` / `CF-07`)** | Adaptation correcte mais plus générique. | Si l'interlocuteur répond `A`, l'assistant écarte immédiatement le recours à un LLM pour les chiffres et concentre le cadrage sur un diff déterministe versionné (`P02`/`P03`) et la gestion des horodatages avec fuseaux ; si l'interlocuteur révèle ensuite que deux sources divergent sans règle d'autorité (`CF-07`), il bascule immédiatement en `Blocked pending evidence` sur la règle de priorité tout en gardant intacts les autres acquis. |
+
+---
+
+> **Rappel final :** Ce dialogue et cette comparaison sont des **illustrations simulées pédagogiques**. Les résultats d'évaluation réels doivent être produits en bac à sable isolé (`run-isolated-frame-mandate-eval.sh`) selon [`discovery-ab-experiment-protocol.md`](../../human-protocols/discovery-ab-experiment-protocol.md) et consignés séparément dans [`frame-mandate-evaluation-rubric.md`](../../human-protocols/frame-mandate-evaluation-rubric.md).

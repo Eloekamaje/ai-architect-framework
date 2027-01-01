@@ -325,6 +325,7 @@ verify_workspace() {
   # at the canonical workspace-root layout (identical across repo, manual, and agentic modes — REV-R14.3).
   local mandatory_files=(
     "${eval_dir_real}/framework/policies/adaptive-interaction-policy.md"
+    "${eval_dir_real}/framework/policies/expert-discovery-policy.md"
     "${eval_dir_real}/framework/catalogs/enterprise-principles.yaml"
     "${eval_dir_real}/framework/catalogs/architecture-patterns/index.yaml"
     "${eval_dir_real}/framework/catalogs/risks-and-mitigations/index.yaml"
@@ -344,6 +345,7 @@ verify_workspace() {
     mandatory_files+=(
       "${skill_root}/SKILL.md"
       "${skill_root}/references/discovery-questioning-guide.md"
+      "${skill_root}/references/expert-prioritization-and-option-generation.md"
       "${skill_root}/references/context-loading-and-catalog-routing.md"
       "${skill_root}/references/evidence-and-framing-checklist.md"
       "${skill_root}/assets/discovery-output-skeleton.md"
@@ -353,6 +355,7 @@ verify_workspace() {
     mandatory_files+=(
       "${skill_root}/SKILL.md"
       "${skill_root}/references/discovery-questioning-guide.md"
+      "${skill_root}/references/expert-prioritization-and-option-generation.md"
       "${skill_root}/references/context-loading-and-catalog-routing.md"
       "${skill_root}/references/evidence-and-framing-checklist.md"
       "${skill_root}/assets/discovery-output-skeleton.md"
@@ -375,18 +378,22 @@ verify_workspace() {
     fi
   done
 
-  # Verify canonical relative shared-policy resolution from projected SKILL.md and nested references (REV-R14.3).
-  local expected_policy="${eval_dir_real}/framework/policies/adaptive-interaction-policy.md"
+  # Verify canonical relative shared-policy resolution from projected SKILL.md and nested references (REV-R14.3, REV-R15).
+  local policy_name=""
+  local expected_policy=""
   local rel_policy=""
   local resolved_policy=""
-  for rel_policy in \
-      "${skill_root}/../../../framework/policies/adaptive-interaction-policy.md" \
-      "${skill_root}/references/../../../../framework/policies/adaptive-interaction-policy.md"; do
-    resolved_policy="$(resolve_real_path "$rel_policy")" \
-      || die "Échec de résolution relative de la politique commune depuis la compétence projetée : ${rel_policy}"
-    if [ "$resolved_policy" != "$expected_policy" ] || [ ! -f "$resolved_policy" ] || [ ! -r "$resolved_policy" ]; then
-      die "Résolution incohérente de la politique commune (${rel_policy} -> ${resolved_policy}, attendu ${expected_policy})."
-    fi
+  for policy_name in adaptive-interaction-policy.md expert-discovery-policy.md; do
+    expected_policy="${eval_dir_real}/framework/policies/${policy_name}"
+    for rel_policy in \
+        "${skill_root}/../../../framework/policies/${policy_name}" \
+        "${skill_root}/references/../../../../framework/policies/${policy_name}"; do
+      resolved_policy="$(resolve_real_path "$rel_policy")" \
+        || die "Échec de résolution relative de la politique commune depuis la compétence projetée : ${rel_policy}"
+      if [ "$resolved_policy" != "$expected_policy" ] || [ ! -f "$resolved_policy" ] || [ ! -r "$resolved_policy" ]; then
+        die "Résolution incohérente de la politique commune (${rel_policy} -> ${resolved_policy}, attendu ${expected_policy})."
+      fi
+    done
   done
 
   if [ ! -d "${eval_dir_real}/mandate/revisions/R1" ] || [ ! -d "${eval_dir_real}/mandate/inputs" ]; then

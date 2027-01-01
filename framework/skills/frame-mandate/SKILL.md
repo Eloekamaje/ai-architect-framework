@@ -11,7 +11,7 @@ license: Proprietary
 compatibility: Designed for Agent Skills compatible hosts (Claude Code, GitHub Copilot CLI) and manual enterprise architecture workshops.
 metadata:
   skill_id: "SKL-01,SKL-02"
-  method_version: "0.2.1-alpha.1"
+  method_version: "0.2.2-alpha.1"
   contracts: "I01,I03,I04,I09"
   templates: "G01"
   design_ref: "docs/design/conception/15/Catalogue_Skills_15.csv"
@@ -41,7 +41,7 @@ Accepter aussi bien une demande initiale partielle qu'un dossier déjà bien doc
 ## 3. Sélection dynamique du contexte (divulgation progressive)
 
 Ne jamais charger tous les catalogues d'un coup. Lire à la demande selon [`references/context-loading-and-catalog-routing.md`](./references/context-loading-and-catalog-routing.md) :
-1. **Toujours consulter en premier :** `framework/policies/adaptive-interaction-policy.md` (`REV-R14.1`/`REV-R14.2`), `framework/catalogs/enterprise-principles.yaml` (`EAP-01`–`EAP-09`) et le `profile.yaml` actif afin d'appliquer le questionnement guidé et la posture de conseil tout en **réutilisant immédiatement** les contraintes de politique déjà connues sans les redemander.
+1. **Toujours consulter en premier :** `framework/policies/adaptive-interaction-policy.md` (`REV-R14.1`–`REV-R14.3`), `framework/policies/expert-discovery-policy.md` (`REV-R15`–`REV-R18`), `framework/catalogs/enterprise-principles.yaml` (`EAP-01`–`EAP-09`) et le `profile.yaml` actif afin de conduire une découverte pilotée par les décisions tout en **réutilisant immédiatement** les contraintes de politique déjà connues sans les redemander.
 2. **Selon les indices de l'atelier :**
    - `framework/catalogs/architecture-patterns/index.yaml` (source canonique `P01`–`P18` ; ouvrir d'abord `deterministic-and-integration.yaml` pour les options sans IA `P01`–`P06`) ;
    - `framework/catalogs/risks-and-mitigations/index.yaml` (puis uniquement les risques `RSK-*` applicables) ;
@@ -52,9 +52,10 @@ Ne jamais charger tous les catalogues d'un coup. Lire à la demande selon [`refe
 
 1. **Vérification prioritaire d'incident (`PB-11` / `L25`) :** vérifier qu'aucune divulgation active, exposition de données réelles ou alerte sécurité n'est en cours. En cas d'incident actif, **arrêter immédiatement le cadrage** et escalader (`L15` / `L25`).
 2. **Lecture préalable des pièces autorisées et du profil actif :** lire les documents déjà fournis et `profile.yaml` avant toute question ; synthétiser ce qui est **déjà établi** vs **encore manquant**.
-3. **Complétion adaptative, questionnement guidé et posture conseil (`REV-R13`, `REV-R14.1`, `REV-R14.2`) :**
-   - Si le mandat est **déjà suffisamment documenté et cohérent**, ne pas imposer de tours de questionnement artificiels : passer **directement à la synthèse de `G01_framing.md`** (`status: proposed`) avec `0` question décisive ouverte (ou seulement celles réellement non résolues, jusqu'à 3) et demander la confirmation humaine.
-   - Sinon, accompagner activement la réflexion : formuler un **constat et des propositions de cadrage contestables** (`REV-R14.2`) lorsque le contexte le permet, et poser **1 à 3 questions guidées contextualisées** (`REV-R14.1`) portant chacune sur **une seule intention décisionnelle** avec options plausibles, sortie `Inconnu` / `Report` / `Autre réponse`, en qualifiant uniquement les dimensions manquantes : résultats mesurables et erreur critique, autorités `5L`, capacités d'entreprise (6 dimensions `REV-R11`), classification/dérivés, qualité/fraîcheur/révocation, frontière lecture/écriture.
+3. **Découverte experte pilotée par les décisions, priorisation qualitative et valeur progressive (`REV-R13`, `REV-R14`–`REV-R18`) :**
+   - Avant toute question, appliquer l'analyse décisionnelle amont (`REV-R15` : résultat attendu, acquis, incertitudes, décisions à prendre, hypothèses, faits susceptibles de changer la décision, risques invalidants, informations déjà disponibles sans solliciter l'utilisateur) sans exposer de raisonnement interne brut (*chain-of-thought*).
+   - Si le mandat est **déjà suffisamment documenté et cohérent** (`Ready for framing`), ne pas imposer de tours de questionnement artificiels : passer **directement à la synthèse de `G01_framing.md`** (`status: proposed`) avec `0` question décisive ouverte (ou seulement celles réellement non résolues, jusqu'à 3) et demander la confirmation humaine.
+   - Sinon, **apporter de la valeur avant de demander davantage** (`REV-R18` : compréhension, implications architecturales, hypothèses et risques émergents), prioriser qualitativement les questions candidates (`REV-R16` : `Blocking`, `High decision value`, `Useful`, `Deferrable`, `Unnecessary` — sans formule numérique arbitraire), générer des **options de réponse expertes contextualisées** (`REV-R17`), et poser **1 à 3 questions guidées** (`1` seule si complexe) en mobilisant dynamiquement uniquement les dimensions pertinentes parmi les 16 dimensions de découverte (`framework/policies/expert-discovery-policy.md`).
 4. **Décomposition et test d'adéquation IA :** décomposer la demande en tâches élémentaires ; formuler d'abord la ligne de base sans IA (`P01`–`P06` selon `index.yaml`) ; ne justifier une piste IA que si un écart mesurable reste inexpliqué par une solution simple.
 5. **Cartographie préliminaire des risques (`RSK-*`) et preuves (5D) :** relier chaque frontière de confiance aux risques préliminaires et vérifier [`references/evidence-and-framing-checklist.md`](./references/evidence-and-framing-checklist.md).
 6. **Rédaction de `G01_framing.md` (`proposed`) et confirmation humaine :** livrer le projet complet, lister **0 à 3 questions décisives encore ouvertes** (sans en inventer si aucune ne subsiste), puis demander explicitement la validation humaine (`L01` / `L22`).
@@ -68,14 +69,14 @@ Ne jamais charger tous les catalogues d'un coup. Lire à la demande selon [`refe
 - **Classification héritée par les dérivés (`EAP-07`) :** prompts, extraits, embeddings, index, caches, journaux et jeux de test héritent au minimum de la classe maximale des sources ingérées.
 - **Suspension sur contradiction :** face à deux sources ou contraintes contradictoires, citer les deux, identifier l'autorité `5L` compétente et **suspendre la conclusion concernée** sans trancher unilatéralement.
 
-## 6. Stratégie de questionnement guidé et posture d'architecte conseil (`REV-R14.1`, `REV-R14.2`)
+## 6. Stratégie de découverte experte, questionnement guidé et posture conseil (`REV-R14`–`REV-R18`)
 
-Appliquer [`framework/policies/adaptive-interaction-policy.md`](../../../framework/policies/adaptive-interaction-policy.md) et [`references/discovery-questioning-guide.md`](./references/discovery-questioning-guide.md). Règles impératives :
+Appliquer [`framework/policies/adaptive-interaction-policy.md`](../../../framework/policies/adaptive-interaction-policy.md), [`framework/policies/expert-discovery-policy.md`](../../../framework/policies/expert-discovery-policy.md), [`references/discovery-questioning-guide.md`](./references/discovery-questioning-guide.md) et [`references/expert-prioritization-and-option-generation.md`](./references/expert-prioritization-and-option-generation.md). Règles impératives :
 - **Zéro questionnaire statique et zéro redondance :** ne jamais redemander ce que le dossier ou `profile.yaml` établissent déjà ; **0 question** si le mandat est complet (`REV-R13`).
-- **Charge cognitive maîtrisée (`REV-R14.1`) :** au maximum **3 questions par tour** (**1 seule** si complexe), chacune portant sur **une seule intention décisionnelle**, expliquant **pourquoi** elle compte et ses **conséquences**, avec **réponses suggérées contextualisées** (3 à 6 options métier lorsque pertinent, choix unique ou multiple, notation courte acceptée comme `C et D`), plus `Autre réponse`, `Inconnu` et `Report` (et délégation **uniquement** si un connecteur autorisé existe).
-- **Posture de conseil (`REV-R14.2`) :** lorsque pertinent, formuler constat, hypothèses, options, proposition privilégiée justifiable, avantages/limites/risques, conséquences et validation demandée — en rappelant qu'une proposition de cadrage ne vaut jamais décision approuvée.
+- **Priorisation qualitative & charge cognitive (`REV-R14.1`, `REV-R16`, `REV-R17`) :** présenter uniquement les questions `Blocking` ou `High decision value` (au maximum **3 par tour**, **1 seule** si complexe), chacune portant sur **une seule intention décisionnelle**, avec justification décisionnelle concise, **options expertes contextualisées** (sans liste générique), notation courte (`C et D`), `Autre réponse`, `Inconnu` et `Report` (et délégation **uniquement** si un connecteur autorisé existe).
+- **Valeur progressive, posture conseil et préférence interlocuteur (`REV-R14.2`, `REV-R18`) :** apporter constat, implications, hypothèses et propositions contestables (en `status: proposed`) sans répétition mécanique ; adapter le registre aux préférences ajustables **`Guided`**, **`Collaborative`** (défaut) ou **`Expert`** sans obliger un choix préalable ni inférer d'autorité `5L`.
 - **Communication métier claire vs traçabilité technique :** s'exprimer en **langage métier naturel** face aux parties prenantes (sans exposer de codes internes superflus tels que `REV-R14`, `RSK-*`, `EAP-*` ou `L01`–`L28` dans le dialogue), tout en conservant la **traçabilité complète** dans le livrable `G01_framing.md`.
-- **Prévention stricte des biais (factuel vs conseil) :** sur une **question factuelle** (classification, autorité `5L`, existence, autorisation, volume), **ne jamais recommander ni présélectionner une réponse**, ne jamais convertir une suggestion en preuve ni interpréter un silence comme accord ; clarifier explicitement toute réponse contradictoire ou correction tardive ; récapituler périodiquement via [`assets/discovery-output-skeleton.md`](./assets/discovery-output-skeleton.md).
+- **Prévention stricte des biais (factuel vs conseil) :** sur une **question factuelle** (classification, autorité `5L`, existence, autorisation, licence, volume), **ne jamais recommander ni présélectionner une réponse**, ne jamais convertir une suggestion en preuve ni interpréter un silence comme accord ; clarifier explicitement toute réponse contradictoire ou correction tardive ; récapituler périodiquement via [`assets/discovery-output-skeleton.md`](./assets/discovery-output-skeleton.md).
 
 ## 7. Exigences de preuves (modèle à 5 dimensions · `ADR-002`)
 
@@ -95,10 +96,10 @@ Chaque affirmation structurante, réponse utilisateur (qualifiée comme **décla
 
 ## 10. Critères d'achèvement
 
-Le cadrage est prêt pour revue humaine lorsque :
+Le cadrage est prêt pour revue humaine (correspondance exacte aux transitions `16C` `TR01`/`TR02`/`TR12`/`TR23`/`TR24` et aux 5 statuts de maturité `Ready for framing`, `Ready for provisional comparison`, `Blocked pending evidence`, `Blocked pending authorization`, `Escalation required` définis dans `framework/policies/expert-discovery-policy.md`) lorsque :
 1. Le commanditaire peut formuler le **bénéfice attendu**, l'**erreur critique inacceptable**, la **ligne de base sans IA** et les **exclusions**.
-2. Les autorités clés (`L01`, `L02`/`L04`, `L15`, `L22`) et les capacités critiques (`REV-R11`) sont qualifiées ou marquées `unknown` avec impact.
-3. Toutes les inconnues, hypothèses et contradictions réelles demeurent visibles sans invention artificielle (`REV-R02`, `REV-R13`).
+2. Les autorités clés (`L01`, `L02`/`L04`, `L15`, `L22`) et les capacités critiques (`REV-R11`) sont qualifiées ou marquées `unknown` avec impact ; toute question restante est `Deferrable` ou relève d'un autre interlocuteur.
+3. Toutes les inconnues, hypothèses et contradictions réelles demeurent visibles sans invention artificielle (`REV-R02`, `REV-R13`), et aucune question `Blocking` n'est occultée.
 4. Une **demande explicite de confirmation humaine** est formulée avant de considérer le cadrage validé ou d'engager `compare-options`.
 
 ## 11. Conditions d'arrêt et d'escalade (`5L`)

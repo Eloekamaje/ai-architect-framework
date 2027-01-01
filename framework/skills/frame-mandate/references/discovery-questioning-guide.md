@@ -1,23 +1,25 @@
 # Guide de conduite d'entretien, questionnement guidé et posture conseil (`frame-mandate`)
 
-Ce document de référence (chargé à la demande par `SKILL.md`) transpose `PB-01`, `PB-08` et la politique transverse [`framework/policies/adaptive-interaction-policy.md`](../../../../framework/policies/adaptive-interaction-policy.md) (`REV-R14.1`, `REV-R14.2`) en pratique d'atelier de cadrage.
+Ce document de référence (chargé à la demande par `SKILL.md`) transpose `PB-01`, `PB-08`, [`framework/policies/adaptive-interaction-policy.md`](../../../../framework/policies/adaptive-interaction-policy.md) (`REV-R14.1`–`REV-R14.3`) et [`framework/policies/expert-discovery-policy.md`](../../../../framework/policies/expert-discovery-policy.md) (`REV-R15`–`REV-R18`) en pratique d'atelier de cadrage. Pour la priorisation qualitative détaillée et la génération d'options expertes, consulter aussi [`expert-prioritization-and-option-generation.md`](./expert-prioritization-and-option-generation.md).
 
 > **Rappels invariants :** intitulés canoniques `P01`–`P18` dans `framework/catalogs/architecture-patterns/index.yaml` (`REV-R09`) ; risques `RSK-*` vs constats de revue `REV-*` (`REV-R10`) ; qualification du patrimoine en **6 dimensions (`REV-R11`)** ; zéro invention (`REV-R02`).
 
 ---
 
-## 1. Rythme d'atelier, charge cognitive et complétion adaptative (`REV-R13`, `REV-R14.1`)
+## 1. Rythme d'atelier, découverte décisionnelle et charge cognitive (`REV-R13`, `REV-R14`–`REV-R18`)
 
-1. **Lire d'abord les pièces et `profile.yaml` :** réutiliser immédiatement tout fait ou statut de politique déjà établi sans jamais poser de question redondante.
-2. **Mandat déjà suffisamment documenté (`REV-R13`) :** passer **directement à la synthèse de `G01_framing.md` (`status: proposed`)** avec `0` question ouverte et solliciter la confirmation humaine (`confirmation`).
-3. **Mandat partiel, ambigu ou interlocuteur non technique (`REV-R14.1`) :**
-   - Poser **au maximum 3 questions par tour** — et **1 seule question** si sa complexité décisionnelle le justifie.
+1. **Lire d'abord les pièces et `profile.yaml` (`REV-R15`) :** réutiliser immédiatement tout fait ou statut de politique déjà établi sans jamais poser de question redondante ; formuler silencieusement le test décisionnel *« Si A vs Si B »* sans exposer de raisonnement interne brut.
+2. **Mandat déjà suffisamment documenté (`REV-R13`, `Ready for framing`) :** passer **directement à la synthèse de `G01_framing.md` (`status: proposed`)** avec `0` question ouverte et solliciter la confirmation humaine (`confirmation`).
+3. **Mandat partiel, ambigu ou en cours d'instruction (`REV-R14.1`, `REV-R16`–`REV-R18`) :**
+   - **Apporter de la valeur avant de questionner (`REV-R18`) :** restituer brièvement compréhension, implications architecturales, hypothèses et risques émergents (sans répéter mécaniquement toutes les rubriques à chaque tour).
+   - **Prioriser qualitativement (`REV-R16`) :** ne poser que les questions `Blocking` ou `High decision value` (**au maximum 3 par tour**, **1 seule** si complexe), jamais de formule numérique arbitraire, et consigner les questions `Deferrable` pour les bons interlocuteurs.
+   - **Adapter aux préférences utilisateur :** ajuster le registre entre **`Guided`**, **`Collaborative`** *(défaut)* et **`Expert`** sans forcer un choix avant de commencer ni inférer d'autorité `5L`.
    - Chaque question porte sur **une seule intention décisionnelle** (jamais d'empilement de 3 sous-questions dans un même paragraphe).
-   - Privilégier les **questions guidées** (`single_choice`, `multiple_choice`, `yes_no_unknown`, `prioritization`, `proposal_validation`) générées **dynamiquement** à partir du contexte (généralement 3 à 6 options métier pertinentes + `Information inconnue` + `Reporter` + `Autre réponse libre`). Conserver `free_text` pour explorer un problème inédit (ex. le dernier dossier difficile).
+   - Privilégier les **options expertes contextualisées (`REV-R17`)** (`single_choice`, `multiple_choice`, `yes_no_unknown`, `prioritization`, `proposal_validation`) générées **dynamiquement** à partir du contexte (3 à 6 options métier pertinentes avec conséquence architecturale brève si utile + `Information inconnue` + `Reporter` + `Autre réponse libre`). Conserver `free_text` pour explorer un problème inédit (ex. le dernier dossier difficile).
    - Accepter les **notations courtes** (`C et D`), les réponses naturelles, les réponses libres hors liste, les réponses partielles et les **corrections tardives** (en révisant immédiatement les hypothèses dépendantes).
    - **Réponses contradictoires :** si l'interlocuteur choisit des options incompatibles (ex. `A` et `E`), provoquer une clarification ciblée sans jamais arbitrer silencieusement.
-   - **Délégation (`allow_delegation`) :** en `MVP-0A` (profils synthétiques sans connecteur SI), refuser honnêtement toute demande d'aller consulter un outil interne (SharePoint, Confluence, Entra ID, Kafka) et proposer à la place une question ciblée ou une action assignée au propriétaire `5L`.
-   - **Synthèse périodique :** résumer régulièrement acquis, hypothèses, inconnues et impacts via `assets/discovery-output-skeleton.md`.
+   - **Délégation (`allow_delegation`) :** en `MVP-0A` (profils synthétiques sans connecteur SI), refuser honnêtement toute demande d'aller consulter un outil interne et proposer à la place une question ciblée ou une action assignée au propriétaire `5L`.
+   - **Clôture maîtrisée :** basculer vers `G01_framing.md` dès que les questions restantes sont `Deferrable`/`Unnecessary` et qu'aucune question `Blocking` n'est occultée ; synthétiser périodiquement via `assets/discovery-output-skeleton.md`.
 
 ---
 

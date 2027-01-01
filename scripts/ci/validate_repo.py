@@ -1156,6 +1156,7 @@ def validate_semantic_consistency_r09_to_r13(
         "r12_isolation_checks_passed": 0,
         "r13_adaptive_questioning_checks_passed": 0,
         "r14_interaction_contract_checks_passed": 0,
+        "r15_to_r18_expert_discovery_checks_passed": 0,
     }
 
     pat_index_path = repo_root / "framework/catalogs/architecture-patterns/index.yaml"
@@ -1546,6 +1547,71 @@ def validate_semantic_consistency_r09_to_r13(
                         )
                     else:
                         stats["r14_interaction_contract_checks_passed"] += 1
+
+    # REV-R15..REV-R18: Shared expert discovery policy structural contract & runner enforcement
+    expert_policy_path = repo_root / "framework/policies/expert-discovery-policy.md"
+    required_priority_classes = (
+        "Blocking",
+        "High decision value",
+        "Useful",
+        "Deferrable",
+        "Unnecessary",
+    )
+    required_stakeholder_preferences = (
+        "Guided",
+        "Collaborative",
+        "Expert",
+    )
+    required_completion_states = (
+        "Ready for framing",
+        "Ready for provisional comparison",
+        "Blocked pending evidence",
+        "Blocked pending authorization",
+        "Escalation required",
+    )
+    if not expert_policy_path.is_file():
+        errors.append(
+            "[MISSING_EXPERT_DISCOVERY_POLICY_R15] Missing shared expert discovery policy: "
+            "framework/policies/expert-discovery-policy.md"
+        )
+    else:
+        ep_text = expert_policy_path.read_text(encoding="utf-8")
+        missing_priorities = [c for c in required_priority_classes if f"`{c}`" not in ep_text]
+        if missing_priorities:
+            errors.append(
+                "[MISSING_PRIORITY_CLASS_R16] framework/policies/expert-discovery-policy.md: "
+                f"missing qualitative priority class(es): {', '.join(missing_priorities)}"
+            )
+        else:
+            stats["r15_to_r18_expert_discovery_checks_passed"] += len(required_priority_classes)
+
+        missing_prefs = [p for p in required_stakeholder_preferences if f"`{p}`" not in ep_text]
+        if missing_prefs:
+            errors.append(
+                "[MISSING_STAKEHOLDER_PREFERENCE_R18] framework/policies/expert-discovery-policy.md: "
+                f"missing stakeholder interaction preference(s): {', '.join(missing_prefs)}"
+            )
+        else:
+            stats["r15_to_r18_expert_discovery_checks_passed"] += len(required_stakeholder_preferences)
+
+        missing_states = [s for s in required_completion_states if f"`{s}`" not in ep_text]
+        if missing_states:
+            errors.append(
+                "[MISSING_COMPLETION_STATE_R15] framework/policies/expert-discovery-policy.md: "
+                f"missing discovery completion state(s): {', '.join(missing_states)}"
+            )
+        else:
+            stats["r15_to_r18_expert_discovery_checks_passed"] += len(required_completion_states)
+
+    if eval_runner.is_file():
+        runner_text = eval_runner.read_text(encoding="utf-8")
+        if "expert-discovery-policy.md" not in runner_text:
+            errors.append(
+                "[EVAL_ISOLATION_POLICY_MISSING_R15] evals/human-protocols/run-isolated-frame-mandate-eval.sh "
+                "must verify framework/policies/expert-discovery-policy.md in the isolated workspace"
+            )
+        else:
+            stats["r15_to_r18_expert_discovery_checks_passed"] += 1
 
     return stats
 

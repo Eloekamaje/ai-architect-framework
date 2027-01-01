@@ -628,6 +628,63 @@ class TestSemanticConsistencyR09ToR13(unittest.TestCase):
             errors,
         )
 
+    # --- REV-R15..REV-R18: Expert discovery policy & projected reference checks ---
+
+    def test_rejects_missing_priority_class_in_expert_discovery_policy_r16(self) -> None:
+        p = self.tmp_root / "framework/policies/expert-discovery-policy.md"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("`High decision value`", "`Priority B`"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_PRIORITY_CLASS_R16]" in e and "High decision value" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_missing_stakeholder_preference_in_expert_discovery_policy_r18(self) -> None:
+        p = self.tmp_root / "framework/policies/expert-discovery-policy.md"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("`Collaborative`", "`DefaultMode`"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_STAKEHOLDER_PREFERENCE_R18]" in e and "Collaborative" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_missing_completion_state_in_expert_discovery_policy_r15(self) -> None:
+        p = self.tmp_root / "framework/policies/expert-discovery-policy.md"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("`Blocked pending authorization`", "`WaitingAuth`"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_COMPLETION_STATE_R15]" in e and "Blocked pending authorization" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_broken_projected_link_in_expert_prioritization_reference(self) -> None:
+        ref_md = self.tmp_root / "framework/skills/frame-mandate/references/expert-prioritization-and-option-generation.md"
+        ref_md.write_text(
+            ref_md.read_text(encoding="utf-8").replace(
+                "../../../../framework/policies/expert-discovery-policy.md",
+                "../../../policies/expert-discovery-policy.md",
+            ),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any(
+                "[BROKEN_PROJECTED_SKILL_LINK_R14_3]" in e
+                and "expert-prioritization-and-option-generation.md" in e
+                for e in errors
+            ),
+            errors,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

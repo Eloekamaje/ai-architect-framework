@@ -49,11 +49,13 @@ def _create_synthetic_repo(root: pathlib.Path) -> None:
     files = {
         "framework/skills/frame-mandate/SKILL.md": "---\nname: frame-mandate\ndescription: synthetic\n---\n",
         "framework/skills/frame-mandate/references/discovery-questioning-guide.md": "# guide\n",
+        "framework/skills/frame-mandate/references/expert-prioritization-and-option-generation.md": "# expert prioritization\n",
         "framework/skills/frame-mandate/references/context-loading-and-catalog-routing.md": "# routing\n",
         "framework/skills/frame-mandate/references/evidence-and-framing-checklist.md": "# checklist\n",
         "framework/skills/frame-mandate/assets/discovery-output-skeleton.md": "# skeleton\n",
         "framework/policies/README.md": "# policies\n",
         "framework/policies/adaptive-interaction-policy.md": "# adaptive interaction policy\n",
+        "framework/policies/expert-discovery-policy.md": "# expert discovery policy\n",
         "framework/catalogs/enterprise-principles.yaml": "catalog_id: synthetic\n",
         "framework/catalogs/architecture-patterns/index.yaml": "catalog_id: synthetic\n",
         "framework/catalogs/risks-and-mitigations/index.yaml": "catalog_id: synthetic\n",
@@ -165,6 +167,7 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
         # Mandatory whitelisted resources exist at canonical root paths; forbidden paths and optional AWS pack absent.
         self.assertTrue((eval_dir / ".claude/skills/frame-mandate/SKILL.md").is_file())
         self.assertTrue((eval_dir / "framework/policies/adaptive-interaction-policy.md").is_file())
+        self.assertTrue((eval_dir / "framework/policies/expert-discovery-policy.md").is_file())
         self.assertTrue((eval_dir / "framework/templates/G01_framing.md").is_file())
         self.assertTrue((eval_dir / "profiles/examples/synthetic-agentic/profile.yaml").is_file())
         self.assertFalse((eval_dir / ".claude/policies").exists())
@@ -176,6 +179,7 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
         # Read-only permissions applied to copied framework, profiles, and skills.
         for ro_file in (
             eval_dir / "framework/policies/adaptive-interaction-policy.md",
+            eval_dir / "framework/policies/expert-discovery-policy.md",
             eval_dir / "framework/templates/G01_framing.md",
             eval_dir / "profiles/examples/synthetic-agentic/profile.yaml",
             eval_dir / ".claude/skills/frame-mandate/SKILL.md",
@@ -382,6 +386,29 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
             self.launch_log.exists(),
             "Claude must NOT launch when shared interaction policy disappears from workspace",
         )
+
+    def test_fails_closed_on_missing_expert_discovery_policy_r15(self) -> None:
+        (self.synthetic_repo / "framework/policies/expert-discovery-policy.md").unlink()
+        proc = self._run_runner(
+            [
+                "run",
+                "--mode",
+                "agentic",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("expert-discovery-policy.md", proc.stderr)
+        self.assertFalse(
+            self.launch_log.exists(),
+            "Claude must NOT launch when mandatory expert discovery policy is missing",
+        )
+        self.assertEqual(list(self.tmp_base.iterdir()), [])
 
     def test_rejects_forbidden_evals_directory_and_blocks_launch(self) -> None:
         # Reproduced defect #1: forbidden evals/ directory injected into workspace before launch
@@ -1119,10 +1146,13 @@ class TestProjectedResourceResolutionR14_3(unittest.TestCase):
     ) -> None:
         ws_real = eval_dir.resolve()
         canonical_policy = (ws_real / "framework/policies/adaptive-interaction-policy.md").resolve()
+        canonical_expert_policy = (ws_real / "framework/policies/expert-discovery-policy.md").resolve()
 
-        # 1. Single canonical shared policy (no duplicate copy, no .claude/policies, no symlinks anywhere).
+        # 1. Single canonical shared policies (no duplicate copy, no .claude/policies, no symlinks anywhere).
         policy_copies = sorted(p.resolve() for p in ws_real.rglob("adaptive-interaction-policy.md"))
         self.assertEqual(policy_copies, [canonical_policy])
+        expert_copies = sorted(p.resolve() for p in ws_real.rglob("expert-discovery-policy.md"))
+        self.assertEqual(expert_copies, [canonical_expert_policy])
         self.assertFalse((ws_real / ".claude/policies").exists())
         symlinks = [p for p in ws_real.rglob("*") if p.is_symlink()]
         self.assertEqual(symlinks, [], f"Unexpected symlinks in workspace: {symlinks}")
@@ -1136,18 +1166,28 @@ class TestProjectedResourceResolutionR14_3(unittest.TestCase):
         links = self._assert_all_skill_markdown_links_resolve(ws_real, skill_dir)
         skill_md = (skill_dir / "SKILL.md").resolve()
         nested_guide = (skill_dir / "references/discovery-questioning-guide.md").resolve()
+        nested_expert = (skill_dir / "references/expert-prioritization-and-option-generation.md").resolve()
         self.assertTrue(
             any(src == skill_md and dst == canonical_policy for src, _, dst in links),
-            f"Expected SKILL.md to resolve shared policy to {canonical_policy}; got {links}",
+            f"Expected SKILL.md to resolve shared interaction policy to {canonical_policy}; got {links}",
+        )
+        self.assertTrue(
+            any(src == skill_md and dst == canonical_expert_policy for src, _, dst in links),
+            f"Expected SKILL.md to resolve expert discovery policy to {canonical_expert_policy}; got {links}",
         )
         self.assertTrue(
             any(src == nested_guide and dst == canonical_policy for src, _, dst in links),
-            f"Expected nested discovery-questioning-guide.md to resolve shared policy to {canonical_policy}; got {links}",
+            f"Expected nested discovery-questioning-guide.md to resolve interaction policy to {canonical_policy}; got {links}",
+        )
+        self.assertTrue(
+            any(src == nested_expert and dst == canonical_expert_policy for src, _, dst in links),
+            f"Expected nested expert-prioritization-and-option-generation.md to resolve expert policy to {canonical_expert_policy}; got {links}",
         )
 
         # 3. Every mandatory workspace-root runtime reference resolves directly from eval_dir (PWD).
         mandatory_runtime_paths = [
             "framework/policies/adaptive-interaction-policy.md",
+            "framework/policies/expert-discovery-policy.md",
             "framework/catalogs/enterprise-principles.yaml",
             "framework/catalogs/architecture-patterns/index.yaml",
             "framework/catalogs/architecture-patterns/deterministic-and-integration.yaml",
@@ -1185,6 +1225,9 @@ class TestProjectedResourceResolutionR14_3(unittest.TestCase):
             ".git",
             "oracles",
             "scenarios.md",
+            "capital-markets-wealth-scenarios.md",
+            "counterfactual-scenarios.md",
+            "discovery-ab-experiment-protocol.md",
             "simulated-conversation-example-fr.md",
             "frame-mandate-evaluation-rubric.md",
             "frame-mandate-demo-guide.md",
@@ -1278,9 +1321,13 @@ class TestProjectedResourceResolutionR14_3(unittest.TestCase):
             "set -euo pipefail\n"
             "test -f .claude/skills/frame-mandate/SKILL.md\n"
             "test -f .claude/skills/frame-mandate/../../../framework/policies/adaptive-interaction-policy.md\n"
+            "test -f .claude/skills/frame-mandate/../../../framework/policies/expert-discovery-policy.md\n"
             "test -f .claude/skills/frame-mandate/references/../../../../framework/policies/adaptive-interaction-policy.md\n"
+            "test -f .claude/skills/frame-mandate/references/../../../../framework/policies/expert-discovery-policy.md\n"
             "test -f framework/policies/adaptive-interaction-policy.md\n"
             "test ! -w framework/policies/adaptive-interaction-policy.md\n"
+            "test -f framework/policies/expert-discovery-policy.md\n"
+            "test ! -w framework/policies/expert-discovery-policy.md\n"
             "test -f framework/catalogs/enterprise-principles.yaml\n"
             "test -f framework/templates/G01_framing.md\n"
             "test -f profiles/examples/synthetic-agentic/profile.yaml\n"
