@@ -27,23 +27,32 @@ Ce document trace les livrables de la **Mission 002B-2** (`A2-02` partie 2 — d
 
 ---
 
-## 3. Résultats réels de validation locale
+## 3. Intégration & stabilisation (PR #5 + PR #6 → `main` → PR #4)
 
-*(Exécutés sur `feat/mission-002b2-compare-options` avec le validateur officiel épinglé `skills-ref` issu de `agentskills/agentskills@83021e2be457a9b6679148719c1f6074f0ad975e`.)*
+1. **PR #5** (`REV-R14.1`–`REV-R14.3`, `feat/mission-002b1-1-adaptive-interaction`, 6/6 CI verte) fusionnée dans `main` (`28c39ac`).
+2. **PR #6** (`REV-R15`–`REV-R18`, `REV-R19.1`–`REV-R19.2`, `feat/mission-002b1-2-expert-discovery`, reciblée sur `main`, 6/6 CI verte) fusionnée dans `main` (`965a1a8`).
+3. **PR #4** (`feat/mission-002b2-compare-options`) synchronisée avec `main` (`965a1a8`) :
+   - Intégration des deux politiques communes [`adaptive-interaction-policy.md`](../../framework/policies/adaptive-interaction-policy.md) et [`expert-discovery-policy.md`](../../framework/policies/expert-discovery-policy.md) dans `compare-options` (`SKILL.md`, `references/catalog-routing-and-aws-governance.md`, `references/option-design-and-comparison-guide.md`, `references/g08-neutrality-and-evidence-checklist.md`) avec liens relatifs invariants `REV-R14.3`, **dans le respect strict de la neutralité `AC05`** (zéro recommandation finale, zéro colonne `Avis`/`verdict`, zéro biais `REX`).
+   - Mise à niveau du lanceur partagé [`run-isolated-skill-eval.sh`](../../evals/human-protocols/run-isolated-skill-eval.sh) vers la projection racine canonique `REV-R14.3` (zéro duplication, zéro lien symbolique, vérification fail-closed des deux politiques communes pour `frame-mandate`, `compare-options` et continuité).
+
+---
+
+## 4. Résultats réels de validation locale après intégration
+
+*(Exécutés sur `feat/mission-002b2-compare-options` synchronisée avec `main` `965a1a8`, avec le validateur officiel épinglé `skills-ref` issu de `agentskills/agentskills@83021e2be457a9b6679148719c1f6074f0ad975e`.)*
 
 | Commande | Résultat réel | Détail observé |
 |---|---|---|
 | `bash -n evals/human-protocols/run-isolated-skill-eval.sh && bash -n evals/human-protocols/run-isolated-frame-mandate-eval.sh` | **Exit `0`** | Syntaxe Bash valide pour le lanceur partagé et l'enveloppe rétrocompatible. |
-| `python3 scripts/ci/validate_repo.py --base-ref main` | **Exit `0`** | `46` Markdown, `252` liens relatifs, `113` références `conception/`, `2` JSON, `20` YAML, `3` CSV, `290` liens pattern↔risque, `2` profils `REV-R06`/`REV-R06.1`, contrôles `REV-R09`–`REV-R13`/`REV-R12.1` (`29` fichiers, `429` réf. patterns, `54` libellés canoniques, `373` réf. `RSK-`/`REV-`, `12` dimensions `REV-R11`, `13` contrôles `REV-R12`/`REV-R12.1`, `4` contrôles `REV-R13`), contrôle structurel `G08` (`AC05`), `conception/` intact, `0` erreur. |
-| `PATH="$PATH:/tmp/skills-ref-venv/bin" python3 scripts/ci/validate_skills.py --skills-dir framework/skills` | **Exit `0`** | `skills_count: 2` : `Valid skill: framework/skills/compare-options` et `Valid skill: framework/skills/frame-mandate`, `error_count: 0`. |
-| `PATH="$PATH:/tmp/skills-ref-venv/bin" python3 -m unittest discover -s scripts/ci/tests -v` | **Exit `0`** | **`75 / 75` tests OK** (`47` `test_validate_repo.py` + `21` `test_isolated_eval_runner.py` incluant `compare-options` & continuité `frame-mandate → compare-options` + `7` `test_validate_skills.py`). |
-| Exécution bout-en-bout `run-isolated-skill-eval.sh run` (`compare-options` et continuité `frame-mandate` + `compare-options`) avec faux exécutable `claude` | **Exit `0`** | Exécutés dans `/tmp/.../eval-compare-options-agentic-*` et `/tmp/.../eval-continuity-agentic-*` avec nettoyage automatique (`REAL_REPO_COMPARE_AND_CONTINUITY_OK`). |
+| `python3 scripts/ci/validate_repo.py --base-ref main` | **Exit `0`** | `52` Markdown, `317` liens relatifs, `127` réf. `conception/`, `2` JSON, `20` YAML, `3` CSV, `290` liens pattern↔risque, `2` profils `REV-R06`/`REV-R06.1`, `REV-R09`–`REV-R18` (`36` fichiers, `518` réf. patterns, `54` libellés canoniques, `674` réf. `RSK-`/`REV-`, `12` dimensions `REV-R11`, `13` contrôles `REV-R12`/`REV-R12.1`, `4` contrôles `REV-R13`, `48` contrôles `REV-R14`/`REV-R14.3`, `14` contrôles `REV-R15`–`REV-R18`), contrôle structurel `G08` (`AC05`), `conception/` intact, `0` erreur. |
+| `PATH="$PATH:/tmp/skills-ref-venv/bin" python3 scripts/ci/validate_skills.py --skills-dir framework/skills` | **Exit `0`** | `skills_count: 2` : `Valid skill: framework/skills/compare-options` (117 lignes) et `Valid skill: framework/skills/frame-mandate` (117 lignes), `error_count: 0`. |
+| `PATH="$PATH:/tmp/skills-ref-venv/bin" python3 -m unittest discover -s scripts/ci/tests -v` | **Exit `0`** | **`93 / 93` tests OK** (`23` `TestIsolatedEvalRunnerR12_1` + `4` `TestProjectedResourceResolutionR14_3` validant les **8 configurations isolées** `{frame-mandate, compare-options} × {manual, agentic} × {sans AWS, avec AWS}` et la **continuité complète** `frame-mandate → G01 → confirmation humaine → compare-options → G08` + `59` `test_validate_repo.py` + `7` `test_validate_skills.py`). |
 | `gitleaks detect --source . --config .gitleaks.toml --no-git` | **Exit `0`** | `no leaks found`. |
-| `git diff main -- docs/design/conception/` | **Vide** | Archive de conception v0.68 intégralement préservée. |
+| `git diff --name-only main -- docs/design/conception/` | **Vide** | Archive de conception v0.68 intégralement préservée. |
 
 ---
 
-## 4. Limites résiduelles observées et périmètre strictement respecté
+## 5. Limites résiduelles observées et périmètre strictement respecté
 
 1. **Palier `MVP-0A` (Couche C1 uniquement) :** `compare-options` est une compétence méthodologique portable. Aucun noyau déterministe (`src/architect_kernel/`, Couche C2 — calculs `Decimal` `G08`, projection automatique `prepare-blind-pack`, `check-neutrality`, transactions `HEAD.json`), aucun adaptateur permanent (`adapters/`, `MVP-0C`), aucune intégration SI et aucun déploiement AWS ne sont implémentés.
 2. **Illustration simulée vs exécution réelle :** [`simulated-conversation-example-fr.md`](../../evals/behavioral/compare-options/simulated-conversation-example-fr.md) est une illustration pédagogique rédigée à la main. Aucune séance interactive réelle (`live_agentic_run` sous Claude Code ou Copilot CLI) n'a été exécutée ; les essais qualitatifs humains et agentiques restent à conduire via [`compare-options-demo-guide.md`](../../evals/human-protocols/compare-options-demo-guide.md).

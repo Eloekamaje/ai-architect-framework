@@ -726,6 +726,17 @@ def validate_knowledge_integrity_r07(
                     f"[MANIFEST_BROKEN_REF] framework/manifest.json templates.items.{tpl_id} -> {tpl_p!r}"
                 )
 
+    policies_meta = fw_manifest.get("policies")
+    if isinstance(policies_meta, dict):
+        pol_readme = policies_meta.get("readme")
+        if pol_readme is not None and (not isinstance(pol_readme, str) or not (repo_root / pol_readme).is_file()):
+            errors.append(f"[MANIFEST_BROKEN_REF] framework/manifest.json policies.readme -> {pol_readme!r}")
+        for pol_id, pol_p in (policies_meta.get("items") or {}).items():
+            if not isinstance(pol_p, str) or not (repo_root / pol_p).is_file():
+                errors.append(
+                    f"[MANIFEST_BROKEN_REF] framework/manifest.json policies.items.{pol_id} -> {pol_p!r}"
+                )
+
     skills_meta = fw_manifest.get("skills")
     if isinstance(skills_meta, dict):
         for sk in skills_meta.get("items") or []:
@@ -1144,6 +1155,8 @@ def validate_semantic_consistency_r09_to_r13(
         "r11_capability_dimensions_verified": 0,
         "r12_isolation_checks_passed": 0,
         "r13_adaptive_questioning_checks_passed": 0,
+        "r14_interaction_contract_checks_passed": 0,
+        "r15_to_r18_expert_discovery_checks_passed": 0,
     }
 
     pat_index_path = repo_root / "framework/catalogs/architecture-patterns/index.yaml"
@@ -1169,6 +1182,7 @@ def validate_semantic_consistency_r09_to_r13(
 
     target_dirs = [
         repo_root / "framework" / "skills",
+        repo_root / "framework" / "policies",
         repo_root / "framework" / "templates",
         repo_root / "evals",
         repo_root / "profiles" / "examples",
@@ -1475,6 +1489,183 @@ def validate_semantic_consistency_r09_to_r13(
             )
         else:
             stats["r13_adaptive_questioning_checks_passed"] += 1
+
+    # REV-R14.1 / REV-R14.2: Shared adaptive interaction contract & isolated sandbox projection
+    policy_path = repo_root / "framework/policies/adaptive-interaction-policy.md"
+    required_interaction_contract_attrs = (
+        "question_id",
+        "question",
+        "purpose",
+        "question_intent",
+        "answer_type",
+        "suggested_answers",
+        "recommended_answer",
+        "recommendation_rationale",
+        "selection_constraints",
+        "allow_custom_answer",
+        "allow_unknown",
+        "allow_defer",
+        "allow_delegation",
+        "decision_impact",
+        "evidence_requirements",
+    )
+    required_interaction_answer_types = (
+        "single_choice",
+        "multiple_choice",
+        "yes_no_unknown",
+        "free_text",
+        "numeric",
+        "range",
+        "prioritization",
+        "confirmation",
+        "proposal_validation",
+    )
+    if not policy_path.is_file():
+        errors.append(
+            "[MISSING_INTERACTION_POLICY_R14] Missing shared adaptive interaction policy: "
+            "framework/policies/adaptive-interaction-policy.md"
+        )
+    else:
+        policy_text = policy_path.read_text(encoding="utf-8")
+        missing_attrs = [
+            attr
+            for attr in required_interaction_contract_attrs
+            if not re.search(rf"`{re.escape(attr)}`", policy_text)
+        ]
+        if missing_attrs:
+            errors.append(
+                "[MISSING_INTERACTION_CONTRACT_ATTR_R14] framework/policies/adaptive-interaction-policy.md: "
+                f"missing logical contract attribute(s): {', '.join(missing_attrs)}"
+            )
+        else:
+            stats["r14_interaction_contract_checks_passed"] += len(required_interaction_contract_attrs)
+
+        missing_types = [
+            atype
+            for atype in required_interaction_answer_types
+            if not re.search(rf"`{re.escape(atype)}`", policy_text)
+        ]
+        if missing_types:
+            errors.append(
+                "[MISSING_INTERACTION_ANSWER_TYPE_R14] framework/policies/adaptive-interaction-policy.md: "
+                f"missing supported answer_type(s): {', '.join(missing_types)}"
+            )
+        else:
+            stats["r14_interaction_contract_checks_passed"] += len(required_interaction_answer_types)
+
+    if shared_runner.is_file():
+        runner_text = shared_runner.read_text(encoding="utf-8")
+        if "framework/policies" not in runner_text or "adaptive-interaction-policy.md" not in runner_text:
+            errors.append(
+                "[EVAL_ISOLATION_POLICY_MISSING_R14] evals/human-protocols/run-isolated-skill-eval.sh "
+                "must project and verify framework/policies/adaptive-interaction-policy.md in the isolated workspace"
+            )
+        else:
+            stats["r14_interaction_contract_checks_passed"] += 1
+
+    # REV-R14.3: Verify every relative Markdown link inside any skill also resolves when projected to .claude/skills/<name>/
+    skills_root = repo_root / "framework" / "skills"
+    if skills_root.is_dir():
+        for skill_dir in sorted(d for d in skills_root.iterdir() if d.is_dir()):
+            projected_skill_root = (repo_root / ".claude" / "skills" / skill_dir.name).resolve()
+            for md_file in sorted(skill_dir.rglob("*.md")):
+                rel_in_skill = md_file.relative_to(skill_dir)
+                projected_md = projected_skill_root / rel_in_skill
+                text = md_file.read_text(encoding="utf-8")
+                stripped = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+                for match in LINK_RE.finditer(stripped):
+                    target = match.group(1).strip()
+                    if (
+                        target.startswith("http://")
+                        or target.startswith("https://")
+                        or target.startswith("mailto:")
+                        or target.startswith("#")
+                    ):
+                        continue
+                    path_part = target.split("#", 1)[0]
+                    if not path_part:
+                        continue
+                    projected_resolved = (projected_md.parent / path_part).resolve()
+                    try:
+                        # Skill-internal relative link: map back into skill_dir
+                        rel_target_in_skill = projected_resolved.relative_to(projected_skill_root)
+                        actual_target = (skill_dir / rel_target_in_skill).resolve()
+                    except ValueError:
+                        # Cross-tree link: must resolve directly against workspace root (e.g. ../../../framework/...)
+                        actual_target = projected_resolved
+                    if not actual_target.exists():
+                        errors.append(
+                            f"[BROKEN_PROJECTED_SKILL_LINK_R14_3] {md_file.relative_to(repo_root)} -> {target} "
+                            f"(resolves to {projected_resolved.relative_to(repo_root) if projected_resolved.is_relative_to(repo_root) else projected_resolved} "
+                            f"when projected to .claude/skills/{skill_dir.name}/)"
+                        )
+                    else:
+                        stats["r14_interaction_contract_checks_passed"] += 1
+
+    # REV-R15..REV-R18: Shared expert discovery policy structural contract & runner enforcement
+    expert_policy_path = repo_root / "framework/policies/expert-discovery-policy.md"
+    required_priority_classes = (
+        "Blocking",
+        "High decision value",
+        "Useful",
+        "Deferrable",
+        "Unnecessary",
+    )
+    required_stakeholder_preferences = (
+        "Guided",
+        "Collaborative",
+        "Expert",
+    )
+    required_completion_states = (
+        "Ready for framing",
+        "Ready for provisional comparison",
+        "Blocked pending evidence",
+        "Blocked pending authorization",
+        "Escalation required",
+    )
+    if not expert_policy_path.is_file():
+        errors.append(
+            "[MISSING_EXPERT_DISCOVERY_POLICY_R15] Missing shared expert discovery policy: "
+            "framework/policies/expert-discovery-policy.md"
+        )
+    else:
+        ep_text = expert_policy_path.read_text(encoding="utf-8")
+        missing_priorities = [c for c in required_priority_classes if f"`{c}`" not in ep_text]
+        if missing_priorities:
+            errors.append(
+                "[MISSING_PRIORITY_CLASS_R16] framework/policies/expert-discovery-policy.md: "
+                f"missing qualitative priority class(es): {', '.join(missing_priorities)}"
+            )
+        else:
+            stats["r15_to_r18_expert_discovery_checks_passed"] += len(required_priority_classes)
+
+        missing_prefs = [p for p in required_stakeholder_preferences if f"`{p}`" not in ep_text]
+        if missing_prefs:
+            errors.append(
+                "[MISSING_STAKEHOLDER_PREFERENCE_R18] framework/policies/expert-discovery-policy.md: "
+                f"missing stakeholder interaction preference(s): {', '.join(missing_prefs)}"
+            )
+        else:
+            stats["r15_to_r18_expert_discovery_checks_passed"] += len(required_stakeholder_preferences)
+
+        missing_states = [s for s in required_completion_states if f"`{s}`" not in ep_text]
+        if missing_states:
+            errors.append(
+                "[MISSING_COMPLETION_STATE_R15] framework/policies/expert-discovery-policy.md: "
+                f"missing discovery completion state(s): {', '.join(missing_states)}"
+            )
+        else:
+            stats["r15_to_r18_expert_discovery_checks_passed"] += len(required_completion_states)
+
+    if shared_runner.is_file():
+        runner_text = shared_runner.read_text(encoding="utf-8")
+        if "expert-discovery-policy.md" not in runner_text:
+            errors.append(
+                "[EVAL_ISOLATION_POLICY_MISSING_R15] evals/human-protocols/run-isolated-skill-eval.sh "
+                "must verify framework/policies/expert-discovery-policy.md in the isolated workspace"
+            )
+        else:
+            stats["r15_to_r18_expert_discovery_checks_passed"] += 1
 
     return stats
 

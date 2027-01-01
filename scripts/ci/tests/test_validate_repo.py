@@ -551,6 +551,166 @@ class TestSemanticConsistencyR09ToR13(unittest.TestCase):
         errors = self._run()
         self.assertTrue(any("[MISSING_ADAPTIVE_QUESTIONING_R13]" in e for e in errors), errors)
 
+    # --- REV-R14.1 / REV-R14.2: Shared adaptive interaction contract ---
+
+    def test_rejects_broken_policy_manifest_reference(self) -> None:
+        p = self.tmp_root / "framework/manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["policies"]["items"]["adaptive_interaction"] = "framework/policies/missing-policy.md"
+        p.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        errors = self._run()
+        self.assertTrue(any("[MANIFEST_BROKEN_REF]" in e and "policies" in e for e in errors), errors)
+
+    def test_rejects_missing_interaction_contract_attribute(self) -> None:
+        p = self.tmp_root / "framework/policies/adaptive-interaction-policy.md"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("`allow_delegation`", "`delegation_disabled`"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_INTERACTION_CONTRACT_ATTR_R14]" in e and "allow_delegation" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_missing_interaction_answer_type(self) -> None:
+        p = self.tmp_root / "framework/policies/adaptive-interaction-policy.md"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("`proposal_validation`", "`custom_approval`"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_INTERACTION_ANSWER_TYPE_R14]" in e and "proposal_validation" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_unqualified_r_identifier_in_shared_policy(self) -> None:
+        p = self.tmp_root / "framework/policies/adaptive-interaction-policy.md"
+        p.write_text(
+            p.read_text(encoding="utf-8") + "\n- Référence ambiguë non qualifiée (R02).\n",
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[AMBIGUOUS_IDENTIFIER_UNQUALIFIED]" in e and "R02" in e for e in errors), errors)
+
+    def test_rejects_runner_missing_policies_projection(self) -> None:
+        runner = self.tmp_root / "evals/human-protocols/run-isolated-skill-eval.sh"
+        runner.write_text(
+            runner.read_text(encoding="utf-8").replace("adaptive-interaction-policy.md", "other.md"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[EVAL_ISOLATION_POLICY_MISSING_R14]" in e for e in errors), errors)
+
+    def test_rejects_non_projection_safe_relative_policy_link_in_skill_r14_3(self) -> None:
+        """REV-R14.3: ../../policies/... works in repo layout but breaks under .claude/skills/frame-mandate/."""
+        skill_md = self.tmp_root / "framework/skills/frame-mandate/SKILL.md"
+        skill_md.write_text(
+            skill_md.read_text(encoding="utf-8").replace(
+                "../../../framework/policies/adaptive-interaction-policy.md",
+                "../../policies/adaptive-interaction-policy.md",
+            ),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[BROKEN_PROJECTED_SKILL_LINK_R14_3]" in e and "SKILL.md" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_non_projection_safe_relative_policy_link_in_nested_reference_r14_3(self) -> None:
+        """REV-R14.3: ../../../policies/... breaks under .claude/skills/frame-mandate/references/."""
+        ref_md = self.tmp_root / "framework/skills/frame-mandate/references/discovery-questioning-guide.md"
+        ref_md.write_text(
+            ref_md.read_text(encoding="utf-8").replace(
+                "../../../../framework/policies/adaptive-interaction-policy.md",
+                "../../../policies/adaptive-interaction-policy.md",
+            ),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[BROKEN_PROJECTED_SKILL_LINK_R14_3]" in e and "discovery-questioning-guide.md" in e for e in errors),
+            errors,
+        )
+
+    # --- REV-R15..REV-R18: Expert discovery policy & projected reference checks ---
+
+    def test_rejects_missing_priority_class_in_expert_discovery_policy_r16(self) -> None:
+        p = self.tmp_root / "framework/policies/expert-discovery-policy.md"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("`High decision value`", "`Priority B`"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_PRIORITY_CLASS_R16]" in e and "High decision value" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_missing_stakeholder_preference_in_expert_discovery_policy_r18(self) -> None:
+        p = self.tmp_root / "framework/policies/expert-discovery-policy.md"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("`Collaborative`", "`DefaultMode`"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_STAKEHOLDER_PREFERENCE_R18]" in e and "Collaborative" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_missing_completion_state_in_expert_discovery_policy_r15(self) -> None:
+        p = self.tmp_root / "framework/policies/expert-discovery-policy.md"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("`Blocked pending authorization`", "`WaitingAuth`"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_COMPLETION_STATE_R15]" in e and "Blocked pending authorization" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_broken_projected_link_in_expert_prioritization_reference(self) -> None:
+        ref_md = self.tmp_root / "framework/skills/frame-mandate/references/expert-prioritization-and-option-generation.md"
+        ref_md.write_text(
+            ref_md.read_text(encoding="utf-8").replace(
+                "../../../../framework/policies/expert-discovery-policy.md",
+                "../../../policies/expert-discovery-policy.md",
+            ),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any(
+                "[BROKEN_PROJECTED_SKILL_LINK_R14_3]" in e
+                and "expert-prioritization-and-option-generation.md" in e
+                for e in errors
+            ),
+            errors,
+        )
+
+    def test_rejects_broken_projected_link_in_compare_options_skill_r14_3(self) -> None:
+        skill_md = self.tmp_root / "framework/skills/compare-options/SKILL.md"
+        skill_md.write_text(
+            skill_md.read_text(encoding="utf-8").replace(
+                "../../../framework/policies/adaptive-interaction-policy.md",
+                "../../policies/adaptive-interaction-policy.md",
+            ),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any(
+                "[BROKEN_PROJECTED_SKILL_LINK_R14_3]" in e
+                and "compare-options/SKILL.md" in e
+                for e in errors
+            ),
+            errors,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

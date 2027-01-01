@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Backward-compatible wrapper for isolated frame-mandate evaluation (REV-R12.1).
+# Backward-compatible wrapper for isolated frame-mandate evaluation (REV-R12.1 / REV-R14.3).
 # Delegates all fail-closed isolation logic to the single shared source of truth:
 # `evals/human-protocols/run-isolated-skill-eval.sh`.
 

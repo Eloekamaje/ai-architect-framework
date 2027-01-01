@@ -1,6 +1,6 @@
 # Guide de conception et de comparaison d'options d'architecture (`compare-options`)
 
-Ce guide opérationnalise `PB-03` (*Comparer les technologies*), `PB-06` (*Décider à partir d'un essai*), `7D` (*Méthode de comparaison*) et `SKL-05`/`SKL-07`/`SKL-08` pour un architecte de solutions IA d'entreprise.
+Ce guide opérationnalise `PB-03` (*Comparer les technologies*), `PB-06` (*Décider à partir d'un essai*), `7D` (*Méthode de comparaison*), `SKL-05`/`SKL-07`/`SKL-08` ainsi que les politiques communes [`framework/policies/adaptive-interaction-policy.md`](../../../../framework/policies/adaptive-interaction-policy.md) et [`framework/policies/expert-discovery-policy.md`](../../../../framework/policies/expert-discovery-policy.md) (dans la limite stricte de neutralité `AC05`) pour un architecte de solutions IA d'entreprise.
 
 > **Rappels invariants :** intitulés canoniques de `P01`–`P18` selon `framework/catalogs/architecture-patterns/index.yaml` (`REV-R09`) ; risques préfixés `RSK-` et constats de revue `REV-` (`REV-R10`) ; qualification du patrimoine en **6 dimensions (`REV-R11`)** ; zéro valeur inventée (`REV-R02`) ; zéro recommandation finale dans `G08` (`AC05`).
 
@@ -71,3 +71,13 @@ Lorsque les faits existants ne suffisent pas à départager les options admissib
 2. **Garantir l'égalité de conditions :** mêmes dossiers synthétiques ou autorisés (séparés du jeu de réglage), même population (courant vs exceptions + témoins de refus/révocation), mêmes droits, même période et même règle de coût.
 3. **Formuler des hypothèses réfutables et seuils d'arrêt :** préciser avant l'essai ce qui élimine une variante, ce qui ferait basculer l'arbitrage économique (point de bascule) et qui valide les résultats (`L11` qualité, `L12` fidélité, `L13` perf, `L15` sécu, `L17` coût, `L18` version).
 4. **Ne jamais compenser un blocage :** une variante qui échoue à un contrôle éliminatoire reste écartée même si son coût unitaire est inférieur ; une preuve absente maintient la variante **à instruire**, jamais **admissible**.
+
+---
+
+## 5. Questionnement décisionnel neutre et adaptation interlocuteur (`REV-R14`–`REV-R18` sous garde-fou `AC05`)
+
+Lorsque des lacunes dans `G01` empêchent de borner les options admissibles ou le protocole d'essai :
+1. **Priorisation qualitative (`REV-R15`, `REV-R16`) :** ne poser que les `0` à `3` questions `Blocking` ou `High decision value` susceptibles de modifier l'admissibilité d'une variante ou le protocole d'essai — sans jamais redemander ce qui figure déjà dans `G01` ou `profile.yaml`, sans formule numérique arbitraire et sans exposer de *chain-of-thought*.
+2. **Options de réponse expertes et neutres (`REV-R14.1`, `REV-R17`) :** contextualiser les options de clarification (ex. régime temps réel vs lot, disponibilité d'un jeu de test étiqueté, périmètre d'hébergement admissible) en indiquant leurs conséquences comparatives factuelles, avec `Information inconnue`, `Reporter`, `Autre réponse libre`, notation courte (`C et D`) et **`recommended_answer: null`** sur toute question factuelle.
+3. **Adaptation interlocuteur (`REV-R14.3`, `REV-R18`) :** ajuster la concision selon les préférences **`Guided`**, **`Collaborative`** *(défaut)* ou **`Expert`** sans inférer d'autorité `5L` ; utiliser un langage métier naturel dans le dialogue tout en maintenant la traçabilité canonique complète dans `G08_comparison.csv` et le dossier comparatif.
+4. **Neutralité `AC05` inviolable :** contrairement au cadrage `frame-mandate` où une piste de cadrage contestable peut être proposée (`REV-R14.2`), **`compare-options` s'interdit strictement toute recommandation d'architecture gagnante, tout classement préférentiel et tout texte prescriptif** susceptible de biaiser la contre-revue indépendante `REX` ou d'empiéter sur `challenge-and-recommend`.

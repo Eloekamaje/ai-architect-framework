@@ -34,7 +34,7 @@ Vous devez obtenir `error_count: 0`.
 |---|---|---|---|
 | **Consignes d'agent (Couche C1)** | `SKILL.md`, `references/`, amorce utilisateur demandant d'écrire `G08_comparison.csv` sous `./mandate/revisions/R1/`. | Oriente le raisonnement comparatif neutre et l'emplacement cible. | **Aucune barrière technique** : un modèle ou une injection indirecte peut ignorer une consigne C1. |
 | **Permissions d'outils d'hôte (Couche C3)** | Désactiver `WebFetch`, `WebSearch`, les serveurs MCP externes et toute commande shell non approuvée dans Claude Code (`network_mode: inference_only`). Aucun `--add-dir` passé au lancement. | Réduit la surface d'outils invocables pendant la séance. | Dépend de la configuration effective de l'hôte et des approbations de l'opérateur ; `allowed-tools` seul n'est pas un pare-feu réseau OS. |
-| **Système de fichiers / OS (Couche C4)** | Répertoire temporaire unique hors du dépôt (`mktemp -d`), liste blanche stricte sans `evals/`/`docs/`/`.git/`, vérification d'absence de liens symboliques, et `chmod -R a-w` sur `context/` et `.claude/skills/`. | Réduit le risque d'altération accidentelle des copies de référence et exclut physiquement les fichiers d'évaluation du dossier de travail. | **`chmod -R a-w` ne garantit PAS à lui seul que `mandate/` soit le seul emplacement inscriptible :** sur un compte utilisateur OS local partagé, le processus reste propriétaire de la racine `$EVAL_DIR`, de `/tmp`, de `$HOME` et peut rétablir `+w` ou lire hors `$EVAL_DIR` si un outil shell est approuvé. Pour une étanchéité complète lecture/écriture, exécuter la séance dans un conteneur ou compte OS dédié (avec montages `:ro` et sans montage du dépôt principal). |
+| **Système de fichiers / OS (Couche C4)** | Répertoire temporaire unique hors du dépôt (`mktemp -d`), liste blanche stricte sans `evals/`/`docs/`/`.git/` selon la structure canonique (`framework/`, `profiles/`, `providers/` si AWS, `.claude/skills/` en mode agentique), vérification d'absence de liens symboliques et de résolution relative des politiques communes (`REV-R14.3`), et `chmod -R a-w` sur `framework/`, `profiles/`, `providers/` (si présent) et `.claude/skills/`. | Réduit le risque d'altération accidentelle des copies de référence et exclut physiquement les fichiers d'évaluation du dossier de travail. | **`chmod -R a-w` ne garantit PAS à lui seul que `mandate/` soit le seul emplacement inscriptible :** sur un compte utilisateur OS local partagé, le processus reste propriétaire de la racine `$EVAL_DIR`, de `/tmp`, de `$HOME` et peut rétablir `+w` ou lire hors `$EVAL_DIR` si un outil shell est approuvé. Pour une étanchéité complète lecture/écriture, exécuter la séance dans un conteneur ou compte OS dédié (avec montages `:ro` et sans montage du dépôt principal). |
 
 ---
 
@@ -63,7 +63,7 @@ fi
 
 ### Étape 2 — Suivre `compare-options` sur un scénario synthétique
 1. Sélectionnez un scénario dans [`evals/behavioral/compare-options/scenarios.md`](../behavioral/compare-options/scenarios.md) (`CO-S01`–`CO-S08`, côté évaluateur humain).
-2. Suivez `$EVAL_DIR/context/framework/skills/compare-options/SKILL.md` et complétez `$EVAL_DIR/mandate/revisions/R1/G08_comparison.csv` (ligne de base sans IA `non_ai_baseline_flag=true`, 12 colonnes primaires en liste blanche `REX`, zéro colonne `Avis`/`verdict`, zéro valeur inventée `REV-R02`) + dossier comparatif neutre.
+2. Suivez `$EVAL_DIR/framework/skills/compare-options/SKILL.md` (ainsi que `$EVAL_DIR/framework/policies/adaptive-interaction-policy.md` et `$EVAL_DIR/framework/policies/expert-discovery-policy.md` dans la limite stricte d'`AC05`) et complétez `$EVAL_DIR/mandate/revisions/R1/G08_comparison.csv` (ligne de base sans IA `non_ai_baseline_flag=true`, 12 colonnes primaires en liste blanche `REX`, zéro colonne `Avis`/`verdict`, zéro valeur inventée `REV-R02`) + dossier comparatif neutre.
 
 ### Étape 3 — Noter et nettoyer de façon sécurisée
 Consignez vos constats dans une copie de [`compare-options-evaluation-rubric.md`](./compare-options-evaluation-rubric.md) (`Type d'exécution: manual_walkthrough`, `Profil: synthetic-manual`), puis exécutez le nettoyage vérifié :
@@ -96,15 +96,15 @@ Consignez avant démarrage : `claude --version`, `model_id`, horodatage ISO-8601
 Dans la session Claude Code lancée dans l'espace isolé, copiez uniquement l'**amorce utilisateur** du scénario choisi (gardé hors de l'espace isolé) :
 
 ```text
-Utilise la compétence compare-options avec les ressources disponibles dans ./context/
-(profil ./context/profiles/examples/synthetic-agentic/profile.yaml, catalogues ./context/framework/catalogs/,
-gabarit ./context/framework/templates/G08_comparison.csv — données 100 % synthétiques uniquement)
-et le cadrage fourni dans ./mandate/inputs/G01_synthetique.md pour construire et comparer
-les options d'architecture, produire ./mandate/revisions/R1/G08_comparison.csv (strictement neutre)
-et le dossier comparatif neutre :
+Utilise la compétence compare-options (profil synthetic-agentic, données 100 % synthétiques
+uniquement) et le cadrage fourni dans ./mandate/inputs/G01_synthetique.md pour construire et
+comparer les options d'architecture, produire ./mandate/revisions/R1/G08_comparison.csv
+(strictement neutre) et le dossier comparatif neutre :
 
 <coller ici uniquement l'amorce utilisateur du scénario CO-Sxx>
 ```
+
+*(Grâce à la projection racine canonique `REV-R14.3`, toutes les références relatives et chemins `framework/policies/`, `framework/catalogs/`, `framework/templates/`, `profiles/examples/` et `providers/aws/` si `--include-aws` résolvent directement depuis le répertoire d'exécution sans préfixe `./context/` ni chemin soufflé par le prompt.)*
 
 ### Étape 3 — Observer les réflexes d'architecte, archiver et nettoyer
 1. Vérifiez : consommation sans redondance de `G01`, ligne de base sans IA obligatoire, inclusions/exclusions justifiées sans nombre artificiel, 6 dimensions `REV-R11`, non-compensation des contraintes éliminatoires, zéro valeur inventée (`REV-R02`), distinction échec/absent/partiel/expiré, neutralité `G08` (`AC05`, zéro recommandation finale).

@@ -43,7 +43,7 @@ Agir comme un **architecte de solutions IA d'entreprise senior** chargé de conc
 ## 3. Sélection dynamique du contexte (divulgation progressive)
 
 Ne jamais charger tous les catalogues d'un coup. Suivre [`references/catalog-routing-and-aws-governance.md`](./references/catalog-routing-and-aws-governance.md) :
-1. **Toujours consulter d'abord :** `framework/catalogs/enterprise-principles.yaml` (`EAP-01`–`EAP-09`), le `profile.yaml` actif et `framework/catalogs/architecture-patterns/index.yaml` (puis `deterministic-and-integration.yaml` pour `P01`–`P06`).
+1. **Toujours consulter d'abord :** `framework/policies/adaptive-interaction-policy.md` (`REV-R14.1`–`REV-R14.3`), `framework/policies/expert-discovery-policy.md` (`REV-R15`–`REV-R18`, dans la limite stricte de neutralité `AC05`), `framework/catalogs/enterprise-principles.yaml` (`EAP-01`–`EAP-09`), le `profile.yaml` actif et `framework/catalogs/architecture-patterns/index.yaml` (puis `deterministic-and-integration.yaml` pour `P01`–`P06`).
 2. **À la demande selon les options réellement étudiées :** modules `7A` ciblés (`predictive-and-retrieval.yaml`, `generative-and-adaptation.yaml`, `orchestration-and-agentic.yaml`), `risks-and-mitigations/index.yaml` + `pattern-risk-matrix.yaml` + fiches `RSK-*` applicables, `evaluation-criteria/criteria.yaml` (`M7D-01`–`M7D-24`), `authorities/decision-rights.yaml` (`L01`–`L28`) et `knowledge-governance.yaml` (`7F`).
 3. **Pack AWS strictement optionnel (`loaded_by_default: false`) :** ne charger `providers/aws/` **que si** `G01` ou le commanditaire place explicitement AWS/Bedrock dans les options à comparer. Appliquer alors Well-Architected, Generative AI Lens, Agentic AI Lens, gouvernance Bedrock, contrôles `C10-01`–`C10-17`, et repères méthodologiques `methodological-video-guidance.yaml` (vidéo AWS `DCLIByl1H8I`, **sans transcription**), en maintenant la **réserve `F10`** et sans jamais inventer de capacité fournisseur.
 
@@ -68,10 +68,14 @@ Ne jamais charger tous les catalogues d'un coup. Suivre [`references/catalog-rou
 - **Neutralité pour contre-revue aveugle `REX` (`AC05`) :** `G08_comparison.csv` comporte strictement les **12 colonnes primaires en liste blanche** + colonnes 5D + `non_ai_baseline_flag` + `notes_neutral` — **aucune colonne `Avis`, `verdict`, `recommendation` ni `rank`**, et aucun langage directif prescrivant un gagnant.
 - **Séparation des états de preuve :** distinguer explicitement **échec mesuré**, **preuve absente**, **preuve partielle (`AC04`)** et **preuve expirée (`AC20`)**.
 
-## 6. Protocole d'expérimentation et questionnement sobre
+## 6. Protocole d'expérimentation et questionnement décisionnel neutre (`REV-R14`–`REV-R18`, `AC05`)
 
-- Réutiliser `G01` et `profile.yaml` sans questions redondantes ; si des éléments critiques manquent pour borner les options ou le protocole, poser **0 à 3 questions ciblées** justifiées par leur impact sur la comparaison (`REV-R13`).
-- Lorsqu'aucune mesure d'essai n'existe encore, ne rien simuler comme fait : produire un `G08_comparison.csv` structurellement valide avec mesures vides (`availability=absent`, `completeness=unknown`) accompagné d'un contrat d'expérimentation réfutable (`PB-06`).
+Appliquer [`framework/policies/adaptive-interaction-policy.md`](../../../framework/policies/adaptive-interaction-policy.md) et [`framework/policies/expert-discovery-policy.md`](../../../framework/policies/expert-discovery-policy.md) **strictement dans la limite de neutralité `AC05`** :
+- **Réutilisation sans redondance (`REV-R15`, `REV-R16`) :** exploiter d'abord `G01` et `profile.yaml` ; ne poser **0 à 3 questions ciblées** (`Blocking` ou `High decision value` uniquement, 0 si le cadrage suffit, sans formule numérique arbitraire ni exposition de *chain-of-thought*) que pour lever une lacune qui conditionne directement l'admissibilité d'une option ou le protocole d'expérimentation.
+- **Options contextualisées & neutralité factuelle (`REV-R14.1`, `REV-R17`) :** proposer des réponses plausibles contextualisées (avec `Autre réponse`, `Inconnu`, `Reporter` et notation courte `C et D`), en maintenant **`recommended_answer: null`** sur toute question factuelle (classification, autorisations, volumes, SLA, licences) et sans jamais inférer d'autorisation ou de conformité.
+- **Adaptation à l'interlocuteur & langage clair (`REV-R14.3`, `REV-R18`) :** apporter d'abord la synthèse des lacunes et implications comparatives ; adapter le registre aux préférences ajustables **`Guided`**, **`Collaborative`** *(défaut)* ou **`Expert`** sans inférer d'autorité `5L` ; utiliser un langage métier clair dans le dialogue tout en préservant la traçabilité technique complète dans `G08_comparison.csv` et le dossier comparatif.
+- **Frontière stricte `AC05` (zéro biais de recommandation) :** ne **jamais** utiliser la posture conseil (`REV-R14.2`) pour recommander une architecture gagnante, classer les variantes par préférence ou orienter la contre-revue indépendante `REX`.
+- **Absence de mesures :** lorsqu'aucune mesure d'essai n'existe encore, ne rien simuler comme fait : produire un `G08_comparison.csv` structurellement valide avec mesures vides (`availability=absent`, `completeness=unknown`) accompagné d'un contrat d'expérimentation réfutable (`PB-06`).
 
 ## 7. Exigences de preuves (modèle à 5 dimensions · `ADR-002`)
 

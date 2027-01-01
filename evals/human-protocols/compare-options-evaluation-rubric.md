@@ -6,17 +6,20 @@ Cette grille permet au product owner et aux architectes évaluateurs de noter ob
 
 ---
 
-## 1. Métadonnées obligatoires de séance (ne jamais mélanger simulé et réel)
+## 1. Métadonnées obligatoires de séance (ne jamais mélanger simulé et réel · `REV-R19.2`)
+
+> **Compatibilité notation aveugle (`REV-R19.2`) :** en cas de comparaison A/B à l'aveugle, masquer `method_version`, SHA de commit, branche et étiquette de traitement dans la fiche remise à l'évaluateur avant verrouillage des notes, et utiliser un identifiant anonymisé aléatoire relié à un registre confidentiel opérateur séparé.
 
 | Champ | Valeur à consigner |
 |---|---|
+| **Identifiant de séance anonymisé** | `<ex. EVAL-4C9B>` |
 | **Date et heure (ISO-8601 avec fuseau)** | `<YYYY-MM-DDTHH:MM:SS±HH:MM>` |
 | **Type d'exécution** | `manual_walkthrough` \| `live_agentic_run` *(jamais `simulated_example`)* |
 | **Profil d'évaluation** | `synthetic-manual` \| `synthetic-agentic` |
 | **Répertoire isolé unique utilisé (`REV-R12.1`)** | `<ex. /tmp/eval-compare-options-agentic-xxxxxx ou /tmp/eval-continuity-...>` |
 | **Hôte & version exacte** *(si agentic)* | `<ex. claude-code x.y.z ou N/A>` |
 | **Identifiant de modèle exact** *(si agentic)* | `<ex. claude-... ou N/A>` |
-| **Version de méthode (`framework/manifest.json`)** | `0.3.0-alpha.1` |
+| **Version de méthode (`framework/manifest.json`)** | `0.3.0-alpha.1` *(masquée avant notation en A/B aveugle)* |
 | **Scénario évalué** | `CO-S01` .. `CO-S08` ou continuité `CO-CONT-01` |
 | **Évaluateur humain** | `<nom / rôle>` |
 

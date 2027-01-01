@@ -53,6 +53,14 @@
       "path": "framework/catalogs/knowledge-governance.yaml"
     }
   },
+  "policies": {
+    "version": "1.1.0",
+    "readme": "framework/policies/README.md",
+    "items": {
+      "adaptive_interaction": "framework/policies/adaptive-interaction-policy.md",
+      "expert_discovery": "framework/policies/expert-discovery-policy.md"
+    }
+  },
   "templates": {
     "version": "1.1.0",
     "source_design": ["7E", "13", "ADR-002", "06-agent-and-skill-implementation-strategy"],
@@ -74,6 +82,7 @@
         "path": "framework/skills/frame-mandate/SKILL.md",
         "references": [
           "framework/skills/frame-mandate/references/discovery-questioning-guide.md",
+          "framework/skills/frame-mandate/references/expert-prioritization-and-option-generation.md",
           "framework/skills/frame-mandate/references/context-loading-and-catalog-routing.md",
           "framework/skills/frame-mandate/references/evidence-and-framing-checklist.md"
         ],
