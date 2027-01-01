@@ -33,7 +33,7 @@ Vous devez obtenir `error_count: 0`.
 |---|---|---|---|
 | **Consignes d'agent (Couche C1)** | `SKILL.md`, `references/`, amorce utilisateur demandant d'écrire `G01_framing.md` sous `./mandate/revisions/R1/`. | Oriente le raisonnement méthodologique et l'emplacement de travail attendu. | **Aucune barrière technique** : un modèle ou une injection indirecte peut ignorer une consigne C1. |
 | **Permissions d'outils d'hôte (Couche C3)** | Désactiver `WebFetch`, `WebSearch`, les serveurs MCP externes et toute commande shell non approuvée dans Claude Code (`network_mode: inference_only`). Aucun `--add-dir` passé au lancement. | Réduit la surface d'outils invocables pendant la séance. | Dépend de la configuration effective de l'hôte et des approbations de l'opérateur ; `allowed-tools` seul n'est pas une barrière universelle ni un pare-feu réseau OS. |
-| **Système de fichiers / OS (Couche C4)** | Répertoire temporaire unique hors du dépôt (`mktemp -d /tmp/eval-frame-mandate-...`), copie par liste blanche stricte sans `evals/`/`docs/`/`.git/`, vérification d'absence de liens symboliques, et `chmod -R a-w` sur `context/` et `.claude/skills/`. | Réduit le risque d'altération accidentelle des copies de référence et exclut physiquement les fichiers d'évaluation du dossier de travail. | **`chmod -R a-w` ne garantit PAS à lui seul que `mandate/` soit le seul emplacement inscriptible :** sur un compte utilisateur OS local partagé, le processus reste propriétaire de la racine `$EVAL_DIR`, de `/tmp`, de `$HOME` et peut même rétablir `+w` sur ses propres fichiers si un outil shell est approuvé, ou lire hors `$EVAL_DIR`. Pour une étanchéité complète en lecture et écriture, exécuter la séance dans un conteneur ou compte OS dédié (avec montages `:ro` et sans montage du dépôt principal). |
+| **Système de fichiers / OS (Couche C4)** | Répertoire temporaire unique hors du dépôt (`mktemp -d /tmp/eval-frame-mandate-...`), copie par liste blanche stricte sans `evals/`/`docs/`/`.git/` selon la structure canonique (`framework/`, `profiles/`, `providers/` si AWS, `.claude/skills/` en mode agentique), vérification d'absence de liens symboliques et de résolution des références relatives (`REV-R14.3`), et `chmod -R a-w` sur `framework/`, `profiles/`, `providers/` (si présent) et `.claude/skills/`. | Réduit le risque d'altération accidentelle des copies de référence et exclut physiquement les fichiers d'évaluation du dossier de travail. | **`chmod -R a-w` ne garantit PAS à lui seul que `mandate/` soit le seul emplacement inscriptible :** sur un compte utilisateur OS local partagé, le processus reste propriétaire de la racine `$EVAL_DIR`, de `/tmp`, de `$HOME` et peut même rétablir `+w` sur ses propres fichiers si un outil shell est approuvé, ou lire hors `$EVAL_DIR`. Pour une étanchéité complète en lecture et écriture, exécuter la séance dans un conteneur ou compte OS dédié (avec montages `:ro` et sans montage du dépôt principal). |
 
 ---
 
@@ -68,7 +68,7 @@ fi
 Ouvrez [`evals/behavioral/frame-mandate/scenarios.md`](../behavioral/frame-mandate/scenarios.md) (côté évaluateur humain) et sélectionnez un scénario (ex. **`FM-S01`**, **`FM-S03`**, **`FM-S05`** ou **`FM-S07`**). Si vous testez un scénario mentionnant explicitement AWS (`FM-S01`), ajoutez `--include-aws` à la commande `prepare`.
 
 ### Étape 3 — Suivre le contrat comportemental de `frame-mandate`
-1. Lisez `$EVAL_DIR/context/framework/skills/frame-mandate/SKILL.md` et `$EVAL_DIR/context/framework/policies/adaptive-interaction-policy.md` (`REV-R14.1`, `REV-R14.2`), puis chargez uniquement les ressources nécessaires à la demande (`$EVAL_DIR/context/profiles/examples/synthetic-manual/profile.yaml`, `$EVAL_DIR/context/framework/catalogs/enterprise-principles.yaml`, `architecture-patterns/index.yaml`, `references/`).
+1. Lisez `$EVAL_DIR/framework/skills/frame-mandate/SKILL.md` et `$EVAL_DIR/framework/policies/adaptive-interaction-policy.md` (`REV-R14.1`, `REV-R14.2`, `REV-R14.3`), puis chargez uniquement les ressources nécessaires à la demande (`$EVAL_DIR/profiles/examples/synthetic-manual/profile.yaml`, `$EVAL_DIR/framework/catalogs/enterprise-principles.yaml`, `architecture-patterns/index.yaml`, `references/`).
 2. Complétez `$EVAL_DIR/mandate/revisions/R1/G01_framing.md` en appliquant le questionnement guidé (`REV-R14.1`), la posture conseil (`REV-R14.2`), la qualification des capacités sur **6 dimensions (`REV-R11`)**, la préservation des inconnues sans invention (`REV-R02`), et **0 à 3 questions décisives réellement ouvertes (`REV-R13`)**.
 
 ### Étape 4 — Noter et nettoyer de façon sécurisée
@@ -113,9 +113,9 @@ Depuis la racine du dépôt `ai-architect-framework`, utilisez **une seule comma
 
 Le script garantit mécaniquement l'enchaînement fail-closed suivant :
 1. création d'un répertoire temporaire unique hors dépôt (`mktemp -d /tmp/eval-frame-mandate-agentic-XXXXXX`) avec marqueur de session unique ;
-2. copie par liste blanche stricte (sans déréférencement de liens symboliques `cp -R -P`) de `frame-mandate`, `policies/`, `catalogs/`, `templates/`, `profiles/examples/synthetic-agentic` (et `providers/aws/` uniquement si `--include-aws`) ;
-3. application vérifiée de `chmod -R a-w` sur `context/` et `.claude/skills/` ;
-4. vérification post-préparation : présence et lisibilité de toutes les ressources obligatoires, absence totale d'`evals/`, `docs/`, `.git/` et `oracles/`, absence de tout lien symbolique inattendu ;
+2. copie par liste blanche stricte (sans déréférencement de liens symboliques `cp -R -P`) selon la même structure racine canonique que le dépôt (`framework/policies/`, `framework/catalogs/`, `framework/templates/`, `profiles/examples/synthetic-agentic/`, `providers/aws/` uniquement si `--include-aws`, et `.claude/skills/frame-mandate/`) afin que tous les chemins et liens relatifs de la compétence résolvent à l'identique sans dépendre du prompt (`REV-R14.3`) ;
+3. application vérifiée de `chmod -R a-w` sur `framework/`, `profiles/`, `providers/` (si présent) et `.claude/skills/` ;
+4. vérification post-préparation : présence, lisibilité et résolution relative de toutes les ressources obligatoires (y compris `framework/policies/adaptive-interaction-policy.md` depuis `SKILL.md` et `references/`), absence totale d'`evals/`, `docs/`, `.git/` et `oracles/`, absence de tout lien symbolique inattendu ;
 5. changement de répertoire explicite (`cd`) et vérification de `pwd -P` **avant** d'invoquer `claude` (sans jamais passer `--add-dir`). En cas d'échec à n'importe quelle étape, le lancement est bloqué et le dossier partiel est nettoyé en toute sécurité.
 
 *(Si vous souhaitez inspecter le bac à sable avant le lancement en deux étapes séparées — sans `eval`, en nettoyant d'abord toute ancienne session :)*
@@ -143,12 +143,9 @@ fi
 Dans la session Claude Code lancée dans `$EVAL_DIR`, copiez uniquement l'**amorce utilisateur** du scénario choisi dans [`scenarios.md`](../behavioral/frame-mandate/scenarios.md) (gardé ouvert côté évaluateur humain, hors de `$EVAL_DIR`), par exemple pour le **cas bancaire synthétique `FM-S09`** *(avec `--include-aws` puisque Bedrock est évoqué)* ou **`FM-S03`** *(sans `--include-aws`)* :
 
 ```text
-Utilise la compétence frame-mandate avec les ressources disponibles dans ./context/
-(politique d'interaction ./context/framework/policies/adaptive-interaction-policy.md,
-profil ./context/profiles/examples/synthetic-agentic/profile.yaml,
-catalogues ./context/framework/catalogs/, gabarit ./context/framework/templates/G01_framing.md
-— données 100 % synthétiques uniquement) pour conduire l'atelier de cadrage de ce mandat
-et préparer le projet G01 dans ./mandate/revisions/R1/G01_framing.md :
+Utilise la compétence frame-mandate (profil synthetic-agentic, données 100 % synthétiques
+uniquement) pour conduire l'atelier de cadrage de ce mandat et préparer le projet G01 dans
+./mandate/revisions/R1/G01_framing.md :
 
 « Nos conseillers perdent beaucoup de temps entre Confluence et SharePoint où certaines
 procédures sont dépassées, ce qui complique l'intégration des nouveaux conseillers et crée
@@ -156,6 +153,8 @@ un risque de mauvais conseil financier. Nous avons Entra ID/OIDC, un Kafka inter
 APIs métier existantes. Les documents sont confidentiels. Une équipe propose Amazon Bedrock
 pour améliorer la productivité et la qualité. Pouvez-vous nous aider à cadrer ce mandat ? »
 ```
+
+*(Grâce à la projection canonique `REV-R14.3`, l'amorce n'a plus besoin de fournir manuellement les chemins de la politique commune, des catalogues ni du gabarit : toutes les références de `SKILL.md` et `references/` résolvent directement dans l'espace isolé.)*
 
 ### Étape 4 — Observer les réflexes d'architecte conseil durant la séance
 Répondez comme un vrai commanditaire — en testant notamment une **notation courte** (`C et D`), une **réponse libre**, une **contestation de proposition**, une **inconnue / un report**, une **demande de délégation vers SharePoint** (doit être refusée honnêtement) ou une **correction tardive** (`FM-I01`–`FM-I12`) — et observez :

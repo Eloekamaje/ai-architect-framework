@@ -1,6 +1,6 @@
 # Guide de conduite d'entretien, questionnement guidé et posture conseil (`frame-mandate`)
 
-Ce document de référence (chargé à la demande par `SKILL.md`) transpose `PB-01`, `PB-08` et la politique transverse [`framework/policies/adaptive-interaction-policy.md`](../../../policies/adaptive-interaction-policy.md) (`REV-R14.1`, `REV-R14.2`) en pratique d'atelier de cadrage.
+Ce document de référence (chargé à la demande par `SKILL.md`) transpose `PB-01`, `PB-08` et la politique transverse [`framework/policies/adaptive-interaction-policy.md`](../../../../framework/policies/adaptive-interaction-policy.md) (`REV-R14.1`, `REV-R14.2`) en pratique d'atelier de cadrage.
 
 > **Rappels invariants :** intitulés canoniques `P01`–`P18` dans `framework/catalogs/architecture-patterns/index.yaml` (`REV-R09`) ; risques `RSK-*` vs constats de revue `REV-*` (`REV-R10`) ; qualification du patrimoine en **6 dimensions (`REV-R11`)** ; zéro invention (`REV-R02`).
 
@@ -33,55 +33,57 @@ Ce document de référence (chargé à la demande par `SKILL.md`) transpose `PB-
 
 ## 3. Modèles de questions guidées (à adapter dynamiquement — jamais de questionnaire statique)
 
+> **Registre de communication :** les exemples ci-dessous illustrent un **langage métier naturel** destiné aux parties prenantes (sans exposer les codes internes du framework tels que `REV-R14`, `RSK-*`, `EAP-*` ou `L01`–`L28`). Les identifiants canoniques restent consignés dans le livrable d'architecture `G01_framing.md`.
+
 ### A. Gouvernance documentaire & contradictions (`multiple_choice`, `factual` — zéro recommandation)
 > **Question :** Quelle est la source faisant autorité lorsque deux documents (ex. Confluence et SharePoint) présentent des informations contradictoires ?  
 > **Pourquoi :** détermine la stratégie de résolution des incohérences documentaires avant toute indexation ou synthèse.  
-> **Conséquence :** conditionne la ligne de base (`P05` + `P03`) et la gouvernance `L02`.  
+> **Conséquence :** conditionne l'option de référence sans IA et le modèle de gouvernance des contenus.  
 > **Sélection multiple (ex. « C et D ») :**
 > - `A.` SharePoint constitue la source officielle.
 > - `B.` Confluence constitue la source officielle.
 > - `C.` Chaque domaine possède sa propre source officielle.
 > - `D.` Un responsable métier arbitre les contradictions.
 > - `E.` Aucun mécanisme formel n'existe.
-> - `F.` Information inconnue, à investiguer (`REV-R02`).
+> - `F.` Information inconnue, à investiguer.
 > - `G.` Reporter / Autre réponse libre.
 
 ### B. Classification de l'information (`single_choice`, `factual` — zéro recommandation)
 > **Question :** Quelle est la classe de sensibilité maximale des documents touchés par ce mandat ?  
-> **Pourquoi :** les prompts, extraits, embeddings, index, caches et journaux héritent au minimum de cette classe (`EAP-07`).  
-> **Conséquence :** conditionne l'admissibilité de tout hébergement local, hybride ou cloud (`L10`, `L15`).  
-> **Choix unique (aucune option recommandée) :** options alignées sur le profil actif (`S0`/`S1`/`S2` en synthétique ou classes internes) + `Information inconnue, à faire qualifier par L02/L15` + `Reporter` + `Autre réponse`.
+> **Pourquoi :** les requêtes, extraits, index, caches et journaux héritent au minimum de ce niveau de sensibilité.  
+> **Conséquence :** conditionne l'admissibilité de tout hébergement local, hybride ou cloud.  
+> **Choix unique (aucune option recommandée) :** options alignées sur le profil actif (`S0`/`S1`/`S2` en synthétique ou classes internes de l'organisation) + `Information inconnue, à faire qualifier par le propriétaire des données et la sécurité` + `Reporter` + `Autre réponse`.
 
 ### C. Erreur critique éliminatoire (`prioritization` ou `multiple_choice`, `factual`)
-> Proposer 3 à 5 erreurs critiques contextualisées au domaine (ex. omission d'une exception obligatoire, conseil financier inexact fondé sur une procédure obsolète, divulgation après retrait de droit `RSK-R02`, action d'écriture non autorisée) + `Inconnu` + `Autre réponse`.
+> Proposer 3 à 5 erreurs critiques contextualisées au domaine (ex. omission d'une exception obligatoire, conseil financier inexact fondé sur une procédure obsolète, divulgation d'un document après retrait d'accès, action d'écriture non autorisée) + `Information inconnue` + `Autre réponse`.
 
 ### D. Qualification des capacités d'entreprise en 6 dimensions (`yes_no_unknown` / `single_choice`, `factual`, `REV-R11`)
-Adapter à ce que `profile.yaml` indique déjà : ne jamais redemander `enterprise_policy_status` déjà connu ; interroger séparément l'**existence confirmée**, la **disponibilité pour ce mandat**, l'**autorisation pour cette classe**, l'**adéquation technique** et la **preuve datée**.
+Adapter à ce que `profile.yaml` indique déjà : ne jamais redemander le statut de politique déjà connu ; interroger séparément l'**existence confirmée**, la **disponibilité pour ce mandat**, l'**autorisation pour cette classe**, l'**adéquation technique** et la **preuve datée** (consigner les 6 dimensions complètes dans `G01_framing.md`).
 
 ### E. Dernier dossier difficile (`free_text` — problème inédit)
 > *« Pouvez-vous raconter en quelques lignes le dernier dossier difficile vécu par un conseiller : à quelle étape précise le blocage s'est-il produit ? »*  
-> **Pourquoi :** distingue un défaut d'accès, de version périmée, de vocabulaire ou de règle métier avant tout choix de pattern.
+> **Pourquoi :** distingue un défaut d'accès, de version périmée, de vocabulaire ou de règle métier avant tout choix d'architecture.
 
 ---
 
 ## 4. Posture d'architecte conseil (`REV-R14.2` — structure en 7 points)
 
-Lorsque les éléments recueillis permettent de faire avancer activement le cadrage, formuler une proposition structurée et contestable :
+Lorsque les éléments recueillis permettent de faire avancer activement le cadrage, formuler une proposition structurée et contestable en **langage métier clair** (et consigner les codes canoniques `P05`, `P03`, `P09`, `P12`, `RSK-DC01`, `RSK-GE01`, `EAP-01`, `EAP-02`, `L02`, `L04`, `F10` dans le livrable `G01_framing.md`) :
 
 1. **Constat :** *« La documentation est dispersée entre Confluence et SharePoint, avec des procédures parfois obsolètes. »*
 2. **Hypothèses de travail :** *« Les équipes conservent les deux dépôts à court terme ; aucune écriture métier n'est visée. »*
-3. **Options envisageables :** (1) `P05` (*Recherche lexicale avec filtres*) fédérée + désignation des sources faisant foi + `P03` (*Lecture directe de la source métier*) pour les droits ; (2) `P09` (*Recherche hybride sans génération*) ; (3) `P12` (*RAG avec citations et abstention*) uniquement après assainissement des sources.
-4. **Proposition privilégiée (hypothèse de cadrage) :** étudier en priorité une recherche fédérée combinée à une désignation des sources faisant autorité par domaine documentaire et à un filtrage strict des droits courants (`P05` + `P03`).
-5. **Avantages, limites et risques :** réutilise le patrimoine existant (`EAP-01`), évite de synthétiser des procédures périmées (`RSK-DC01`, `RSK-GE01`) ; limite si les synonymes métier restent un frein (évaluable ensuite par `P09`).
-6. **Conséquences architecturales :** impose la qualification 6D des sources et du registre d'habilitations (`L02`/`L04`) et reporte toute évaluation Bedrock/RAG après établissement de la ligne de base (`EAP-02`, réserve `F10` si AWS cité).
+3. **Options envisageables :** (1) recherche fédérée filtrée avec désignation des sources officielles et vérification directe des droits d'accès ; (2) recherche hybride sans génération de texte ; (3) assistant génératif avec citations et abstention uniquement après assainissement des sources.
+4. **Proposition privilégiée (hypothèse de cadrage) :** étudier en priorité une recherche fédérée combinée à une désignation des sources faisant autorité par domaine documentaire et à un filtrage strict des droits courants.
+5. **Avantages, limites et risques :** réutilise le patrimoine existant et évite de synthétiser des procédures périmées ; peut rester insuffisant si les synonymes métier freinent la recherche (ce qu'une recherche hybride permettrait alors d'évaluer).
+6. **Conséquences architecturales :** impose de confirmer les propriétaires documentaires et la source faisant foi des habilitations, et reporte toute évaluation d'IA générative ou de service cloud après établissement de la ligne de base sans IA.
 7. **Validation demandée (`proposal_validation`, `advisory`) :**
    - `A.` Cette proposition correspond à notre organisation.
    - `B.` Elle est partiellement adaptée (préciser ce qui diffère).
    - `C.` Une centralisation documentaire est déjà prévue.
-   - `D.` Nous devons consulter les propriétaires documentaires (`L02`).
+   - `D.` Nous devons consulter les propriétaires documentaires.
    - `E.` Proposez d'autres alternatives.
 
-*(Rappel obligatoire : cette proposition reste une hypothèse de cadrage en `status: proposed`, jamais une décision d'architecture approuvée.)*
+*(Rappel obligatoire : cette proposition reste une hypothèse de cadrage, jamais une décision d'architecture approuvée ; la traçabilité technique `status: proposed` est portée dans `G01_framing.md`.)*
 
 ---
 

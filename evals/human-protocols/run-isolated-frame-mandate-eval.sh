@@ -9,11 +9,11 @@
 # - Layer C3: Host tool restrictions (disabling WebFetch/WebSearch/MCP/shell, never passing
 #             --add-dir to the repository) depend on host configuration and approvals.
 # - Layer C4: Copying a strict whitelist into a unique temp dir outside REPO_ROOT and
-#             applying `chmod -R a-w` to context/ and .claude/skills/ reduces accidental
-#             writes, but `chmod` alone does NOT guarantee that `mandate/` is the only
-#             writable location on a shared local OS user account. Full read/write
-#             containment requires a dedicated container or OS account without mounting
-#             REPO_ROOT.
+#             applying `chmod -R a-w` to framework/, profiles/, optional providers/, and
+#             .claude/skills/ reduces accidental writes, but `chmod` alone does NOT
+#             guarantee that `mandate/` is the only writable location on a shared local
+#             OS user account. Full read/write containment requires a dedicated container
+#             or OS account without mounting REPO_ROOT.
 
 set -euo pipefail
 IFS=$'\n\t'
@@ -321,42 +321,50 @@ verify_workspace() {
   assert_no_forbidden_paths_in_tree "$eval_dir_real" "espace d'évaluation"
   assert_no_symlinks_in_tree "$eval_dir_real" "espace d'évaluation"
 
-  # Verify all mandatory resources are present and readable regular files/directories.
+  # Verify all mandatory resources are present and readable regular files/directories
+  # at the canonical workspace-root layout (identical across repo, manual, and agentic modes — REV-R14.3).
   local mandatory_files=(
-    "${eval_dir_real}/context/framework/policies/adaptive-interaction-policy.md"
-    "${eval_dir_real}/context/framework/catalogs/enterprise-principles.yaml"
-    "${eval_dir_real}/context/framework/catalogs/architecture-patterns/index.yaml"
-    "${eval_dir_real}/context/framework/catalogs/risks-and-mitigations/index.yaml"
-    "${eval_dir_real}/context/framework/catalogs/authorities/decision-rights.yaml"
-    "${eval_dir_real}/context/framework/catalogs/evaluation-criteria/criteria.yaml"
-    "${eval_dir_real}/context/framework/templates/G01_framing.md"
-    "${eval_dir_real}/context/framework/templates/G08_comparison.csv"
-    "${eval_dir_real}/context/framework/templates/G09_committee_note.md"
-    "${eval_dir_real}/context/framework/templates/H01_handover.md"
-    "${eval_dir_real}/context/profiles/examples/${profile}/profile.yaml"
-    "${eval_dir_real}/context/profiles/examples/${profile}/authorities.csv"
+    "${eval_dir_real}/framework/policies/adaptive-interaction-policy.md"
+    "${eval_dir_real}/framework/catalogs/enterprise-principles.yaml"
+    "${eval_dir_real}/framework/catalogs/architecture-patterns/index.yaml"
+    "${eval_dir_real}/framework/catalogs/risks-and-mitigations/index.yaml"
+    "${eval_dir_real}/framework/catalogs/authorities/decision-rights.yaml"
+    "${eval_dir_real}/framework/catalogs/evaluation-criteria/criteria.yaml"
+    "${eval_dir_real}/framework/templates/G01_framing.md"
+    "${eval_dir_real}/framework/templates/G08_comparison.csv"
+    "${eval_dir_real}/framework/templates/G09_committee_note.md"
+    "${eval_dir_real}/framework/templates/H01_handover.md"
+    "${eval_dir_real}/profiles/examples/${profile}/profile.yaml"
+    "${eval_dir_real}/profiles/examples/${profile}/authorities.csv"
   )
 
+  local skill_root=""
   if [ "$mode" = "agentic" ]; then
+    skill_root="${eval_dir_real}/.claude/skills/frame-mandate"
     mandatory_files+=(
-      "${eval_dir_real}/.claude/skills/frame-mandate/SKILL.md"
-      "${eval_dir_real}/.claude/skills/frame-mandate/references/discovery-questioning-guide.md"
-      "${eval_dir_real}/.claude/skills/frame-mandate/references/context-loading-and-catalog-routing.md"
-      "${eval_dir_real}/.claude/skills/frame-mandate/references/evidence-and-framing-checklist.md"
-      "${eval_dir_real}/.claude/skills/frame-mandate/assets/discovery-output-skeleton.md"
+      "${skill_root}/SKILL.md"
+      "${skill_root}/references/discovery-questioning-guide.md"
+      "${skill_root}/references/context-loading-and-catalog-routing.md"
+      "${skill_root}/references/evidence-and-framing-checklist.md"
+      "${skill_root}/assets/discovery-output-skeleton.md"
     )
   else
+    skill_root="${eval_dir_real}/framework/skills/frame-mandate"
     mandatory_files+=(
-      "${eval_dir_real}/context/framework/skills/frame-mandate/SKILL.md"
+      "${skill_root}/SKILL.md"
+      "${skill_root}/references/discovery-questioning-guide.md"
+      "${skill_root}/references/context-loading-and-catalog-routing.md"
+      "${skill_root}/references/evidence-and-framing-checklist.md"
+      "${skill_root}/assets/discovery-output-skeleton.md"
       "${eval_dir_real}/mandate/revisions/R1/G01_framing.md"
     )
   fi
 
   if [ "$include_aws" = "true" ]; then
     mandatory_files+=(
-      "${eval_dir_real}/context/providers/aws/manifest.json"
+      "${eval_dir_real}/providers/aws/manifest.json"
     )
-  elif [ -e "${eval_dir_real}/context/providers/aws" ]; then
+  elif [ -e "${eval_dir_real}/providers/aws" ]; then
     die "Pack providers/aws présent sans activation explicite (--include-aws)."
   fi
 
@@ -367,12 +375,32 @@ verify_workspace() {
     fi
   done
 
+  # Verify canonical relative shared-policy resolution from projected SKILL.md and nested references (REV-R14.3).
+  local expected_policy="${eval_dir_real}/framework/policies/adaptive-interaction-policy.md"
+  local rel_policy=""
+  local resolved_policy=""
+  for rel_policy in \
+      "${skill_root}/../../../framework/policies/adaptive-interaction-policy.md" \
+      "${skill_root}/references/../../../../framework/policies/adaptive-interaction-policy.md"; do
+    resolved_policy="$(resolve_real_path "$rel_policy")" \
+      || die "Échec de résolution relative de la politique commune depuis la compétence projetée : ${rel_policy}"
+    if [ "$resolved_policy" != "$expected_policy" ] || [ ! -f "$resolved_policy" ] || [ ! -r "$resolved_policy" ]; then
+      die "Résolution incohérente de la politique commune (${rel_policy} -> ${resolved_policy}, attendu ${expected_policy})."
+    fi
+  done
+
   if [ ! -d "${eval_dir_real}/mandate/revisions/R1" ] || [ ! -d "${eval_dir_real}/mandate/inputs" ]; then
     die "Arborescence mandate/ incomplète dans ${eval_dir_real}."
   fi
 
   # Verify read-only permissions were actually applied on copied reference trees.
-  local ro_dirs=("${eval_dir_real}/context")
+  local ro_dirs=(
+    "${eval_dir_real}/framework"
+    "${eval_dir_real}/profiles"
+  )
+  if [ "$include_aws" = "true" ]; then
+    ro_dirs+=("${eval_dir_real}/providers")
+  fi
   if [ "$mode" = "agentic" ]; then
     ro_dirs+=("${eval_dir_real}/.claude/skills")
   fi
@@ -425,10 +453,10 @@ prepare_workspace() {
     die "Impossible d'écrire le marqueur d'isolation ${marker_file}."
   fi
 
-  # 1. Create whitelisted directory structure (explicit mkdir error checks).
+  # 1. Create whitelisted directory structure matching canonical workspace-root paths (REV-R14.3).
   if ! mkdir -p \
-      "${eval_dir}/context/framework" \
-      "${eval_dir}/context/profiles/examples" \
+      "${eval_dir}/framework" \
+      "${eval_dir}/profiles/examples" \
       "${eval_dir}/mandate/revisions/R1" \
       "${eval_dir}/mandate/inputs"; then
     die "Échec de création de l'arborescence de travail dans ${eval_dir}."
@@ -443,41 +471,41 @@ prepare_workspace() {
       "${eval_dir}/.claude/skills/frame-mandate" \
       "framework/skills/frame-mandate"
   else
-    if ! mkdir -p "${eval_dir}/context/framework/skills"; then
-      die "Échec de création de ${eval_dir}/context/framework/skills."
+    if ! mkdir -p "${eval_dir}/framework/skills"; then
+      die "Échec de création de ${eval_dir}/framework/skills."
     fi
     copy_whitelisted_dir \
       "${repo_root_real}/framework/skills/frame-mandate" \
-      "${eval_dir}/context/framework/skills/frame-mandate" \
+      "${eval_dir}/framework/skills/frame-mandate" \
       "framework/skills/frame-mandate"
   fi
 
   # 2. Copy shared policies, neutral catalogs, canonical templates, and selected synthetic profile only.
   copy_whitelisted_dir \
     "${repo_root_real}/framework/policies" \
-    "${eval_dir}/context/framework/policies" \
+    "${eval_dir}/framework/policies" \
     "framework/policies"
   copy_whitelisted_dir \
     "${repo_root_real}/framework/catalogs" \
-    "${eval_dir}/context/framework/catalogs" \
+    "${eval_dir}/framework/catalogs" \
     "framework/catalogs"
   copy_whitelisted_dir \
     "${repo_root_real}/framework/templates" \
-    "${eval_dir}/context/framework/templates" \
+    "${eval_dir}/framework/templates" \
     "framework/templates"
   copy_whitelisted_dir \
     "${repo_root_real}/profiles/examples/${profile}" \
-    "${eval_dir}/context/profiles/examples/${profile}" \
+    "${eval_dir}/profiles/examples/${profile}" \
     "profiles/examples/${profile}"
 
   # 3. Optional AWS pack ONLY when explicitly requested.
   if [ "$include_aws" = "true" ]; then
-    if ! mkdir -p "${eval_dir}/context/providers"; then
-      die "Échec de création de ${eval_dir}/context/providers."
+    if ! mkdir -p "${eval_dir}/providers"; then
+      die "Échec de création de ${eval_dir}/providers."
     fi
     copy_whitelisted_dir \
       "${repo_root_real}/providers/aws" \
-      "${eval_dir}/context/providers/aws" \
+      "${eval_dir}/providers/aws" \
       "providers/aws"
   fi
 
@@ -499,13 +527,19 @@ prepare_workspace() {
 
   if [ "$mode" = "manual" ]; then
     copy_whitelisted_file \
-      "${eval_dir}/context/framework/templates/G01_framing.md" \
+      "${eval_dir}/framework/templates/G01_framing.md" \
       "${eval_dir}/mandate/revisions/R1/G01_framing.md" \
       "mandate/revisions/R1/G01_framing.md"
   fi
 
-  # 5. Apply OS read-only permissions to copied context & skill trees (Layer C4 accidental-write guard).
-  local ro_targets=("${eval_dir}/context")
+  # 5. Apply OS read-only permissions to copied reference & skill trees (Layer C4 accidental-write guard).
+  local ro_targets=(
+    "${eval_dir}/framework"
+    "${eval_dir}/profiles"
+  )
+  if [ "$include_aws" = "true" ]; then
+    ro_targets+=("${eval_dir}/providers")
+  fi
   if [ "$mode" = "agentic" ]; then
     ro_targets+=("${eval_dir}/.claude/skills")
   fi

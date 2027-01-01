@@ -6,7 +6,7 @@ Ce répertoire héberge les **politiques méthodologiques transverses** de l'Ate
 
 - **Zéro duplication :** évite de copier les règles d'interaction guidée et de posture de conseil dans chaque répertoire `framework/skills/<name>/references/`.
 - **Séparation claire avec `framework/catalogs/` :** `framework/catalogs/` contient le savoir d'architecture structuré en YAML (`7A`, `7B`, `7D`, `5L`, `7F`, `EAP-01`–`EAP-09`), tandis que `framework/policies/` porte les contrats comportementaux transverses indépendants des hôtes.
-- **Accessibilité en contexte isolé (`REV-R12.1`) :** `framework/policies/` est explicitement inscrit en liste blanche et copié en lecture seule (`context/framework/policies/`) par le lanceur d'évaluation isolée, sans jamais exposer `evals/` ni `docs/`.
+- **Accessibilité cohérente et source canonique unique (`REV-R12.1`, `REV-R14.3`) :** `framework/policies/` est explicitement inscrit en liste blanche et projeté en lecture seule à la racine de l'espace isolé (`framework/policies/`, à la même profondeur canonique que dans le dépôt) par le lanceur d'évaluation isolée — sans duplication, sans lien symbolique, et sans jamais exposer `evals/` ni `docs/`. Les liens relatifs depuis `SKILL.md` (`../../../framework/policies/...`) et depuis les références imbriquées (`../../../../framework/policies/...`) résolvent ainsi vers la même source canonique dans le dépôt, en mode manuel isolé et en mode agentique isolé (`.claude/skills/<skill>/`).
 - **Sobriété `MVP-0A` (Couche C1) :** ces documents définissent une référence comportementale et un contrat logique portable, sans moteur d'exécution propriétaire ni schéma physique prématuré.
 
 ## Inventaire

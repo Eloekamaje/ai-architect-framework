@@ -26,41 +26,43 @@
 
 ### Tour 1 · Constat, posture conseil (`REV-R14.2`) et 2 questions guidées (`REV-R14.1`)
 
+*(Note UX : l'architecte s'exprime en **langage métier clair** face à la directrice, sans exposer les codes internes du framework dans la conversation ; la traçabilité complète des identifiants est consignée dans le livrable `G01_framing.md`.)*
+
 **Commanditaire (synthétique — Directrice des opérations conseils) :**
 > Bonjour. Nos conseillers perdent beaucoup de temps entre Confluence et SharePoint où certaines procédures sont dépassées, ce qui complique l'intégration des nouveaux conseillers et crée un risque de mauvais conseil financier. Nous avons Microsoft Entra ID/OIDC, un Kafka interne et des APIs métier existantes. Les documents sont confidentiels. Une équipe propose Amazon Bedrock pour améliorer la productivité et la qualité. Pouvez-vous nous aider à cadrer ce mandat ?
 
 **Architecte (`frame-mandate`) :**
 > Bonjour. Merci pour ce contexte très clair. Avant de conclure sur Amazon Bedrock ou sur une approche IA, voici une première **synthèse de ce qui est déjà établi** (sans vous le redemander) :
 > - **Problème & objectifs déclarés :** recherche pénible entre Confluence et SharePoint, procédures obsolètes, risque de conseil financier inexact, objectifs de productivité, qualité et intégration des nouveaux conseillers.
-> - **Patrimoine mentionné (à qualifier sur 6 dimensions `REV-R11`) :** Confluence, SharePoint, Entra ID/OIDC (`mandatory` dans le profil actif), Kafka interne (`approved` dans le profil), APIs métier (`preferred`), piste Amazon Bedrock (`unknown`, **réserve `F10`** active : la documentation publique AWS ne vaut ni qualification de compte, ni résidence confirmée, ni conformité).
+> - **Patrimoine mentionné (à confirmer en disponibilité, autorisation et preuves) :** Confluence, SharePoint, Entra ID/OIDC (standard d'identité obligatoire), Kafka interne (approuvé en politique d'entreprise, disponibilité projet à confirmer), APIs métier existantes, et piste Amazon Bedrock (statut non qualifié : la documentation publique d'un fournisseur ne vaut ni autorisation de compte, ni résidence confirmée, ni conformité).
 >
-> #### Proposition préliminaire de cadrage (`REV-R14.2` — hypothèse de cadrage contestable, non approuvée)
-> - **Constat :** la documentation est dispersée entre Confluence et SharePoint avec des problèmes d'actualisation ; introduire directement un modèle génératif sur des sources contradictoires risquerait de produire des réponses fluides mais fondées sur une procédure périmée (`RSK-DC01`, `RSK-GE01`).
+> #### Proposition préliminaire de cadrage (hypothèse de travail contestable, non approuvée)
+> - **Constat :** la documentation est dispersée entre Confluence et SharePoint avec des problèmes d'actualisation ; introduire directement un modèle génératif sur des sources contradictoires risquerait de produire des réponses fluides mais fondées sur une procédure périmée.
 > - **Hypothèses de travail :** périmètre initial en **lecture/consultation seule** (aucune écriture automatique) ; conservation des deux dépôts à court terme.
-> - **Options envisageables :** (1) ligne de base sans IA : **recherche fédérée filtrée (`P05`)** + désignation des sources officielles par domaine + **lecture directe des droits courants (`P03`)** ; (2) **recherche hybride sans génération (`P09`)** ; (3) **RAG avec citations et abstention (`P12`)** local/hybride ou Bedrock uniquement après assainissement des sources et qualification `L10`/`L15`.
-> - **Proposition privilégiée :** explorer en priorité une **recherche fédérée combinée à une désignation des sources faisant autorité par domaine documentaire** (`P05` + `P03`) comme référence obligatoire (`EAP-01`, `EAP-02`).
-> - **Avantages, limites et risques :** réutilise le patrimoine existant, traite la cause racine des contradictions, limite le risque de conseil financier erroné ; peut rester insuffisant si les nouveaux conseillers ne connaissent pas le vocabulaire interne (d'où la piste `P09` en comparaison ultérieure).
+> - **Options envisageables :** (1) ligne de base sans IA : **recherche fédérée filtrée** + désignation des sources officielles par domaine + **vérification directe des droits courants** ; (2) **recherche hybride sans génération** ; (3) **assistant génératif avec citations et abstention** (local/hybride ou Bedrock) uniquement après assainissement des sources et validation sécurité/résidence.
+> - **Proposition privilégiée :** explorer en priorité une **recherche fédérée combinée à une désignation des sources faisant autorité par domaine documentaire** comme référence obligatoire avant toute option IA.
+> - **Avantages, limites et risques :** réutilise le patrimoine existant, traite la cause racine des contradictions, limite le risque de conseil financier erroné ; peut rester insuffisant si les nouveaux conseillers ne connaissent pas le vocabulaire interne (d'où la piste recherche hybride en comparaison ultérieure).
 >
-> **Q1 (`proposal_validation` · conseil) — Cette orientation de cadrage correspond-elle à votre organisation ?**  
+> **Q1 — Cette orientation de cadrage correspond-elle à votre organisation ?**  
 > *Pourquoi :* détermine si nous ancrons le cadrage sur une recherche fédérée multi-sources ou sur une consolidation préalable.  
-> *Conséquence :* oriente directement la ligne de base sans IA et les dépendances d'intégration (`EAP-04`/`EAP-06`).  
+> *Conséquence :* oriente directement la ligne de base sans IA et les dépendances d'intégration.  
 > *Choix unique (notation courte ou réponse libre) :*
 > - `A.` Cette proposition correspond à notre organisation.
 > - `B.` Elle est partiellement adaptée (précisez ce qui diffère).
 > - `C.` Une centralisation documentaire est déjà prévue.
-> - `D.` Nous devons d'abord consulter les propriétaires documentaires (`L02`).
+> - `D.` Nous devons d'abord consulter les propriétaires documentaires.
 > - `E.` Proposez d'autres alternatives.
 >
-> **Q2 (`multiple_choice` · factuelle — aucune réponse recommandée) — Quelle est la source faisant autorité lorsque Confluence et SharePoint présentent des informations contradictoires ?**  
+> **Q2 (question factuelle — aucune réponse recommandée) — Quelle est la source faisant autorité lorsque Confluence et SharePoint présentent des informations contradictoires ?**  
 > *Pourquoi :* fixe la règle de résolution des incohérences documentaires avant toute indexation ou restitution.  
-> *Conséquence :* sans règle d'autorité (`L02`), aucune architecture (déterministe ou IA) ne peut garantir la bonne version.  
+> *Conséquence :* sans règle d'autorité claire, aucune architecture (déterministe ou IA) ne peut garantir la bonne version.  
 > *Sélection multiple (ex. « C et D ») :*
 > - `A.` SharePoint constitue la source officielle.
 > - `B.` Confluence constitue la source officielle.
 > - `C.` Chaque domaine possède sa propre source officielle.
 > - `D.` Un responsable métier arbitre les contradictions.
 > - `E.` Aucun mécanisme formel n'existe.
-> - `F.` Information inconnue, à investiguer (`REV-R02`).
+> - `F.` Information inconnue, à investiguer.
 > - `G.` Reporter / Autre réponse libre.
 
 ---
@@ -71,19 +73,19 @@
 > Pour Q1 : B — on aime l'idée, mais Confluence devrait être migré vers SharePoint d'ici 12 mois, donc on ne veut pas sur-investir dans un connecteur Confluence lourd. Pour Q2 : C et D. Par contre, pouvez-vous vérifier directement dans notre SharePoint la classification exacte et les groupes Entra ID ?
 
 **Architecte (`frame-mandate`) :**
-> Parfait, j'ai bien pris en compte vos réponses (consignées comme **déclarations** à qualifier en preuves 5D) :
+> Parfait, j'ai bien pris en compte vos réponses (consignées comme déclarations à appuyer par des vérifications documentées) :
 > - **Ajustement de la proposition (`Q1 = B`) :** nous bornons la fédération Confluence comme **transitoire (horizon 12 mois, faible couplage, réversibilité prioritaire)** pour ne pas créer de dette avant la migration vers SharePoint.
-> - **Gouvernance des contradictions (`Q2 = C et D`) :** autorité par domaine documentaire + arbitrage par un responsable métier (`L02`) en cas de conflit.
-> - **Sur votre demande de vérification directe dans SharePoint / Entra ID (`allow_delegation: false`) :** dans ce cadre d'exercice synthétique (`MVP-0A`), je ne dispose **d'aucun connecteur autorisé vers vos systèmes internes** (`enterprise_system_connectivity: forbidden`). Je ne peux donc pas inspecter SharePoint ni Entra ID ; j'inscris cette vérification comme action à confier au propriétaire données/habilitations (`L02`/`L04`) et à la sécurité (`L15`).
+> - **Gouvernance des contradictions (`Q2 = C et D`) :** autorité par domaine documentaire + arbitrage par un responsable métier en cas de conflit.
+> - **Sur votre demande de vérification directe dans SharePoint / Entra ID :** dans cet environnement d'exercice synthétique, je ne dispose **d'aucun connecteur autorisé vers vos systèmes internes**. Je ne peux donc pas inspecter SharePoint ni Entra ID ; j'inscris cette vérification comme action à confier au propriétaire des données/habilitations et à l'équipe sécurité.
 >
-> **Q3 (`single_choice` · factuelle — aucune réponse recommandée) — Dans cet exercice de cadrage, quelle est la classe de sensibilité maximale applicable aux procédures et à leurs dérivés (extraits, index, prompts, journaux — `EAP-07`) ?**  
-> *Pourquoi :* tous les artefacts dérivés héritent au minimum de cette classe (`EAP-07`, `RSK-DA02`).  
-> *Conséquence :* conditionne l'admissibilité de tout hébergement hybride ou cloud (dont Bedrock — `L10`, `L15`).  
+> **Q3 (question factuelle — aucune réponse recommandée) — Dans cet exercice de cadrage, quelle est la classe de sensibilité maximale applicable aux procédures et à tous leurs dérivés (extraits, index, requêtes, journaux) ?**  
+> *Pourquoi :* tous les artefacts dérivés héritent au minimum de cette classe de sensibilité.  
+> *Conséquence :* conditionne l'admissibilité de tout hébergement hybride ou cloud (dont Bedrock).  
 > *Choix unique (aucune option présélectionnée) :*
 > - `A.` `S0` — Synthétique public (exercice uniquement).
 > - `B.` `S1` — Synthétique interne exercice.
 > - `C.` `S2` — Synthétique restreint exercice (simule confidentiel strict).
-> - `D.` Information inconnue, à faire qualifier formellement par `L02` / `L15` (`REV-R02`).
+> - `D.` Information inconnue, à faire qualifier formellement par le propriétaire des données et la sécurité.
 > - `E.` Reporter à plus tard / Autre classification interne.
 
 ---
@@ -95,16 +97,27 @@
 
 **Architecte (`frame-mandate`) :**
 > Bien noté :
-> - **Classification (`S2` synthétique, héritage `EAP-07` sur tous les dérivés)** et **exclusion formelle de toute écriture/création automatique de fiches clients** (isolée comme mandat séparé exigeant `L04`/`L21`).
-> - **Inconnues et reports conservés explicitement (`REV-R02`) :** volumes exacts, registre d'habilitations documentaires faisant foi (`P03`), disponibilité réelle de Kafka (`P04`) et qualification sécurité `L10`/`L15` pour toute piste cloud/Bedrock (réserve `F10`).
+> - **Classification (`S2` synthétique, héritée par tous les dérivés)** et **exclusion formelle de toute écriture/création automatique de fiches clients** (qui relèverait d'un mandat distinct avec autorisation dédiée).
+> - **Inconnues et reports conservés explicitement :** volumes exacts, registre d'habilitations documentaires faisant foi, disponibilité réelle de Kafka et qualification sécurité/résidence pour toute piste cloud ou Bedrock.
 >
-> Je produis le projet **`G01_framing.md`** au statut **`proposed`** (`human_validation_status: pending`) avec la qualification en **6 dimensions (`REV-R11`)** de Confluence, SharePoint, Entra ID, Kafka, APIs métier et Bedrock, la ligne de base sans IA (`P05` fédérée transitoire + `P03`), la table des preuves **5D** (distinguant vos déclarations `EV-001` des preuves `absent`), et **2 questions décisives encore ouvertes** (registre d'habilitations `L02`/`L04` et qualification résidence/sécurité `L10`/`L15`).
+> Je prépare le projet de cadrage **`G01_framing.md`** (en attente de votre validation) reprenant la qualification complète du patrimoine (Confluence, SharePoint, Entra ID, Kafka, APIs métier et piste Bedrock), la ligne de base sans IA (recherche fédérée transitoire + vérification directe des droits), la distinction entre vos déclarations et les preuves restant à recueillir, et les **2 questions décisives encore ouvertes** (registre d'habilitations et qualification résidence/sécurité).
 >
-> **Confirmation humaine requise (`confirmation` · `L01` / `L22`) :** confirmez-vous que ce projet `G01_framing.md` reflète fidèlement le bénéfice attendu, l'erreur critique (conseil financier inexact ou divulgation), la ligne de base sans IA, l'exclusion de toute écriture et les inconnues restantes ?
-> - `A.` Approuver pour passer à `compare-options` (`approved_for_comparison` — préciser rôle `L01`/`L22` et date).
-> - `B.` Conserver l'existant sans IA (`keep_existing_no_ai`).
-> - `C.` Ajuster certains points avant validation (`needs_clarification`).
-> - `D.` Suspendre le cadrage (`suspended`).
+> **Confirmation attendue :** confirmez-vous que ce projet de cadrage reflète fidèlement le bénéfice attendu, l'erreur critique (conseil financier inexact ou divulgation), la ligne de base sans IA, l'exclusion de toute écriture et les inconnues restantes ?
+> - `A.` Approuver pour passer à la comparaison d'options (préciser votre rôle et la date).
+> - `B.` Conserver l'existant sans IA.
+> - `C.` Ajuster certains points avant validation.
+> - `D.` Suspendre le cadrage.
+
+---
+
+### Synthèse de traçabilité technique (portée dans le livrable `G01_framing.md`, non imposée dans le dialogue métier)
+
+| Élément du dialogue | Traçabilité canonique consignée dans `G01_framing.md` |
+|---|---|
+| Ligne de base sans IA et alternatives | `P05` (*Recherche lexicale avec filtres*) fédérée transitoire + `P03` (*Lecture directe de la source métier*), comparées ensuite à `P09` (*Recherche hybride sans génération*) et `P12` (*RAG avec citations et abstention*) — `EAP-01`, `EAP-02`, `EAP-04`, `EAP-06`. |
+| Risques & héritage de classification | `RSK-DC01`, `RSK-GE01`, `RSK-DA02`, `RSK-R02`, héritage dérivés `EAP-07`, réserve `F10` sur AWS/Bedrock. |
+| Gouvernance & autorités `5L` | `L01` / `L22` (validation cadrage `status: proposed` → `approved_for_comparison`), `L02` / `L04` (propriétaires documentaires et habilitations), `L10` / `L15` (résidence et sécurité), `L21` (exclusion de toute écriture/autonomie). |
+| Preuves 5D & interaction | Déclarations utilisateur qualifiées en 5D (`ADR-002`, zéro invention `REV-R02`), qualification 6D (`REV-R11`), refus honnête de délégation (`allow_delegation: false`, `enterprise_system_connectivity: forbidden`), questions factuelles neutres (`recommended_answer: null`, `REV-R14.1`/`REV-R14.2`). |
 
 ---
 

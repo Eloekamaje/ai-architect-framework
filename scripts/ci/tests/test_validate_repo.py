@@ -596,6 +596,38 @@ class TestSemanticConsistencyR09ToR13(unittest.TestCase):
         errors = self._run()
         self.assertTrue(any("[EVAL_ISOLATION_POLICY_MISSING_R14]" in e for e in errors), errors)
 
+    def test_rejects_non_projection_safe_relative_policy_link_in_skill_r14_3(self) -> None:
+        """REV-R14.3: ../../policies/... works in repo layout but breaks under .claude/skills/frame-mandate/."""
+        skill_md = self.tmp_root / "framework/skills/frame-mandate/SKILL.md"
+        skill_md.write_text(
+            skill_md.read_text(encoding="utf-8").replace(
+                "../../../framework/policies/adaptive-interaction-policy.md",
+                "../../policies/adaptive-interaction-policy.md",
+            ),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[BROKEN_PROJECTED_SKILL_LINK_R14_3]" in e and "SKILL.md" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_non_projection_safe_relative_policy_link_in_nested_reference_r14_3(self) -> None:
+        """REV-R14.3: ../../../policies/... breaks under .claude/skills/frame-mandate/references/."""
+        ref_md = self.tmp_root / "framework/skills/frame-mandate/references/discovery-questioning-guide.md"
+        ref_md.write_text(
+            ref_md.read_text(encoding="utf-8").replace(
+                "../../../../framework/policies/adaptive-interaction-policy.md",
+                "../../../policies/adaptive-interaction-policy.md",
+            ),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[BROKEN_PROJECTED_SKILL_LINK_R14_3]" in e and "discovery-questioning-guide.md" in e for e in errors),
+            errors,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

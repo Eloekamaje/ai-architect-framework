@@ -1508,6 +1508,45 @@ def validate_semantic_consistency_r09_to_r13(
         else:
             stats["r14_interaction_contract_checks_passed"] += 1
 
+    # REV-R14.3: Verify every relative Markdown link inside any skill also resolves when projected to .claude/skills/<name>/
+    skills_root = repo_root / "framework" / "skills"
+    if skills_root.is_dir():
+        for skill_dir in sorted(d for d in skills_root.iterdir() if d.is_dir()):
+            projected_skill_root = (repo_root / ".claude" / "skills" / skill_dir.name).resolve()
+            for md_file in sorted(skill_dir.rglob("*.md")):
+                rel_in_skill = md_file.relative_to(skill_dir)
+                projected_md = projected_skill_root / rel_in_skill
+                text = md_file.read_text(encoding="utf-8")
+                stripped = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+                for match in LINK_RE.finditer(stripped):
+                    target = match.group(1).strip()
+                    if (
+                        target.startswith("http://")
+                        or target.startswith("https://")
+                        or target.startswith("mailto:")
+                        or target.startswith("#")
+                    ):
+                        continue
+                    path_part = target.split("#", 1)[0]
+                    if not path_part:
+                        continue
+                    projected_resolved = (projected_md.parent / path_part).resolve()
+                    try:
+                        # Skill-internal relative link: map back into skill_dir
+                        rel_target_in_skill = projected_resolved.relative_to(projected_skill_root)
+                        actual_target = (skill_dir / rel_target_in_skill).resolve()
+                    except ValueError:
+                        # Cross-tree link: must resolve directly against workspace root (e.g. ../../../framework/...)
+                        actual_target = projected_resolved
+                    if not actual_target.exists():
+                        errors.append(
+                            f"[BROKEN_PROJECTED_SKILL_LINK_R14_3] {md_file.relative_to(repo_root)} -> {target} "
+                            f"(resolves to {projected_resolved.relative_to(repo_root) if projected_resolved.is_relative_to(repo_root) else projected_resolved} "
+                            f"when projected to .claude/skills/{skill_dir.name}/)"
+                        )
+                    else:
+                        stats["r14_interaction_contract_checks_passed"] += 1
+
     return stats
 
 

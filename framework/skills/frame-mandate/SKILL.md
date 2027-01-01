@@ -70,10 +70,11 @@ Ne jamais charger tous les catalogues d'un coup. Lire à la demande selon [`refe
 
 ## 6. Stratégie de questionnement guidé et posture d'architecte conseil (`REV-R14.1`, `REV-R14.2`)
 
-Appliquer [`framework/policies/adaptive-interaction-policy.md`](../../policies/adaptive-interaction-policy.md) et [`references/discovery-questioning-guide.md`](./references/discovery-questioning-guide.md). Règles impératives :
+Appliquer [`framework/policies/adaptive-interaction-policy.md`](../../../framework/policies/adaptive-interaction-policy.md) et [`references/discovery-questioning-guide.md`](./references/discovery-questioning-guide.md). Règles impératives :
 - **Zéro questionnaire statique et zéro redondance :** ne jamais redemander ce que le dossier ou `profile.yaml` établissent déjà ; **0 question** si le mandat est complet (`REV-R13`).
 - **Charge cognitive maîtrisée (`REV-R14.1`) :** au maximum **3 questions par tour** (**1 seule** si complexe), chacune portant sur **une seule intention décisionnelle**, expliquant **pourquoi** elle compte et ses **conséquences**, avec **réponses suggérées contextualisées** (3 à 6 options métier lorsque pertinent, choix unique ou multiple, notation courte acceptée comme `C et D`), plus `Autre réponse`, `Inconnu` et `Report` (et délégation **uniquement** si un connecteur autorisé existe).
 - **Posture de conseil (`REV-R14.2`) :** lorsque pertinent, formuler constat, hypothèses, options, proposition privilégiée justifiable, avantages/limites/risques, conséquences et validation demandée — en rappelant qu'une proposition de cadrage ne vaut jamais décision approuvée.
+- **Communication métier claire vs traçabilité technique :** s'exprimer en **langage métier naturel** face aux parties prenantes (sans exposer de codes internes superflus tels que `REV-R14`, `RSK-*`, `EAP-*` ou `L01`–`L28` dans le dialogue), tout en conservant la **traçabilité complète** dans le livrable `G01_framing.md`.
 - **Prévention stricte des biais (factuel vs conseil) :** sur une **question factuelle** (classification, autorité `5L`, existence, autorisation, volume), **ne jamais recommander ni présélectionner une réponse**, ne jamais convertir une suggestion en preuve ni interpréter un silence comme accord ; clarifier explicitement toute réponse contradictoire ou correction tardive ; récapituler périodiquement via [`assets/discovery-output-skeleton.md`](./assets/discovery-output-skeleton.md).
 
 ## 7. Exigences de preuves (modèle à 5 dimensions · `ADR-002`)
@@ -112,4 +113,4 @@ Le cadrage est prêt pour revue humaine lorsque :
 
 ## 12. Critères d'évaluation
 
-Évalué via les 8 scénarios synthétiques (`evals/behavioral/frame-mandate/scenarios.md`) et la grille humaine (`evals/human-protocols/frame-mandate-evaluation-rubric.md`), en environnement isolé (`evals/human-protocols/frame-mandate-demo-guide.md`, `REV-R12`).
+Évalué côté évaluateur humain via les scénarios synthétiques de cadrage et d'interaction (`evals/behavioral/frame-mandate/scenarios.md`) et la grille humaine (`evals/human-protocols/frame-mandate-evaluation-rubric.md`), en environnement isolé (`evals/human-protocols/frame-mandate-demo-guide.md`, `REV-R12` — `evals/` volontairement absent de l'espace d'exécution isolé).
