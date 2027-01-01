@@ -116,8 +116,13 @@ Ce contrat définit la structure logique minimale d'une question guidée ou d'un
 
 ## 5. Dégradation progressive multi-hôtes (`ADR-004`)
 
-Le contrat logique ci-dessus reste **100 % indépendant des hôtes** et se rend selon les capacités effectives de l'environnement :
+Le contrat logique ci-dessus reste **100 % indépendant des hôtes** (aucun nom d'outil propriétaire imposé) et se rend selon les **capacités effectivement exposées dans la session active** :
 
-1. **Hôte disposant de composants interactifs natifs** (ex. sélecteurs structurés d'un IDE ou interface future) : mapper directement `question`, `answer_type`, `suggested_answers` et `selection_constraints` vers les contrôles natifs compatibles, sans jamais masquer `Autre réponse`, `Inconnu` ni les garde-fous factuels.
-2. **Hôte conversationnel ou CLI** (Claude Code, GitHub Copilot CLI) : afficher en texte structuré concis avec choix alphabétiques (`A.`, `B.`, `C.`, …) ou numérotés, mention explicite du mode de sélection (`Choix unique` / `Sélection multiple`), justification courte (*Pourquoi*), impact (*Conséquence*) et acceptation naturelle des notations courtes (`C et D`).
+1. **Priorité 1 — Hôte exposant un mécanisme interactif natif de question structurée** *(ex. outil natif de sélection à choix dans Claude Code, GitHub Copilot CLI, IDE ou interface dédiée)* :
+   - **Utiliser en priorité le contrôle interactif natif** de l'hôte pour les questions `single_choice`, `multiple_choice`, `yes_no_unknown`, `confirmation` et `proposal_validation` plutôt qu'une liste en texte brut `A., B., C.`.
+   - Présenter brièvement le constat, les implications et le *Pourquoi / Conséquence* dans le texte qui précède ou dans les descriptions d'options, puis mapper `question`, `answer_type`, `suggested_answers` et `selection_constraints` vers le contrôle natif.
+   - **Calibrer les options à la capacité du contrôle natif :** lorsque le widget limite le nombre de choix (souvent 2 à 4 options) et ajoute nativement l'option libre `Autre`, regrouper les pistes en **2 à 3 options métier distinctes + 1 issue honnête** (`Inconnu / à investiguer ou reporter`) afin de ne jamais sacrifier `allow_unknown` ni `allow_custom_answer`.
+   - **Préserver strictement la neutralité factuelle :** sur toute question factuelle (`question_intent: factual`), **ne jamais** placer d'étiquette « Recommandé » ni présélectionner un fait inconnu (`recommended_answer: null`).
+2. **Priorité 2 — Repli texte structuré** *(hôte conversationnel ou CLI sans mécanisme interactif natif, outil indisponible/désactivé, ou types non compatibles tels que `free_text` pur / `prioritization`)* :
+   - Afficher en texte structuré concis avec choix alphabétiques (`A.`, `B.`, `C.`, …) ou numérotés, mention explicite du mode de sélection (`Choix unique` / `Sélection multiple`), justification courte (*Pourquoi*), impact (*Conséquence*) et acceptation naturelle des notations courtes (`C et D`), `Autre réponse`, `Inconnu` et `Report`.
 3. **Mode manuel hors ligne (`synthetic-manual`) :** conserver exactement le même rendu Markdown lisible et directement imprimable ou copiable dans un compte rendu d'atelier.

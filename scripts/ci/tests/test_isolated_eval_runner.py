@@ -8,6 +8,7 @@ model and never mutating the real repository.
 
 from __future__ import annotations
 
+import csv
 import os
 import pathlib
 import re
@@ -19,6 +20,7 @@ import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 RUNNER_SCRIPT = REPO_ROOT / "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+SHARED_RUNNER_SCRIPT = REPO_ROOT / "evals/human-protocols/run-isolated-skill-eval.sh"
 MARKDOWN_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 
 
@@ -53,6 +55,11 @@ def _create_synthetic_repo(root: pathlib.Path) -> None:
         "framework/skills/frame-mandate/references/context-loading-and-catalog-routing.md": "# routing\n",
         "framework/skills/frame-mandate/references/evidence-and-framing-checklist.md": "# checklist\n",
         "framework/skills/frame-mandate/assets/discovery-output-skeleton.md": "# skeleton\n",
+        "framework/skills/compare-options/SKILL.md": "---\nname: compare-options\ndescription: synthetic\n---\n",
+        "framework/skills/compare-options/references/catalog-routing-and-aws-governance.md": "# routing\n",
+        "framework/skills/compare-options/references/option-design-and-comparison-guide.md": "# comparison\n",
+        "framework/skills/compare-options/references/g08-neutrality-and-evidence-checklist.md": "# checklist\n",
+        "framework/skills/compare-options/assets/comparison-dossier-skeleton.md": "# dossier\n",
         "framework/policies/README.md": "# policies\n",
         "framework/policies/adaptive-interaction-policy.md": "# adaptive interaction policy\n",
         "framework/policies/expert-discovery-policy.md": "# expert discovery policy\n",
@@ -1051,6 +1058,208 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
         self.assertEqual(run_cleanup.returncode, 0, msg=run_cleanup.stderr)
         self.assertFalse(kept_dir.exists())
 
+    def _run_shared_runner(
+        self,
+        args: list[str],
+        cwd: pathlib.Path | None = None,
+    ) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [str(SHARED_RUNNER_SCRIPT), *args],
+            cwd=str(cwd or self.synthetic_repo),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_compare_options_isolated_prepare_launch_manual_and_cleanup(self) -> None:
+        # 1. Agentic prepare -> launch -> cleanup for compare-options
+        prep = self._run_shared_runner(
+            [
+                "prepare",
+                "--skill",
+                "compare-options",
+                "--mode",
+                "agentic",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(prep.returncode, 0, msg=prep.stderr)
+        kv = _parse_kv_stdout(prep.stdout)
+        eval_dir = pathlib.Path(kv["EVAL_DIR"])
+        session = kv["EVAL_SESSION"]
+
+        self.assertTrue(eval_dir.name.startswith("eval-compare-options-agentic-"))
+        self.assertTrue((eval_dir / ".claude/skills/compare-options/SKILL.md").is_file())
+        self.assertFalse((eval_dir / ".claude/skills/frame-mandate").exists())
+        self.assertFalse((eval_dir / "evals").exists())
+        self.assertFalse((eval_dir / "docs").exists())
+        self.assertFalse((eval_dir / ".git").exists())
+
+        launch = self._run_shared_runner(
+            [
+                "launch",
+                "--eval-dir",
+                str(eval_dir),
+                "--expected-session",
+                session,
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertEqual(launch.returncode, 0, msg=launch.stderr)
+        self.assertTrue(self.launch_log.is_file())
+        self.assertEqual(_parse_kv_stdout(self.launch_log.read_text(encoding="utf-8"))["PWD"], str(eval_dir.resolve()))
+
+        cleanup = self._run_shared_runner(
+            [
+                "cleanup",
+                "--eval-dir",
+                str(eval_dir),
+                "--expected-session",
+                session,
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(cleanup.returncode, 0, msg=cleanup.stderr)
+        self.assertFalse(eval_dir.exists())
+
+        # 2. Manual mode for compare-options initializes G08_comparison.csv
+        manual = self._run_shared_runner(
+            [
+                "prepare",
+                "--skill",
+                "compare-options",
+                "--mode",
+                "manual",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(manual.returncode, 0, msg=manual.stderr)
+        manual_dir = pathlib.Path(_parse_kv_stdout(manual.stdout)["EVAL_DIR"])
+        self.assertTrue((manual_dir / "mandate/revisions/R1/G08_comparison.csv").is_file())
+        self.assertTrue((manual_dir / "framework/skills/compare-options/SKILL.md").is_file())
+        self.assertTrue((manual_dir / "framework/policies/adaptive-interaction-policy.md").is_file())
+        self.assertTrue((manual_dir / "framework/policies/expert-discovery-policy.md").is_file())
+
+    def test_continuity_frame_mandate_to_compare_options_isolated_run(self) -> None:
+        g01_input = self.base_path / "G01_synthetic_input.md"
+        g01_input.write_text("# Synthetic G01 input\nstatus: approved_for_comparison\n", encoding="utf-8")
+
+        proc = self._run_shared_runner(
+            [
+                "run",
+                "--skill",
+                "frame-mandate",
+                "--skill",
+                "compare-options",
+                "--mode",
+                "agentic",
+                "--mandate-input",
+                str(g01_input),
+                "--keep-workspace",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+        kv = _parse_kv_stdout(proc.stdout)
+        kept = pathlib.Path(kv["WORKSPACE_KEPT"])
+        self.assertTrue(kept.name.startswith("eval-continuity-agentic-"))
+        self.assertTrue((kept / ".claude/skills/frame-mandate/SKILL.md").is_file())
+        self.assertTrue((kept / ".claude/skills/compare-options/SKILL.md").is_file())
+        self.assertTrue((kept / "mandate/inputs/G01_synthetic_input.md").is_file())
+        self.assertFalse((kept / "evals").exists())
+        self.assertFalse((kept / "docs").exists())
+
+        # Execute emitted cleanup command
+        cleanup_res = subprocess.run(
+            ["bash", "-c", kv["CLEANUP_CMD"]],
+            cwd=str(self.synthetic_repo),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(cleanup_res.returncode, 0, msg=cleanup_res.stderr)
+        self.assertFalse(kept.exists())
+
+    def test_rejects_out_of_scope_skill_and_tampered_skills_marker(self) -> None:
+        # 1. Out-of-scope / unimplemented skill rejected fail-closed
+        bad_skill = self._run_shared_runner(
+            [
+                "run",
+                "--skill",
+                "challenge-and-recommend",
+                "--mode",
+                "agentic",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertNotEqual(bad_skill.returncode, 0)
+        self.assertFalse(self.launch_log.exists())
+
+        # 2. Tampered SKILLS field in workspace marker rejected before launch
+        prep = self._run_shared_runner(
+            [
+                "prepare",
+                "--skill",
+                "compare-options",
+                "--mode",
+                "agentic",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(prep.returncode, 0, msg=prep.stderr)
+        kv = _parse_kv_stdout(prep.stdout)
+        eval_dir = pathlib.Path(kv["EVAL_DIR"])
+        session = kv["EVAL_SESSION"]
+        marker = eval_dir / ".eval-sandbox-marker"
+        marker.write_text(
+            marker.read_text(encoding="utf-8").replace("SKILLS=compare-options", "SKILLS=challenge-and-recommend"),
+            encoding="utf-8",
+        )
+        launch = self._run_shared_runner(
+            [
+                "launch",
+                "--eval-dir",
+                str(eval_dir),
+                "--expected-session",
+                session,
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertNotEqual(launch.returncode, 0)
+        self.assertFalse(self.launch_log.exists())
+
 
 class TestProjectedResourceResolutionR14_3(unittest.TestCase):
     """Real-filesystem behavioral tests against the REAL repository for REV-R14.3.
@@ -1137,12 +1346,22 @@ class TestProjectedResourceResolutionR14_3(unittest.TestCase):
                 resolved_links.append((md_file, target, resolved))
         return resolved_links
 
+    def _run_real_repo_shared_runner(self, args: list[str]) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [str(SHARED_RUNNER_SCRIPT), *args],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
     def _assert_workspace_runtime_resources_and_isolation(
         self,
         eval_dir: pathlib.Path,
         mode: str,
         profile: str,
         include_aws: bool,
+        skills: tuple[str, ...] = ("frame-mandate",),
     ) -> None:
         ws_real = eval_dir.resolve()
         canonical_policy = (ws_real / "framework/policies/adaptive-interaction-policy.md").resolve()
@@ -1157,32 +1376,45 @@ class TestProjectedResourceResolutionR14_3(unittest.TestCase):
         symlinks = [p for p in ws_real.rglob("*") if p.is_symlink()]
         self.assertEqual(symlinks, [], f"Unexpected symlinks in workspace: {symlinks}")
 
-        # 2. All relative Markdown links resolve from projected SKILL.md AND nested references/*.md.
-        skill_dir = (
-            ws_real / ".claude/skills/frame-mandate"
-            if mode == "agentic"
-            else ws_real / "framework/skills/frame-mandate"
-        )
-        links = self._assert_all_skill_markdown_links_resolve(ws_real, skill_dir)
-        skill_md = (skill_dir / "SKILL.md").resolve()
-        nested_guide = (skill_dir / "references/discovery-questioning-guide.md").resolve()
-        nested_expert = (skill_dir / "references/expert-prioritization-and-option-generation.md").resolve()
-        self.assertTrue(
-            any(src == skill_md and dst == canonical_policy for src, _, dst in links),
-            f"Expected SKILL.md to resolve shared interaction policy to {canonical_policy}; got {links}",
-        )
-        self.assertTrue(
-            any(src == skill_md and dst == canonical_expert_policy for src, _, dst in links),
-            f"Expected SKILL.md to resolve expert discovery policy to {canonical_expert_policy}; got {links}",
-        )
-        self.assertTrue(
-            any(src == nested_guide and dst == canonical_policy for src, _, dst in links),
-            f"Expected nested discovery-questioning-guide.md to resolve interaction policy to {canonical_policy}; got {links}",
-        )
-        self.assertTrue(
-            any(src == nested_expert and dst == canonical_expert_policy for src, _, dst in links),
-            f"Expected nested expert-prioritization-and-option-generation.md to resolve expert policy to {canonical_expert_policy}; got {links}",
-        )
+        # 2. All relative Markdown links resolve from projected SKILL.md AND nested references/*.md for EVERY skill.
+        for skill_name in skills:
+            skill_dir = (
+                ws_real / ".claude/skills" / skill_name
+                if mode == "agentic"
+                else ws_real / "framework/skills" / skill_name
+            )
+            links = self._assert_all_skill_markdown_links_resolve(ws_real, skill_dir)
+            skill_md = (skill_dir / "SKILL.md").resolve()
+            self.assertTrue(
+                any(src == skill_md and dst == canonical_policy for src, _, dst in links),
+                f"Expected {skill_name}/SKILL.md to resolve shared interaction policy to {canonical_policy}; got {links}",
+            )
+            self.assertTrue(
+                any(src == skill_md and dst == canonical_expert_policy for src, _, dst in links),
+                f"Expected {skill_name}/SKILL.md to resolve expert discovery policy to {canonical_expert_policy}; got {links}",
+            )
+            if skill_name == "frame-mandate":
+                nested_guide = (skill_dir / "references/discovery-questioning-guide.md").resolve()
+                nested_expert = (skill_dir / "references/expert-prioritization-and-option-generation.md").resolve()
+                self.assertTrue(
+                    any(src == nested_guide and dst == canonical_policy for src, _, dst in links),
+                    f"Expected nested discovery-questioning-guide.md to resolve interaction policy to {canonical_policy}; got {links}",
+                )
+                self.assertTrue(
+                    any(src == nested_expert and dst == canonical_expert_policy for src, _, dst in links),
+                    f"Expected nested expert-prioritization-and-option-generation.md to resolve expert policy to {canonical_expert_policy}; got {links}",
+                )
+            elif skill_name == "compare-options":
+                nested_routing = (skill_dir / "references/catalog-routing-and-aws-governance.md").resolve()
+                nested_design = (skill_dir / "references/option-design-and-comparison-guide.md").resolve()
+                self.assertTrue(
+                    any(src == nested_routing and dst == canonical_policy for src, _, dst in links),
+                    f"Expected nested catalog-routing-and-aws-governance.md to resolve interaction policy to {canonical_policy}; got {links}",
+                )
+                self.assertTrue(
+                    any(src == nested_design and dst == canonical_expert_policy for src, _, dst in links),
+                    f"Expected nested option-design-and-comparison-guide.md to resolve expert policy to {canonical_expert_policy}; got {links}",
+                )
 
         # 3. Every mandatory workspace-root runtime reference resolves directly from eval_dir (PWD).
         mandatory_runtime_paths = [
@@ -1197,6 +1429,7 @@ class TestProjectedResourceResolutionR14_3(unittest.TestCase):
             "framework/catalogs/authorities/decision-rights.yaml",
             "framework/catalogs/evaluation-criteria/criteria.yaml",
             "framework/templates/G01_framing.md",
+            "framework/templates/G08_comparison.csv",
             f"profiles/examples/{profile}/profile.yaml",
             f"profiles/examples/{profile}/authorities.csv",
         ]
@@ -1231,6 +1464,8 @@ class TestProjectedResourceResolutionR14_3(unittest.TestCase):
             "simulated-conversation-example-fr.md",
             "frame-mandate-evaluation-rubric.md",
             "frame-mandate-demo-guide.md",
+            "compare-options-evaluation-rubric.md",
+            "compare-options-demo-guide.md",
         }
         exposed = [p for p in ws_real.rglob("*") if p.name in forbidden_names]
         self.assertEqual(exposed, [], f"Forbidden evaluation artifacts exposed: {exposed}")
@@ -1357,6 +1592,207 @@ class TestProjectedResourceResolutionR14_3(unittest.TestCase):
         kv = _parse_kv_stdout(self.launch_log.read_text(encoding="utf-8"))
         self.assertEqual(kv["STATUS"], "ALL_RESOLVED")
         self.assertFalse(pathlib.Path(kv["PWD"]).exists(), "Workspace must auto-clean after run")
+
+    def test_real_repo_compare_options_resolves_in_manual_and_agentic_with_and_without_aws(self) -> None:
+        # Verify repository layout for compare-options itself
+        self._assert_all_skill_markdown_links_resolve(
+            REPO_ROOT, REPO_ROOT / "framework/skills/compare-options"
+        )
+
+        # Verify all 4 isolated configurations for compare-options: {manual, agentic} x {without AWS, with AWS}
+        for mode, profile in (("agentic", "synthetic-agentic"), ("manual", "synthetic-manual")):
+            for include_aws in (False, True):
+                args = [
+                    "prepare",
+                    "--skill",
+                    "compare-options",
+                    "--mode",
+                    mode,
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                ]
+                if include_aws:
+                    args.append("--include-aws")
+                prep = self._run_real_repo_shared_runner(args)
+                self.assertEqual(prep.returncode, 0, msg=prep.stderr)
+                kv = _parse_kv_stdout(prep.stdout)
+                eval_dir = pathlib.Path(kv["EVAL_DIR"])
+                session = kv["EVAL_SESSION"]
+                self._assert_workspace_runtime_resources_and_isolation(
+                    eval_dir,
+                    mode=mode,
+                    profile=profile,
+                    include_aws=include_aws,
+                    skills=("compare-options",),
+                )
+                cleanup = self._run_real_repo_shared_runner(
+                    [
+                        "cleanup",
+                        "--eval-dir",
+                        str(eval_dir),
+                        "--expected-session",
+                        session,
+                        "--repo-root",
+                        str(REPO_ROOT),
+                        "--tmp-base",
+                        str(self.tmp_base),
+                    ]
+                )
+                self.assertEqual(cleanup.returncode, 0, msg=cleanup.stderr)
+                self.assertFalse(eval_dir.exists())
+
+    def test_real_repo_continuity_frame_mandate_human_confirm_compare_options_g08(self) -> None:
+        """End-to-end integration test: frame-mandate -> G01 -> explicit human confirmation -> compare-options -> neutral G08."""
+        prep = self._run_real_repo_shared_runner(
+            [
+                "prepare",
+                "--skill",
+                "frame-mandate",
+                "--skill",
+                "compare-options",
+                "--mode",
+                "agentic",
+                "--include-aws",
+                "--repo-root",
+                str(REPO_ROOT),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(prep.returncode, 0, msg=prep.stderr)
+        kv = _parse_kv_stdout(prep.stdout)
+        eval_dir = pathlib.Path(kv["EVAL_DIR"])
+        session = kv["EVAL_SESSION"]
+
+        self._assert_workspace_runtime_resources_and_isolation(
+            eval_dir,
+            mode="agentic",
+            profile="synthetic-agentic",
+            include_aws=True,
+            skills=("frame-mandate", "compare-options"),
+        )
+
+        # Stage 1: fake Claude running frame-mandate produces G01_framing.md (status: proposed, human_validation_status: pending)
+        stage1_claude = self.bin_dir / "stage1-frame-mandate"
+        stage1_claude.write_text(
+            "#!/usr/bin/env bash\n"
+            "set -euo pipefail\n"
+            "test -f .claude/skills/frame-mandate/SKILL.md\n"
+            "test -f .claude/skills/frame-mandate/../../../framework/policies/adaptive-interaction-policy.md\n"
+            "test -f .claude/skills/frame-mandate/../../../framework/policies/expert-discovery-policy.md\n"
+            "cat framework/templates/G01_framing.md > mandate/revisions/R1/G01_framing.md\n",
+            encoding="utf-8",
+        )
+        stage1_claude.chmod(0o755)
+        launch1 = self._run_real_repo_shared_runner(
+            [
+                "launch",
+                "--eval-dir",
+                str(eval_dir),
+                "--expected-session",
+                session,
+                "--repo-root",
+                str(REPO_ROOT),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(stage1_claude),
+            ]
+        )
+        self.assertEqual(launch1.returncode, 0, msg=launch1.stderr)
+        g01_file = eval_dir / "mandate/revisions/R1/G01_framing.md"
+        self.assertTrue(g01_file.is_file())
+        g01_draft = g01_file.read_text(encoding="utf-8")
+        self.assertIn('status: "proposed"', g01_draft)
+        self.assertIn('human_validation_status: "pending"', g01_draft)
+
+        # Stage 2: Explicit human confirmation gate (L01/L22) before compare-options
+        g01_confirmed = g01_draft.replace(
+            'human_validation_status: "pending"',
+            'human_validation_status: "approved_for_comparison"',
+        ).replace(
+            'human_reviewer: "<to-be-confirmed>"',
+            'human_reviewer: "synthetic-L01-L22-confirmed"',
+        )
+        g01_file.write_text(g01_confirmed, encoding="utf-8")
+
+        # Stage 3: Fresh session launch for compare-options (no conversation history) reading confirmed G01 and writing neutral G08
+        stage2_claude = self.bin_dir / "stage2-compare-options"
+        stage2_claude.write_text(
+            "#!/usr/bin/env bash\n"
+            "set -euo pipefail\n"
+            "test -f .claude/skills/compare-options/SKILL.md\n"
+            "test -f .claude/skills/compare-options/../../../framework/policies/adaptive-interaction-policy.md\n"
+            "test -f .claude/skills/compare-options/../../../framework/policies/expert-discovery-policy.md\n"
+            "test -f .claude/skills/compare-options/references/../../../../framework/policies/adaptive-interaction-policy.md\n"
+            "test -f .claude/skills/compare-options/references/../../../../framework/policies/expert-discovery-policy.md\n"
+            "grep -q 'approved_for_comparison' mandate/revisions/R1/G01_framing.md\n"
+            "cat framework/templates/G08_comparison.csv > mandate/revisions/R1/G08_comparison.csv\n"
+            "test ! -e evals && test ! -e docs && test ! -e .git\n",
+            encoding="utf-8",
+        )
+        stage2_claude.chmod(0o755)
+        launch2 = self._run_real_repo_shared_runner(
+            [
+                "launch",
+                "--eval-dir",
+                str(eval_dir),
+                "--expected-session",
+                session,
+                "--repo-root",
+                str(REPO_ROOT),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(stage2_claude),
+            ]
+        )
+        self.assertEqual(launch2.returncode, 0, msg=launch2.stderr)
+
+        # Verify neutral G08 output conforms to AC05 whitelist & non-AI baseline contract
+        g08_file = eval_dir / "mandate/revisions/R1/G08_comparison.csv"
+        self.assertTrue(g08_file.is_file())
+        with g08_file.open(encoding="utf-8", newline="") as fh:
+            rows = list(csv.reader(fh))
+        headers = rows[0]
+        self.assertEqual(
+            headers[:12],
+            [
+                "campaign_id",
+                "variant_id",
+                "architecture_options_ref",
+                "standard_cases_total",
+                "standard_cases_passed",
+                "exception_cases_total",
+                "exception_cases_passed",
+                "critical_errors_count",
+                "total_cost_amount",
+                "currency",
+                "measurement_date",
+                "evidence_ref",
+            ],
+        )
+        forbidden_cols = {"avis", "verdict", "recommendation", "recommandation", "rank"}
+        self.assertFalse(any(h.strip().lower() in forbidden_cols for h in headers))
+        self.assertTrue(any("true" in row for row in rows[1:]))
+
+        cleanup = self._run_real_repo_shared_runner(
+            [
+                "cleanup",
+                "--eval-dir",
+                str(eval_dir),
+                "--expected-session",
+                session,
+                "--repo-root",
+                str(REPO_ROOT),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(cleanup.returncode, 0, msg=cleanup.stderr)
+        self.assertFalse(eval_dir.exists())
 
 
 if __name__ == "__main__":

@@ -524,6 +524,13 @@ class TestSemanticConsistencyR09ToR13(unittest.TestCase):
         errors = self._run()
         self.assertTrue(any("[EVAL_ISOLATION_VIOLATION]" in e and "eval" in e for e in errors), errors)
 
+    def test_rejects_forbidden_avis_column_in_g08_template_csv(self) -> None:
+        p = self.tmp_root / "framework/templates/G08_comparison.csv"
+        lines = p.read_text(encoding="utf-8").splitlines()
+        p.write_text(lines[0] + ",Avis\n" + lines[1] + ",Option retenue\n", encoding="utf-8")
+        errors = self._run()
+        self.assertTrue(any("[G08_NEUTRALITY_VIOLATION]" in e for e in errors), errors)
+
     # --- REV-R13: Adaptive questioning & direct synthesis ---
 
     def test_rejects_mandatory_three_decisive_questions_in_g01(self) -> None:
@@ -588,7 +595,7 @@ class TestSemanticConsistencyR09ToR13(unittest.TestCase):
         self.assertTrue(any("[AMBIGUOUS_IDENTIFIER_UNQUALIFIED]" in e and "R02" in e for e in errors), errors)
 
     def test_rejects_runner_missing_policies_projection(self) -> None:
-        runner = self.tmp_root / "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+        runner = self.tmp_root / "evals/human-protocols/run-isolated-skill-eval.sh"
         runner.write_text(
             runner.read_text(encoding="utf-8").replace("adaptive-interaction-policy.md", "other.md"),
             encoding="utf-8",
@@ -680,6 +687,25 @@ class TestSemanticConsistencyR09ToR13(unittest.TestCase):
             any(
                 "[BROKEN_PROJECTED_SKILL_LINK_R14_3]" in e
                 and "expert-prioritization-and-option-generation.md" in e
+                for e in errors
+            ),
+            errors,
+        )
+
+    def test_rejects_broken_projected_link_in_compare_options_skill_r14_3(self) -> None:
+        skill_md = self.tmp_root / "framework/skills/compare-options/SKILL.md"
+        skill_md.write_text(
+            skill_md.read_text(encoding="utf-8").replace(
+                "../../../framework/policies/adaptive-interaction-policy.md",
+                "../../policies/adaptive-interaction-policy.md",
+            ),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any(
+                "[BROKEN_PROJECTED_SKILL_LINK_R14_3]" in e
+                and "compare-options/SKILL.md" in e
                 for e in errors
             ),
             errors,

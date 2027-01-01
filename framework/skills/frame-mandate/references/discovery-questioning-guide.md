@@ -35,7 +35,7 @@ Ce document de référence (chargé à la demande par `SKILL.md`) transpose `PB-
 
 ## 3. Modèles de questions guidées (à adapter dynamiquement — jamais de questionnaire statique)
 
-> **Registre de communication :** les exemples ci-dessous illustrent un **langage métier naturel** destiné aux parties prenantes (sans exposer les codes internes du framework tels que `REV-R14`, `RSK-*`, `EAP-*` ou `L01`–`L28`). Les identifiants canoniques restent consignés dans le livrable d'architecture `G01_framing.md`.
+> **Registre et rendu :** les exemples ci-dessous illustrent le **langage métier naturel** (sans exposer les codes internes `REV-R14`, `RSK-*`, `EAP-*`, `L01`–`L28` dans le dialogue, tout en les consignant dans `G01_framing.md`) ainsi que le **repli texte/Markdown (`A. / B. / C.`)**. Lorsque l'hôte expose un **outil natif de question interactive à choix** dans la session, **l'utiliser en priorité** en calibrant le nombre d'options à sa capacité (ex. 2–3 options métier + `Inconnu / reporter`, l'option libre `Autre` étant fournie par l'hôte) et sans jamais marquer une option « Recommandé » sur une question factuelle.
 
 ### A. Gouvernance documentaire & contradictions (`multiple_choice`, `factual` — zéro recommandation)
 > **Question :** Quelle est la source faisant autorité lorsque deux documents (ex. Confluence et SharePoint) présentent des informations contradictoires ?  
