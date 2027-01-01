@@ -30,7 +30,7 @@ import validate_repo  # noqa: E402
 def _make_temp_repo_copy() -> tuple[tempfile.TemporaryDirectory[str], pathlib.Path]:
     tmpdir = tempfile.TemporaryDirectory(prefix="repo-validate-test-")
     dst = pathlib.Path(tmpdir.name)
-    for rel in ("framework", "profiles", "providers", ".github", "scripts"):
+    for rel in ("framework", "profiles", "providers", "evals", ".github", "scripts"):
         shutil.copytree(REPO_ROOT / rel, dst / rel)
     shutil.copytree(REPO_ROOT / "docs" / "architecture", dst / "docs" / "architecture")
     for rel_file in ("README.md", "AGENTS.md", ".gitleaks.toml", ".gitignore"):
@@ -393,6 +393,156 @@ class TestKnowledgeIntegrityR07(unittest.TestCase):
 
         errors = self._run()
         self.assertEqual(errors, [])
+
+
+class TestSemanticConsistencyR09ToR13(unittest.TestCase):
+    """Mutation-based regression tests for REV-R09 through REV-R13."""
+
+    def setUp(self) -> None:
+        self._tmpdir, self.tmp_root = _make_temp_repo_copy()
+
+    def tearDown(self) -> None:
+        self._tmpdir.cleanup()
+
+    def _run(self) -> list[str]:
+        _, errors = validate_repo.run_validation(repo_root=self.tmp_root, base_ref=None)
+        return errors
+
+    # --- REV-R09: Architecture pattern consistency ---
+
+    def test_rejects_unknown_pattern_id_in_skill(self) -> None:
+        p = self.tmp_root / "framework/skills/frame-mandate/SKILL.md"
+        p.write_text(p.read_text(encoding="utf-8") + "\n- Reference invalide `P99`.\n", encoding="utf-8")
+        errors = self._run()
+        self.assertTrue(any("[UNKNOWN_PATTERN_REF]" in e and "P99" in e for e in errors), errors)
+
+    def test_rejects_unknown_pattern_id_in_g08_template_csv(self) -> None:
+        p = self.tmp_root / "framework/templates/G08_comparison.csv"
+        p.write_text(p.read_text(encoding="utf-8").replace("P01 P02", "P01 P99"), encoding="utf-8")
+        errors = self._run()
+        self.assertTrue(any("[UNKNOWN_PATTERN_REF]" in e and "P99" in e for e in errors), errors)
+
+    def test_rejects_mismatched_canonical_pattern_label_including_bold(self) -> None:
+        p = self.tmp_root / "framework/skills/frame-mandate/references/discovery-questioning-guide.md"
+        p.write_text(
+            p.read_text(encoding="utf-8") + "\n- Mauvais libellé : **`P01`** (*Règles déterministes versionnées*).\n",
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[PATTERN_LABEL_MISMATCH]" in e for e in errors), errors)
+
+    def test_rejects_semantic_swap_p01_p02_p03_p06(self) -> None:
+        p = self.tmp_root / "framework/skills/frame-mandate/SKILL.md"
+        p.write_text(
+            p.read_text(encoding="utf-8")
+            + "\n- Erreur REV-R09 : règles versionnées (P01), P02 workflow, P03: projection événementielle, P06: APIs existantes.\n",
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            sum("[PATTERN_SEMANTIC_CONFLICT]" in e for e in errors) >= 4,
+            errors,
+        )
+
+    # --- REV-R10: Identifier collision namespaces (RSK- vs REV-) ---
+
+    def test_rejects_unqualified_ambiguous_r02_identifier_in_template(self) -> None:
+        p = self.tmp_root / "framework/templates/G01_framing.md"
+        p.write_text(
+            p.read_text(encoding="utf-8") + "\n- Référence ambiguë non qualifiée (R02).\n",
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[AMBIGUOUS_IDENTIFIER_UNQUALIFIED]" in e and "R02" in e for e in errors), errors)
+
+    def test_rejects_unqualified_ambiguous_r01_identifier_in_profile(self) -> None:
+        p = self.tmp_root / "profiles/examples/synthetic-agentic/profile.yaml"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("REV-R01", "R01"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[AMBIGUOUS_IDENTIFIER_UNQUALIFIED]" in e and "R01" in e for e in errors), errors)
+
+    def test_accepts_explicit_rsk_and_rev_namespaces(self) -> None:
+        p = self.tmp_root / "framework/templates/G01_framing.md"
+        p.write_text(
+            p.read_text(encoding="utf-8") + "\n- Références qualifiées : `RSK-R02` et `REV-R02`.\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self._run(), [])
+
+    # --- REV-R11: 6-dimension enterprise capability qualification ---
+
+    def test_rejects_missing_capability_qualification_dimension_in_g01(self) -> None:
+        p = self.tmp_root / "framework/templates/G01_framing.md"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("mandate_availability", "legacy_status"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_CAPABILITY_DIMENSION_R11]" in e and "mandate_availability" in e for e in errors),
+            errors,
+        )
+
+    # --- REV-R12 / REV-R12.1: Evaluation isolation ---
+
+    def test_rejects_claude_add_dir_in_demo_guide(self) -> None:
+        p = self.tmp_root / "evals/human-protocols/frame-mandate-demo-guide.md"
+        p.write_text(
+            p.read_text(encoding="utf-8") + '\n```bash\nclaude --add-dir "$REPO_ROOT"\n```\n',
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[EVAL_ISOLATION_VIOLATION]" in e for e in errors), errors)
+
+    def test_rejects_missing_runner_or_false_chmod_claim_in_demo_guide(self) -> None:
+        p = self.tmp_root / "evals/human-protocols/frame-mandate-demo-guide.md"
+        p.write_text(
+            p.read_text(encoding="utf-8") + "\n- Garantie : seul `mandate/` est inscriptible.\n",
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[EVAL_ISOLATION_VIOLATION]" in e for e in errors), errors)
+
+    def test_rejects_missing_strict_mode_in_isolated_runner(self) -> None:
+        runner = self.tmp_root / "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+        runner.write_text(
+            runner.read_text(encoding="utf-8").replace("set -euo pipefail", "# removed"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[EVAL_ISOLATION_VIOLATION]" in e for e in errors), errors)
+
+    def test_rejects_unsafe_eval_command_substitution_in_demo_guide(self) -> None:
+        p = self.tmp_root / "evals/human-protocols/frame-mandate-demo-guide.md"
+        p.write_text(
+            p.read_text(encoding="utf-8") + '\n```bash\neval "$(./evals/human-protocols/run-isolated-frame-mandate-eval.sh prepare)"\n```\n',
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[EVAL_ISOLATION_VIOLATION]" in e and "eval" in e for e in errors), errors)
+
+    # --- REV-R13: Adaptive questioning & direct synthesis ---
+
+    def test_rejects_mandatory_three_decisive_questions_in_g01(self) -> None:
+        p = self.tmp_root / "framework/templates/G01_framing.md"
+        p.write_text(
+            p.read_text(encoding="utf-8") + "\n### Les 3 questions décisives\n",
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[MANDATORY_THREE_QUESTIONS_R13]" in e for e in errors), errors)
+
+    def test_rejects_removal_of_direct_synthesis_in_skill(self) -> None:
+        p = self.tmp_root / "framework/skills/frame-mandate/SKILL.md"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("directement à la synthèse", "toujours par 3 tours"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[MISSING_ADAPTIVE_QUESTIONING_R13]" in e for e in errors), errors)
 
 
 if __name__ == "__main__":

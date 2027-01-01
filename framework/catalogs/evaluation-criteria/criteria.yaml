@@ -27,7 +27,7 @@ decision_rules:
     - "Si le dénominateur d'un indicateur de coût ou taux est égal à zéro, ne jamais calculer de ratio ; marquer l'option non qualifiée (M7D-22)."
     - "Comparer deux versions par différence appariée sur les mêmes dossiers et nommer le point de bascule."
   r02_non_invention_rule: >-
-    OBSERVATION R02 (OBLIGATOIRE) : Si une pièce historique ou un tableau comparatif
+    OBSERVATION DE REVUE REV-R02 (OBLIGATOIRE) : Si une pièce historique ou un tableau comparatif
     source (ex. G08_Comparatif.csv de SIM-12-01) ne contient pas de `measurement_date`
     ou de `evidence_ref`, ces champs doivent rester explicitement `unknown` ou `absent`.
     Il est STRICTEMENT INTERDIT d'inventer, d'interpoler ou de reconstruire rétroactivement

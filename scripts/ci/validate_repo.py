@@ -715,6 +715,35 @@ def validate_knowledge_integrity_r07(
                     f"[MANIFEST_BROKEN_REF] framework/manifest.json catalogs.{cat_key}.modules -> {mod_p!r}"
                 )
 
+    templates_meta = fw_manifest.get("templates")
+    if isinstance(templates_meta, dict):
+        readme_p = templates_meta.get("readme")
+        if readme_p is not None and (not isinstance(readme_p, str) or not (repo_root / readme_p).is_file()):
+            errors.append(f"[MANIFEST_BROKEN_REF] framework/manifest.json templates.readme -> {readme_p!r}")
+        for tpl_id, tpl_p in (templates_meta.get("items") or {}).items():
+            if not isinstance(tpl_p, str) or not (repo_root / tpl_p).is_file():
+                errors.append(
+                    f"[MANIFEST_BROKEN_REF] framework/manifest.json templates.items.{tpl_id} -> {tpl_p!r}"
+                )
+
+    skills_meta = fw_manifest.get("skills")
+    if isinstance(skills_meta, dict):
+        for sk in skills_meta.get("items") or []:
+            if not isinstance(sk, dict):
+                continue
+            sk_name = sk.get("name")
+            sk_path = sk.get("path")
+            if not isinstance(sk_path, str) or not (repo_root / sk_path).is_file():
+                errors.append(
+                    f"[MANIFEST_BROKEN_REF] framework/manifest.json skills.{sk_name}.path -> {sk_path!r}"
+                )
+            for list_key in ("references", "assets"):
+                for ref_p in sk.get(list_key) or []:
+                    if not isinstance(ref_p, str) or not (repo_root / ref_p).is_file():
+                        errors.append(
+                            f"[MANIFEST_BROKEN_REF] framework/manifest.json skills.{sk_name}.{list_key} -> {ref_p!r}"
+                        )
+
     for pack in fw_manifest.get("optional_provider_packs") or []:
         if pack.get("loaded_by_default") is not False:
             errors.append(
@@ -1103,6 +1132,299 @@ def validate_knowledge_integrity_r07(
     return metrics, valid_act_ids
 
 
+def validate_semantic_consistency_r09_to_r13(
+    repo_root: pathlib.Path, errors: list[str]
+) -> dict[str, int]:
+    """Mechanical consistency checks for REV-R09 through REV-R13."""
+    stats = {
+        "files_checked": 0,
+        "pattern_refs_checked": 0,
+        "structured_pattern_labels_checked": 0,
+        "qualified_namespace_refs_checked": 0,
+        "r11_capability_dimensions_verified": 0,
+        "r12_isolation_checks_passed": 0,
+        "r13_adaptive_questioning_checks_passed": 0,
+    }
+
+    pat_index_path = repo_root / "framework/catalogs/architecture-patterns/index.yaml"
+    risks_path = repo_root / "framework/catalogs/risks-and-mitigations/risks.yaml"
+    canonical_patterns: dict[str, str] = {}
+    if pat_index_path.is_file():
+        idx_data = _load_yaml(pat_index_path, repo_root, [])
+        if isinstance(idx_data, dict):
+            for row in idx_data.get("routing_table") or []:
+                pid = row.get("id")
+                pname = row.get("name")
+                if isinstance(pid, str) and isinstance(pname, str):
+                    canonical_patterns[pid] = pname
+
+    colliding_r_ids: set[str] = set()
+    if risks_path.is_file():
+        risks_data = _load_yaml(risks_path, repo_root, [])
+        if isinstance(risks_data, dict):
+            for r in risks_data.get("risks") or []:
+                rid = r.get("id")
+                if isinstance(rid, str) and re.fullmatch(r"R\d{2}", rid):
+                    colliding_r_ids.add(rid)
+
+    target_dirs = [
+        repo_root / "framework" / "skills",
+        repo_root / "framework" / "templates",
+        repo_root / "evals",
+        repo_root / "profiles" / "examples",
+    ]
+    target_files: list[pathlib.Path] = []
+    for base in target_dirs:
+        if base.is_dir():
+            target_files.extend(
+                sorted(
+                    p
+                    for p in base.rglob("*")
+                    if p.is_file() and p.suffix.lower() in {".md", ".csv", ".yaml", ".yml"}
+                )
+            )
+    catalog_readme = repo_root / "framework/catalogs/README.md"
+    if catalog_readme.is_file():
+        target_files.append(catalog_readme)
+
+    # Anti-confusion pairs reflecting the authoritative 7A index (REV-R09)
+    forbidden_semantic_pairs: list[tuple[str, re.Pattern[str], str]] = [
+        (
+            "P01",
+            re.compile(
+                r"(?:`?P01`?\s*(?:[:—–\-]\s*|\(\s*)?(?:moteur\s+de\s+)?r[eè]gles\s+(?:d[eé]terministes\s+)?versionn[eé]es|r[eè]gles\s+(?:d[eé]terministes\s+)?versionn[eé]es\s*\(\s*`?P01`?\s*\))",
+                re.IGNORECASE,
+            ),
+            "P01 is 'Maintien ou simplification du parcours' (versioned rules are P02)",
+        ),
+        (
+            "P02",
+            re.compile(
+                r"(?:`?P02`?\s*(?:[:—–\-]\s*|\(\s*)?(?:workflow|processus\s+orchestr[eé])|(?:workflow|processus\s+orchestr[eé])[^.\n]{0,20}\(\s*`?P02`?\s*\))",
+                re.IGNORECASE,
+            ),
+            "P02 is 'Règles déterministes versionnées' (fixed-step workflow is P06)",
+        ),
+        (
+            "P03",
+            re.compile(
+                r"(?:`?P03`?\s*(?:[:—–\-]\s*|\(\s*)?(?:projection\s+[eé]v[eé]nementielle|recherche\s+lexicale))",
+                re.IGNORECASE,
+            ),
+            "P03 is 'Lecture directe de la source métier' (projection is P04, lexical search is P05)",
+        ),
+        (
+            "P04",
+            re.compile(
+                r"`?P04`?\s*(?:[:—–\-]\s*|\(\s*)?lecture\s+directe",
+                re.IGNORECASE,
+            ),
+            "P04 is 'Projection événementielle ou synchronisation planifiée' (direct lookup is P03)",
+        ),
+        (
+            "P05",
+            re.compile(
+                r"`?P05`?\s*(?:[:—–\-]\s*|\(\s*)?(?:workflow|processus\s+orchestr[eé])",
+                re.IGNORECASE,
+            ),
+            "P05 is 'Recherche lexicale avec filtres' (fixed-step workflow is P06)",
+        ),
+        (
+            "P06",
+            re.compile(
+                r"`?P06`?\s*(?:[:—–\-]\s*|\(\s*)?APIs\s+existantes",
+                re.IGNORECASE,
+            ),
+            "P06 is 'Processus orchestré à étapes fixes' (existing APIs are EAP-06)",
+        ),
+    ]
+
+    pattern_id_re = re.compile(r"\b(P\d{2})\b")
+    structured_label_re = re.compile(
+        r"(?:\*\*?)?`?(P\d{2})`?(?:\*\*?)?\s*(?:—|--|–|\()\s*\*([^*]+)\*"
+    )
+    bare_r_id_re = re.compile(r"(?<![A-Za-z0-9_:-])(R\d{2})(?![A-Za-z0-9_])")
+    qualified_ns_re = re.compile(
+        r"\b(?:RSK|REV)-(?:R\d{2}(?:\.\d+)?|DA\d{2}|DC\d{2}|EV\d{2}|RG\d{2}|GE\d{2}|AG\d{2}|OP\d{2}|CO\d{2})\b"
+    )
+
+    for path in target_files:
+        rel = path.relative_to(repo_root)
+        text = path.read_text(encoding="utf-8")
+        stats["files_checked"] += 1
+
+        # REV-R09-A: Every Pxx identifier must exist in the authoritative catalog
+        if canonical_patterns:
+            for match in pattern_id_re.finditer(text):
+                pid = match.group(1)
+                stats["pattern_refs_checked"] += 1
+                if pid not in canonical_patterns:
+                    errors.append(
+                        f"[UNKNOWN_PATTERN_REF] {rel}: pattern ID {pid!r} not in architecture-patterns/index.yaml"
+                    )
+
+            # REV-R09-B: Structured canonical labels `Pxx — *Canonical Name*` or `**`Pxx`** (*Canonical Name*)`
+            for match in structured_label_re.finditer(text):
+                pid, label = match.group(1), match.group(2).strip()
+                stats["structured_pattern_labels_checked"] += 1
+                expected = canonical_patterns.get(pid)
+                if expected and not label.lower().startswith(expected.lower()):
+                    errors.append(
+                        f"[PATTERN_LABEL_MISMATCH] {rel}: {pid} labeled {label!r}, "
+                        f"expected canonical name starting with {expected!r}"
+                    )
+
+            # REV-R09-C: Detect known P01..P06 semantic swaps
+            for pid, bad_re, explanation in forbidden_semantic_pairs:
+                if pid in canonical_patterns and bad_re.search(text):
+                    errors.append(f"[PATTERN_SEMANTIC_CONFLICT] {rel}: {explanation}")
+
+        # REV-R10: Require explicit RSK- or REV- namespace qualification on colliding R01..R11 codes
+        stats["qualified_namespace_refs_checked"] += len(qualified_ns_re.findall(text))
+        for match in bare_r_id_re.finditer(text):
+            rid = match.group(1)
+            if rid in colliding_r_ids:
+                errors.append(
+                    f"[AMBIGUOUS_IDENTIFIER_UNQUALIFIED] {rel}: bare {rid!r} collides between "
+                    f"7B risks and review findings; qualify explicitly as RSK-{rid} or REV-{rid}"
+                )
+
+    # REV-R11: G01 and frame-mandate SKILL.md must separate all 6 capability qualification dimensions
+    required_capability_dimensions = (
+        "enterprise_policy_status",
+        "confirmed_existence",
+        "mandate_availability",
+        "usage_authorization",
+        "technical_suitability",
+        "supporting_evidence",
+    )
+    for cap_rel in (
+        "framework/templates/G01_framing.md",
+        "framework/skills/frame-mandate/SKILL.md",
+    ):
+        cap_path = repo_root / cap_rel
+        if cap_path.is_file():
+            cap_text = cap_path.read_text(encoding="utf-8")
+            missing_dims = [d for d in required_capability_dimensions if d not in cap_text]
+            if missing_dims:
+                errors.append(
+                    f"[MISSING_CAPABILITY_DIMENSION_R11] {cap_rel}: missing enterprise capability "
+                    f"qualification dimension(s): {', '.join(missing_dims)}"
+                )
+            else:
+                stats["r11_capability_dimensions_verified"] += len(required_capability_dimensions)
+
+    # REV-R12 / REV-R12.1: Single fail-closed isolated runner + honest demo guide
+    demo_guide = repo_root / "evals/human-protocols/frame-mandate-demo-guide.md"
+    eval_runner = repo_root / "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+
+    if not eval_runner.is_file():
+        errors.append(
+            "[EVAL_ISOLATION_VIOLATION] Missing single testable isolated evaluation runner: "
+            "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+        )
+    else:
+        runner_text = eval_runner.read_text(encoding="utf-8")
+        if "set -euo pipefail" not in runner_text or "mktemp -d" not in runner_text or "chmod -R a-w" not in runner_text:
+            errors.append(
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/run-isolated-frame-mandate-eval.sh "
+                "must enforce fail-closed strict mode (`set -euo pipefail`), `mktemp -d`, and `chmod -R a-w`"
+            )
+        else:
+            stats["r12_isolation_checks_passed"] += 1
+
+        if re.search(r"^\s*claude\b[^\n]*--add-dir\b", runner_text, flags=re.MULTILINE):
+            errors.append(
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/run-isolated-frame-mandate-eval.sh "
+                "must never invoke `claude --add-dir`"
+            )
+        else:
+            stats["r12_isolation_checks_passed"] += 1
+
+    if demo_guide.is_file():
+        demo_text = demo_guide.read_text(encoding="utf-8")
+        if re.search(r"^\s*claude\b[^\n]*--add-dir\b", demo_text, flags=re.MULTILINE):
+            errors.append(
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
+                "must not invoke `claude --add-dir` (exposes repository evals/ and docs/)"
+            )
+        else:
+            stats["r12_isolation_checks_passed"] += 1
+
+        if "run-isolated-frame-mandate-eval.sh" not in demo_text:
+            errors.append(
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
+                "must delegate preparation and launch to run-isolated-frame-mandate-eval.sh"
+            )
+        else:
+            stats["r12_isolation_checks_passed"] += 1
+
+        if "--add-dir" not in demo_text or "lecture seule" not in demo_text.lower():
+            errors.append(
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
+                "must explicitly warn that Claude Code `--add-dir` is not a read-only security boundary"
+            )
+        else:
+            stats["r12_isolation_checks_passed"] += 1
+
+        if re.search(r"(?:seul(?:e)?\s+`?mandate/?`?\s+est\s+inscriptible|seule\s+zone\s+inscriptible)", demo_text, re.IGNORECASE):
+            errors.append(
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
+                "must not claim that `chmod` alone guarantees `mandate/` is the only writable location (REV-R12.1)"
+            )
+        else:
+            stats["r12_isolation_checks_passed"] += 1
+
+        if re.search(r'\beval\s+"\$\(', demo_text):
+            errors.append(
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
+                "must not use unsafe `eval \"$(...)\"` command substitution (swallows prepare failures)"
+            )
+        else:
+            stats["r12_isolation_checks_passed"] += 1
+
+    # REV-R13: Adaptive questioning (0 to 3 unresolved decision-changing questions + direct synthesis)
+    mandatory_three_re = re.compile(
+        r"(?:les\s+3\s+questions\s+d[eé]cisives|trois\s+questions\s+d[eé]cisives\s+obligatoires)",
+        re.IGNORECASE,
+    )
+    g01_path = repo_root / "framework/templates/G01_framing.md"
+    skill_path = repo_root / "framework/skills/frame-mandate/SKILL.md"
+    for r13_path in (g01_path, skill_path):
+        if r13_path.is_file():
+            r13_text = r13_path.read_text(encoding="utf-8")
+            rel = r13_path.relative_to(repo_root)
+            if mandatory_three_re.search(r13_text):
+                errors.append(
+                    f"[MANDATORY_THREE_QUESTIONS_R13] {rel}: must not require mandatory 3 decisive questions "
+                    "(use up to 3 unresolved decision-changing questions)"
+                )
+            else:
+                stats["r13_adaptive_questioning_checks_passed"] += 1
+
+    if g01_path.is_file():
+        g01_text = g01_path.read_text(encoding="utf-8")
+        if not re.search(r"`?0`?\s+[àa]\s+`?3`?", g01_text):
+            errors.append(
+                "[MISSING_ADAPTIVE_QUESTIONING_R13] framework/templates/G01_framing.md: "
+                "must explicitly allow 0 to 3 unresolved decisive questions"
+            )
+        else:
+            stats["r13_adaptive_questioning_checks_passed"] += 1
+
+    if skill_path.is_file():
+        skill_text = skill_path.read_text(encoding="utf-8")
+        if not re.search(r"directement\s+[àa]\s+la\s+synth[eè]se", skill_text, re.IGNORECASE):
+            errors.append(
+                "[MISSING_ADAPTIVE_QUESTIONING_R13] framework/skills/frame-mandate/SKILL.md: "
+                "must explicitly allow direct synthesis when the mandate is already sufficiently documented"
+            )
+        else:
+            stats["r13_adaptive_questioning_checks_passed"] += 1
+
+    return stats
+
+
 def validate_conception_untouched(
     repo_root: pathlib.Path, base_ref: str | None, errors: list[str]
 ) -> str:
@@ -1137,6 +1459,7 @@ def run_validation(
     struct_counts = validate_structured_syntax(repo_root, errors)
     knowledge_metrics, valid_act_ids = validate_knowledge_integrity_r07(repo_root, errors)
     profiles_count = validate_profiles_r06(repo_root, valid_act_ids, errors)
+    semantic_stats = validate_semantic_consistency_r09_to_r13(repo_root, errors)
     conception_status = validate_conception_untouched(repo_root, base_ref, errors)
 
     summary = {
@@ -1147,6 +1470,7 @@ def run_validation(
         "structured_files_checked": struct_counts,
         "knowledge_integrity_r07": knowledge_metrics,
         "profiles_checked_r06": profiles_count,
+        "semantic_consistency_r09_to_r13": semantic_stats,
         "skills_validation_note_r05": "Decoupled into dedicated scripts/ci/validate_skills.py & validate-agent-skills CI job",
         "conception_archive_status": conception_status,
         "error_count": len(errors),

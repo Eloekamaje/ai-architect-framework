@@ -41,8 +41,10 @@ jobs:
           fi
           python3 scripts/ci/validate_repo.py --base-ref "$BASE_REF"
 
-      - name: Run profile (R06) and knowledge integrity (R07) negative regression tests
-        run: python3 -m unittest scripts/ci/tests/test_validate_repo.py -v
+      - name: Run profile (R06), knowledge integrity (R07), semantic (R09-R13) & eval isolation (R12.1) regression tests
+        run: |
+          python3 -m unittest scripts/ci/tests/test_validate_repo.py -v
+          python3 -m unittest scripts/ci/tests/test_isolated_eval_runner.py -v
 
   validate-agent-skills:
     name: Dedicated Agent Skills Validation & Regression Tests (R03 / R05)
