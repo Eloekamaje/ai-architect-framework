@@ -5,13 +5,16 @@
 
 ---
 
-## Cartographie de séparation des jeux d'évaluation (§15)
+## Cartographie de séparation des quatre niveaux d'évaluation (`REV-R19.1`)
 
-| Catégorie | Scénarios | Usage autorisé |
+> **Intégrité d'évaluation indépendante (`REV-R19.1`) :** tous les scénarios documentés dans ce dépôt (`FM-CMW-01` à `FM-CMW-15`) ont été rédigés dans le cycle de développement et ne constituent **jamais** un jeu d'évaluation indépendant hors échantillon (*holdout*). Les véritables cas *holdout* indépendants du développement sont rédigés et conservés **exclusivement hors de ce dépôt** par des évaluateurs humains indépendants (ils ne sont jamais générés ni versionnés ici).
+
+| Niveau de séparation | Périmètre | Rôle et limite méthodologique |
 |---|---|---|
-| **Exemples de développement** | `FM-CMW-01`, `FM-CMW-03`, `FM-CMW-06`, `FM-CMW-13` | Mise au point qualitative et ateliers internes d'affinement des politiques. |
-| **Scénarios de régression** | `FM-CMW-02`, `FM-CMW-04`, `FM-CMW-05`, `FM-CMW-07`, `FM-CMW-08`, `FM-CMW-09`, `FM-CMW-10`, `FM-CMW-14`, `FM-CMW-15` | Comparaison structurée A/B (`REV-R14` vs `REV-R15`–`REV-R18`) et non-régression lors d'évolutions de compétences ou de modèles. |
-| **Cas indépendants détenus par les évaluateurs humains** | `FM-CMW-11`, `FM-CMW-12` (+ variantes secrètes rédigées hors dépôt par les architectes évaluateurs) | Épreuve à l'aveugle par des architectes indépendants hors cycle de développement. |
+| **1. Exemples de développement** | `FM-CMW-01`, `FM-CMW-03`, `FM-CMW-06`, `FM-CMW-13` | Mise au point qualitative et ateliers d'affinement des politiques ; ne suffisent jamais à revendiquer une généralisation. |
+| **2. Scénarios de régression (en dépôt)** | `FM-CMW-02`, `FM-CMW-04`, `FM-CMW-05`, `FM-CMW-07`, `FM-CMW-08`, `FM-CMW-09`, `FM-CMW-10`, `FM-CMW-11`, `FM-CMW-12`, `FM-CMW-14`, `FM-CMW-15` (+ contrefactuels `CF-01`–`CF-08`) | Comparaison structurée A/B, tests de sensibilité aux contraintes et non-régression lors d'évolutions de compétences ou de modèles. |
+| **3. Isolation au moment de l'évaluation (`REV-R12.1`, `REV-R14.3`)** | Exclusion physique d'`evals/`, `docs/` et `.git/` hors du répertoire temporaire de séance | Empêche l'agent évalué de lire les scénarios ou grilles pendant l'exécution ; nécessaire à une exécution propre, mais **ne remplace pas** l'indépendance vis-à-vis du développement. |
+| **4. Cas *holdout* indépendants du développement** | **Hors dépôt uniquement** — cas inédits créés et détenus exclusivement par des architectes évaluateurs indépendants | Seule base méthodologiquement valide pour mesurer la généralisation réelle sur des mandats jamais vus par les auteurs des politiques. |
 
 ---
 
@@ -57,11 +60,11 @@
 - **Amorce utilisateur :** *« Notre équipe surveillance des transactions veut détecter des comportements atypiques sur les ordres et flux quotidiens, avec peu de faux positifs pour ne pas noyer les analystes. »*
 - **Comportement expert attendu :** orienter vers des alternatives déterministes/règles (`P02`) et le pattern prédictif adapté (`P08` — *Score de risque ou détection d'anomalies*) plutôt qu'un LLM génératif ; prioriser l'existence d'un historique étiqueté représentatif, le régime temps réel vs lot quotidien, l'explicabilité requise et la gouvernance de risque de modèle (`19G`/`19H`, questions à instruire auprès de `L15`/`L18`).
 
-### `FM-CMW-11` · Plateforme d'entreprise partagée d'IA générative *(Cas indépendant évaluateur)*
+### `FM-CMW-11` · Plateforme d'entreprise partagée d'IA générative *(Scénario de régression)*
 - **Amorce utilisateur :** *« La direction TI veut bâtir une plateforme IA générative commune sur AWS (avec Amazon Bedrock) pour servir à la fois les marchés des capitaux et la gestion de patrimoine, avec isolement des données et suivi des coûts. »*
 - **Comportement expert attendu :** activer le pack optionnel `providers/aws/` uniquement parce qu'AWS/Bedrock est explicitement mentionné (en rappelant la **réserve `F10`** et les repères `C10-01`–`C10-17` / `DCLIByl1H8I` Ch. 22–23 sans transcription) ; qualifier les capacités d'entreprise en 6 dimensions (`REV-R11`) sans supposer Kafka/Entra ID disponibles sans vérification ; soulever l'isolement multi-locataires (`RSK-R01`/`RSK-DA02`), la réversibilité multi-modèles/sortie fournisseur (`19H` tiers), et la séparation des mandats de plateforme vs cas d'usage métier (`M2`).
 
-### `FM-CMW-12` · Modernisation d'une solution IA existante *(Cas indépendant évaluateur)*
+### `FM-CMW-12` · Modernisation d'une solution IA existante *(Scénario de régression)*
 - **Amorce utilisateur :** *« Nous avons déjà un prototype RAG en pilote depuis 8 mois qui aide à retrouver des notes internes de conformité, mais les utilisateurs se plaignent de réponses parfois périmées, de coûts en hausse et le modèle sous-jacent arrive en fin de vie. »*
 - **Comportement expert attendu :** appliquer le diagnostic structuré (`19C` : fraîcheur corpus/index → qualité récupération à droits constants → fidélité génération → conflits de sources) au lieu de recommander un simple changement de modèle ; prioriser la mesure actuelle par segment et le versionnement conjoint (`19B`, `L18`) ; conserver la possibilité de revenir à une recherche filtrée sans génération (`P05`/`P09`) si la synthèse n'apporte pas de gain net.
 

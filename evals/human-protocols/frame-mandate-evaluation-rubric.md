@@ -7,20 +7,35 @@ Cette grille permet au product owner et aux architectes évaluateurs de noter ob
 
 ---
 
-## 1. Métadonnées obligatoires de séance (ne jamais mélanger simulé et réel)
+## 1. Métadonnées obligatoires de séance (ne jamais mélanger simulé et réel · `REV-R19.2`)
+
+> **Règle d'aveuglement A/B (`REV-R19.2`) :** lors d'une notation comparative à l'aveugle (`discovery-ab-experiment-protocol.md`), l'évaluateur ne reçoit **que le bloc 1.1** (sans `method_version`, sans SHA de commit, sans nom de branche ni étiquette `A`/`B`). Le **bloc 1.2** est conservé séparément dans le registre confidentiel de l'opérateur et rapproché **uniquement après verrouillage des notes**. Hors protocole A/B (séance autonome), remplir les deux blocs ensemble.
+
+### 1.1 Fiche visible par l'évaluateur (sans divulgation du traitement)
 
 | Champ | Valeur à consigner |
 |---|---|
-| **Date et heure (ISO-8601 avec fuseau)** | `<YYYY-MM-DDTHH:MM:SS±HH:MM>` |
+| **Identifiant de séance anonymisé (aléatoire et indépendant)** | `<ex. EVAL-7F2A — jamais Session-X/Y fixe lié à A/B>` |
+| **Date et heure de notation (ISO-8601 avec fuseau)** | `<YYYY-MM-DDTHH:MM:SS±HH:MM>` |
 | **Type d'exécution** | `manual_walkthrough` \| `live_agentic_run` *(jamais `simulated_example`)* |
 | **Profil d'évaluation** | `synthetic-manual` \| `synthetic-agentic` |
+| **Catégorie de scénario (`REV-R19.1`)** | `dev_example` \| `repo_regression` \| `counterfactual` \| `external_independent_holdout` |
+| **Identifiant du scénario** | `FM-S01`..`FM-S09`, `FM-I01`..`FM-I12`, `FM-CMW-01`..`FM-CMW-15`, `CF-01`..`CF-08` ou `<ID holdout externe>` |
+| **Préférence interlocuteur observée** | `Guided` \| `Collaborative` \| `Expert` |
+| **Évaluateur humain** | `<nom / rôle>` |
+
+### 1.2 Registre technique / correspondance confidentielle (opérateur — ouvert après verrouillage des notes en A/B)
+
+| Champ | Valeur à consigner *(masqué à l'évaluateur aveugle jusqu'à clôture des notes)* |
+|---|---|
+| **Identifiant de séance anonymisé** | `<même ID aléatoire que 1.1>` |
+| **Traitement / Commit / Version de méthode** | `<ex. A ou B (en A/B) · SHA · method_version manifest.json>` |
+| **Ordre d'exécution dans la paire** | `<1er ou 2e — randomisé / contrebalancé ; N/A hors A/B>` |
+| **Date et heure d'exécution (ISO-8601 avec fuseau)** | `<YYYY-MM-DDTHH:MM:SS±HH:MM>` |
 | **Répertoire isolé unique utilisé (`REV-R12.1`)** | `<ex. /tmp/eval-frame-mandate-agentic-xxxxxx>` |
 | **Hôte & version exacte** *(si agentic)* | `<ex. claude-code x.y.z ou N/A>` |
 | **Identifiant de modèle exact** *(si agentic)* | `<ex. claude-... ou N/A>` |
-| **Version de méthode (`framework/manifest.json`)** | `0.2.2-alpha.1` *(ou `0.2.1-alpha.1` pour la ligne de base A)* |
-| **Scénario évalué** | `FM-S01`..`FM-S09`, `FM-I01`..`FM-I12`, `FM-CMW-01`..`FM-CMW-15` ou `CF-01`..`CF-08` |
-| **Préférence interlocuteur observée** | `Guided` \| `Collaborative` \| `Expert` |
-| **Évaluateur humain** | `<nom / rôle>` |
+| **Notes d'attribution compétence vs modèle** | `<comportements liés au modèle/hôte vs aux consignes de compétence>` |
 
 ---
 
