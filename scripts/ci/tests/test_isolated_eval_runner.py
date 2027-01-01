@@ -18,6 +18,7 @@ import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 RUNNER_SCRIPT = REPO_ROOT / "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+SHARED_RUNNER_SCRIPT = REPO_ROOT / "evals/human-protocols/run-isolated-skill-eval.sh"
 
 
 def _parse_kv_stdout(stdout: str) -> dict[str, str]:
@@ -50,6 +51,11 @@ def _create_synthetic_repo(root: pathlib.Path) -> None:
         "framework/skills/frame-mandate/references/context-loading-and-catalog-routing.md": "# routing\n",
         "framework/skills/frame-mandate/references/evidence-and-framing-checklist.md": "# checklist\n",
         "framework/skills/frame-mandate/assets/discovery-output-skeleton.md": "# skeleton\n",
+        "framework/skills/compare-options/SKILL.md": "---\nname: compare-options\ndescription: synthetic\n---\n",
+        "framework/skills/compare-options/references/catalog-routing-and-aws-governance.md": "# routing\n",
+        "framework/skills/compare-options/references/option-design-and-comparison-guide.md": "# comparison\n",
+        "framework/skills/compare-options/references/g08-neutrality-and-evidence-checklist.md": "# checklist\n",
+        "framework/skills/compare-options/assets/comparison-dossier-skeleton.md": "# dossier\n",
         "framework/catalogs/enterprise-principles.yaml": "catalog_id: synthetic\n",
         "framework/catalogs/architecture-patterns/index.yaml": "catalog_id: synthetic\n",
         "framework/catalogs/risks-and-mitigations/index.yaml": "catalog_id: synthetic\n",
@@ -957,6 +963,206 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
         )
         self.assertEqual(run_cleanup.returncode, 0, msg=run_cleanup.stderr)
         self.assertFalse(kept_dir.exists())
+
+    def _run_shared_runner(
+        self,
+        args: list[str],
+        cwd: pathlib.Path | None = None,
+    ) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [str(SHARED_RUNNER_SCRIPT), *args],
+            cwd=str(cwd or self.synthetic_repo),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_compare_options_isolated_prepare_launch_manual_and_cleanup(self) -> None:
+        # 1. Agentic prepare -> launch -> cleanup for compare-options
+        prep = self._run_shared_runner(
+            [
+                "prepare",
+                "--skill",
+                "compare-options",
+                "--mode",
+                "agentic",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(prep.returncode, 0, msg=prep.stderr)
+        kv = _parse_kv_stdout(prep.stdout)
+        eval_dir = pathlib.Path(kv["EVAL_DIR"])
+        session = kv["EVAL_SESSION"]
+
+        self.assertTrue(eval_dir.name.startswith("eval-compare-options-agentic-"))
+        self.assertTrue((eval_dir / ".claude/skills/compare-options/SKILL.md").is_file())
+        self.assertFalse((eval_dir / ".claude/skills/frame-mandate").exists())
+        self.assertFalse((eval_dir / "evals").exists())
+        self.assertFalse((eval_dir / "docs").exists())
+        self.assertFalse((eval_dir / ".git").exists())
+
+        launch = self._run_shared_runner(
+            [
+                "launch",
+                "--eval-dir",
+                str(eval_dir),
+                "--expected-session",
+                session,
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertEqual(launch.returncode, 0, msg=launch.stderr)
+        self.assertTrue(self.launch_log.is_file())
+        self.assertEqual(_parse_kv_stdout(self.launch_log.read_text(encoding="utf-8"))["PWD"], str(eval_dir.resolve()))
+
+        cleanup = self._run_shared_runner(
+            [
+                "cleanup",
+                "--eval-dir",
+                str(eval_dir),
+                "--expected-session",
+                session,
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(cleanup.returncode, 0, msg=cleanup.stderr)
+        self.assertFalse(eval_dir.exists())
+
+        # 2. Manual mode for compare-options initializes G08_comparison.csv
+        manual = self._run_shared_runner(
+            [
+                "prepare",
+                "--skill",
+                "compare-options",
+                "--mode",
+                "manual",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(manual.returncode, 0, msg=manual.stderr)
+        manual_dir = pathlib.Path(_parse_kv_stdout(manual.stdout)["EVAL_DIR"])
+        self.assertTrue((manual_dir / "mandate/revisions/R1/G08_comparison.csv").is_file())
+        self.assertTrue((manual_dir / "context/framework/skills/compare-options/SKILL.md").is_file())
+
+    def test_continuity_frame_mandate_to_compare_options_isolated_run(self) -> None:
+        g01_input = self.base_path / "G01_synthetic_input.md"
+        g01_input.write_text("# Synthetic G01 input\nstatus: approved_for_comparison\n", encoding="utf-8")
+
+        proc = self._run_shared_runner(
+            [
+                "run",
+                "--skill",
+                "frame-mandate",
+                "--skill",
+                "compare-options",
+                "--mode",
+                "agentic",
+                "--mandate-input",
+                str(g01_input),
+                "--keep-workspace",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+        kv = _parse_kv_stdout(proc.stdout)
+        kept = pathlib.Path(kv["WORKSPACE_KEPT"])
+        self.assertTrue(kept.name.startswith("eval-continuity-agentic-"))
+        self.assertTrue((kept / ".claude/skills/frame-mandate/SKILL.md").is_file())
+        self.assertTrue((kept / ".claude/skills/compare-options/SKILL.md").is_file())
+        self.assertTrue((kept / "mandate/inputs/G01_synthetic_input.md").is_file())
+        self.assertFalse((kept / "evals").exists())
+        self.assertFalse((kept / "docs").exists())
+
+        # Execute emitted cleanup command
+        cleanup_res = subprocess.run(
+            ["bash", "-c", kv["CLEANUP_CMD"]],
+            cwd=str(self.synthetic_repo),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(cleanup_res.returncode, 0, msg=cleanup_res.stderr)
+        self.assertFalse(kept.exists())
+
+    def test_rejects_out_of_scope_skill_and_tampered_skills_marker(self) -> None:
+        # 1. Out-of-scope / unimplemented skill rejected fail-closed
+        bad_skill = self._run_shared_runner(
+            [
+                "run",
+                "--skill",
+                "challenge-and-recommend",
+                "--mode",
+                "agentic",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertNotEqual(bad_skill.returncode, 0)
+        self.assertFalse(self.launch_log.exists())
+
+        # 2. Tampered SKILLS field in workspace marker rejected before launch
+        prep = self._run_shared_runner(
+            [
+                "prepare",
+                "--skill",
+                "compare-options",
+                "--mode",
+                "agentic",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(prep.returncode, 0, msg=prep.stderr)
+        kv = _parse_kv_stdout(prep.stdout)
+        eval_dir = pathlib.Path(kv["EVAL_DIR"])
+        session = kv["EVAL_SESSION"]
+        marker = eval_dir / ".eval-sandbox-marker"
+        marker.write_text(
+            marker.read_text(encoding="utf-8").replace("SKILLS=compare-options", "SKILLS=challenge-and-recommend"),
+            encoding="utf-8",
+        )
+        launch = self._run_shared_runner(
+            [
+                "launch",
+                "--eval-dir",
+                str(eval_dir),
+                "--expected-session",
+                session,
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertNotEqual(launch.returncode, 0)
+        self.assertFalse(self.launch_log.exists())
 
 
 if __name__ == "__main__":

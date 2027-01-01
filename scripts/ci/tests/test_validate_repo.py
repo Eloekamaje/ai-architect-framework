@@ -524,6 +524,13 @@ class TestSemanticConsistencyR09ToR13(unittest.TestCase):
         errors = self._run()
         self.assertTrue(any("[EVAL_ISOLATION_VIOLATION]" in e and "eval" in e for e in errors), errors)
 
+    def test_rejects_forbidden_avis_column_in_g08_template_csv(self) -> None:
+        p = self.tmp_root / "framework/templates/G08_comparison.csv"
+        lines = p.read_text(encoding="utf-8").splitlines()
+        p.write_text(lines[0] + ",Avis\n" + lines[1] + ",Option retenue\n", encoding="utf-8")
+        errors = self._run()
+        self.assertTrue(any("[G08_NEUTRALITY_VIOLATION]" in e for e in errors), errors)
+
     # --- REV-R13: Adaptive questioning & direct synthesis ---
 
     def test_rejects_mandatory_three_decisive_questions_in_g01(self) -> None:

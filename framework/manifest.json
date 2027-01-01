@@ -1,8 +1,8 @@
 {
   "manifest_version": "1.0",
   "framework_id": "ai-architect-framework",
-  "method_version": "0.2.0-alpha.2",
-  "increment": "MVP-0A-A2-part1",
+  "method_version": "0.3.0-alpha.1",
+  "increment": "MVP-0A-A2-part2",
   "design_baseline": "docs/design/conception/ (v0.68, read-only)",
   "last_reviewed": "2026-12-31",
   "provider_neutral": true,
@@ -65,7 +65,7 @@
     }
   },
   "skills": {
-    "version": "0.2.0-alpha.2",
+    "version": "0.3.0-alpha.1",
     "standard": "agentskills.io (portable subset per ADR-004)",
     "items": [
       {
@@ -80,6 +80,19 @@
         "assets": [
           "framework/skills/frame-mandate/assets/discovery-output-skeleton.md"
         ]
+      },
+      {
+        "name": "compare-options",
+        "skill_ids": ["SKL-05", "SKL-07", "SKL-08"],
+        "path": "framework/skills/compare-options/SKILL.md",
+        "references": [
+          "framework/skills/compare-options/references/catalog-routing-and-aws-governance.md",
+          "framework/skills/compare-options/references/option-design-and-comparison-guide.md",
+          "framework/skills/compare-options/references/g08-neutrality-and-evidence-checklist.md"
+        ],
+        "assets": [
+          "framework/skills/compare-options/assets/comparison-dossier-skeleton.md"
+        ]
       }
     ]
   },
@@ -92,7 +105,7 @@
     }
   ],
   "pending_increments": {
-    "remaining_mvp0a_skills": "compare-options, challenge-and-recommend, handover-and-resume (A2-02 suite)",
+    "remaining_mvp0a_skills": "challenge-and-recommend, handover-and-resume (A2-02 suite)",
     "synthetic_workspaces_and_essai_0": "Prevu en MVP-0A (A3-01, A3-02)",
     "schemas": "Prevu en MVP-0B (B1-02)",
     "deterministic_kernel": "Prevu en MVP-0B (B1-03..B3-02)",

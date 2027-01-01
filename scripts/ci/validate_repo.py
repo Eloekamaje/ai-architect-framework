@@ -1314,54 +1314,75 @@ def validate_semantic_consistency_r09_to_r13(
             else:
                 stats["r11_capability_dimensions_verified"] += len(required_capability_dimensions)
 
-    # REV-R12 / REV-R12.1: Single fail-closed isolated runner + honest demo guide
-    demo_guide = repo_root / "evals/human-protocols/frame-mandate-demo-guide.md"
-    eval_runner = repo_root / "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+    # REV-R12 / REV-R12.1: Shared fail-closed isolated runner + all demo guides
+    shared_runner = repo_root / "evals/human-protocols/run-isolated-skill-eval.sh"
+    compat_runner = repo_root / "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
 
-    if not eval_runner.is_file():
+    if not shared_runner.is_file():
         errors.append(
-            "[EVAL_ISOLATION_VIOLATION] Missing single testable isolated evaluation runner: "
-            "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+            "[EVAL_ISOLATION_VIOLATION] Missing shared fail-closed isolated evaluation runner: "
+            "evals/human-protocols/run-isolated-skill-eval.sh"
         )
     else:
-        runner_text = eval_runner.read_text(encoding="utf-8")
-        if "set -euo pipefail" not in runner_text or "mktemp -d" not in runner_text or "chmod -R a-w" not in runner_text:
+        shared_text = shared_runner.read_text(encoding="utf-8")
+        if "set -euo pipefail" not in shared_text or "mktemp -d" not in shared_text or "chmod -R a-w" not in shared_text:
             errors.append(
-                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/run-isolated-frame-mandate-eval.sh "
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/run-isolated-skill-eval.sh "
                 "must enforce fail-closed strict mode (`set -euo pipefail`), `mktemp -d`, and `chmod -R a-w`"
             )
         else:
             stats["r12_isolation_checks_passed"] += 1
 
-        if re.search(r"^\s*claude\b[^\n]*--add-dir\b", runner_text, flags=re.MULTILINE):
+        if re.search(r"^\s*claude\b[^\n]*--add-dir\b", shared_text, flags=re.MULTILINE):
             errors.append(
-                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/run-isolated-frame-mandate-eval.sh "
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/run-isolated-skill-eval.sh "
                 "must never invoke `claude --add-dir`"
             )
         else:
             stats["r12_isolation_checks_passed"] += 1
 
-    if demo_guide.is_file():
+    if not compat_runner.is_file():
+        errors.append(
+            "[EVAL_ISOLATION_VIOLATION] Missing backward-compatible frame-mandate runner wrapper: "
+            "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+        )
+    else:
+        compat_text = compat_runner.read_text(encoding="utf-8")
+        if "set -euo pipefail" not in compat_text or "run-isolated-skill-eval.sh" not in compat_text:
+            errors.append(
+                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/run-isolated-frame-mandate-eval.sh "
+                "must enforce `set -euo pipefail` and delegate to run-isolated-skill-eval.sh"
+            )
+        else:
+            stats["r12_isolation_checks_passed"] += 1
+
+    protocols_dir = repo_root / "evals/human-protocols"
+    demo_guides = sorted(protocols_dir.glob("*-demo-guide.md")) if protocols_dir.is_dir() else []
+    for demo_guide in demo_guides:
+        demo_rel = demo_guide.relative_to(repo_root)
         demo_text = demo_guide.read_text(encoding="utf-8")
         if re.search(r"^\s*claude\b[^\n]*--add-dir\b", demo_text, flags=re.MULTILINE):
             errors.append(
-                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
+                f"[EVAL_ISOLATION_VIOLATION] {demo_rel} "
                 "must not invoke `claude --add-dir` (exposes repository evals/ and docs/)"
             )
         else:
             stats["r12_isolation_checks_passed"] += 1
 
-        if "run-isolated-frame-mandate-eval.sh" not in demo_text:
+        if (
+            "run-isolated-skill-eval.sh" not in demo_text
+            and "run-isolated-frame-mandate-eval.sh" not in demo_text
+        ):
             errors.append(
-                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
-                "must delegate preparation and launch to run-isolated-frame-mandate-eval.sh"
+                f"[EVAL_ISOLATION_VIOLATION] {demo_rel} "
+                "must delegate preparation and launch to the shared isolated runner"
             )
         else:
             stats["r12_isolation_checks_passed"] += 1
 
         if "--add-dir" not in demo_text or "lecture seule" not in demo_text.lower():
             errors.append(
-                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
+                f"[EVAL_ISOLATION_VIOLATION] {demo_rel} "
                 "must explicitly warn that Claude Code `--add-dir` is not a read-only security boundary"
             )
         else:
@@ -1369,7 +1390,7 @@ def validate_semantic_consistency_r09_to_r13(
 
         if re.search(r"(?:seul(?:e)?\s+`?mandate/?`?\s+est\s+inscriptible|seule\s+zone\s+inscriptible)", demo_text, re.IGNORECASE):
             errors.append(
-                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
+                f"[EVAL_ISOLATION_VIOLATION] {demo_rel} "
                 "must not claim that `chmod` alone guarantees `mandate/` is the only writable location (REV-R12.1)"
             )
         else:
@@ -1377,11 +1398,44 @@ def validate_semantic_consistency_r09_to_r13(
 
         if re.search(r'\beval\s+"\$\(', demo_text):
             errors.append(
-                "[EVAL_ISOLATION_VIOLATION] evals/human-protocols/frame-mandate-demo-guide.md "
+                f"[EVAL_ISOLATION_VIOLATION] {demo_rel} "
                 "must not use unsafe `eval \"$(...)\"` command substitution (swallows prepare failures)"
             )
         else:
             stats["r12_isolation_checks_passed"] += 1
+
+    # Structural neutrality contract check on canonical G08 template (AC05)
+    g08_csv = repo_root / "framework/templates/G08_comparison.csv"
+    if g08_csv.is_file():
+        with g08_csv.open(encoding="utf-8", newline="") as fh:
+            reader = csv.reader(fh)
+            headers = next(reader, [])
+        expected_whitelist = [
+            "campaign_id",
+            "variant_id",
+            "architecture_options_ref",
+            "standard_cases_total",
+            "standard_cases_passed",
+            "exception_cases_total",
+            "exception_cases_passed",
+            "critical_errors_count",
+            "total_cost_amount",
+            "currency",
+            "measurement_date",
+            "evidence_ref",
+        ]
+        if headers[:12] != expected_whitelist:
+            errors.append(
+                "[G08_WHITELIST_CONTRACT_VIOLATION] framework/templates/G08_comparison.csv "
+                "first 12 columns must match the canonical REX primary whitelist"
+            )
+        forbidden_cols = {"avis", "verdict", "recommendation", "recommandation", "rank"}
+        found_forbidden = [h for h in headers if h.strip().lower() in forbidden_cols]
+        if found_forbidden:
+            errors.append(
+                "[G08_NEUTRALITY_VIOLATION] framework/templates/G08_comparison.csv "
+                f"contains forbidden verdict/recommendation column(s): {found_forbidden}"
+            )
 
     # REV-R13: Adaptive questioning (0 to 3 unresolved decision-changing questions + direct synthesis)
     mandatory_three_re = re.compile(
