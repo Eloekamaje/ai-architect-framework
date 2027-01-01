@@ -1,85 +1,124 @@
-# Exemple de conversation de cadrage en français (`frame-mandate`)
+# Exemple de conversation de cadrage guidé et conseil en français (`frame-mandate`)
 
 > **AVERTISSEMENT IMPORTANT — ILLUSTRATION SIMULÉE (NON ISSUE D'UNE EXÉCUTION RÉELLE)**
-> Cette conversation est un **exemple pédagogique simulé**, rédigé manuellement sur le scénario synthétique **`FM-S01`** (Gestion de patrimoine), afin d'illustrer le comportement cible de `framework/skills/frame-mandate/SKILL.md`.
-> Elle **ne constitue pas** le journal d'une exécution réelle sur Claude Code ou sur un modèle de langage, et **ne doit jamais être exposée** dans le contexte d'évaluation d'un agent (`REV-R12`).
+> Ce document est une **illustration pédagogique simulée**, rédigée manuellement sur le cas bancaire synthétique **`FM-S09`** (Confluence & SharePoint, Entra ID/OIDC, Kafka interne, APIs métier, données confidentielles, risque de conseil financier inexact, piste Amazon Bedrock envisagée), afin d'illustrer **`REV-R14.1` (Questionnement guidé)** et **`REV-R14.2` (Posture conseil)** ainsi que le comparatif **Avant / Après**.
+> Elle **ne constitue pas** le journal d'une exécution réelle sur Claude Code ou sur un modèle de langage, et **ne doit jamais être exposée** dans le contexte d'évaluation d'un agent (`REV-R12`, `REV-R12.1`).
 
 ---
 
-## Contexte de la séance illustrée
-- **Scénario :** `FM-S01` — Assistant en gestion de patrimoine (100 % synthétique).
-- **Profil actif simulé :** `synthetic-agentic` (`network_mode: inference_only`, aucune donnée réelle).
-- **Catalogues consultés à la demande :** `enterprise-principles.yaml`, `architecture-patterns/index.yaml`, `deterministic-and-integration.yaml`, `predictive-and-retrieval.yaml`, `risks-and-mitigations/index.yaml`, `authorities/decision-rights.yaml`, et — uniquement parce que le demandeur cite Amazon Bedrock — `providers/aws/manifest.json` (réserve `F10`) et `providers/aws/references/methodological-video-guidance.yaml`.
+## 1. Comparatif synthétique Avant / Après (`REV-R14.1`, `REV-R14.2`)
+
+| Dimension d'expérience | Avant (`0.2.0-alpha.2`) | Après (`0.2.1-alpha.1` · `REV-R14.1` & `REV-R14.2`) |
+|---|---|---|
+| **Forme des questions** | Questions ouvertes larges et parfois composites (plusieurs sous-questions dans un bloc). | 1 à 3 questions max (**1 seule** si complexe), **une seule intention décisionnelle**, options contextualisées dynamiques (`A.`..`G.`), notation courte acceptée (`C et D`), `Inconnu`, `Reporter` et `Autre réponse`. |
+| **Effort cognitif utilisateur** | L'interlocuteur doit formuler seul des options de gouvernance et d'architecture. | L'architecte prépare activement la réflexion : **constat → hypothèses → options → proposition privilégiée contestable → compromis → validation guidée (`REV-R14.2`)**. |
+| **Prévention des biais** | Implicite dans les consignes générales. | Séparation explicite **`factual` (`recommended_answer: null`, zéro ancrage)** vs **`advisory` (proposition justifiée + alternatives + contestation)**. |
+| **Gestion contradictions & délégation** | Règle générale de suspension. | Clarification ciblée obligatoire sur choix incompatibles, refus honnête de délégation sans connecteur autorisé (`MVP-0A`), révision immédiate sur correction tardive. |
 
 ---
 
-## Tour 1 · Demande initiale et recadrage constructif
+## 2. Dialogue réaliste simulé en français (`FM-S09` — Cas bancaire synthétique)
 
-**Commanditaire (synthétique — Responsable du service aux conseillers) :**
-> Bonjour. Nous voulons déployer rapidement un agent IA RAG sur Amazon Bedrock pour aider nos conseillers en gestion de patrimoine à retrouver plus vite les procédures et leurs exceptions. Pouvez-vous cadrer le projet ?
+- **Profil actif simulé :** `synthetic-agentic` (`network_mode: inference_only`, aucune donnée réelle, zéro connecteur SI).
+- **Politiques & catalogues chargés à la demande :** `framework/policies/adaptive-interaction-policy.md`, `enterprise-principles.yaml`, `architecture-patterns/index.yaml`, `deterministic-and-integration.yaml`, `risks-and-mitigations/index.yaml`, `authorities/decision-rights.yaml`, et — uniquement parce que le demandeur évoque Amazon Bedrock — `providers/aws/manifest.json` (réserve `F10`).
+
+---
+
+### Tour 1 · Constat, posture conseil (`REV-R14.2`) et 2 questions guidées (`REV-R14.1`)
+
+*(Note UX : l'architecte s'exprime en **langage métier clair** face à la directrice, sans exposer les codes internes du framework dans la conversation ; la traçabilité complète des identifiants est consignée dans le livrable `G01_framing.md`.)*
+
+**Commanditaire (synthétique — Directrice des opérations conseils) :**
+> Bonjour. Nos conseillers perdent beaucoup de temps entre Confluence et SharePoint où certaines procédures sont dépassées, ce qui complique l'intégration des nouveaux conseillers et crée un risque de mauvais conseil financier. Nous avons Microsoft Entra ID/OIDC, un Kafka interne et des APIs métier existantes. Les documents sont confidentiels. Une équipe propose Amazon Bedrock pour améliorer la productivité et la qualité. Pouvez-vous nous aider à cadrer ce mandat ?
 
 **Architecte (`frame-mandate`) :**
-> Bonjour. Je note votre objectif opérationnel : aider les conseillers en gestion de patrimoine à retrouver plus rapidement la bonne procédure et l'exception applicable.
+> Bonjour. Merci pour ce contexte très clair. Avant de conclure sur Amazon Bedrock ou sur une approche IA, voici une première **synthèse de ce qui est déjà établi** (sans vous le redemander) :
+> - **Problème & objectifs déclarés :** recherche pénible entre Confluence et SharePoint, procédures obsolètes, risque de conseil financier inexact, objectifs de productivité, qualité et intégration des nouveaux conseillers.
+> - **Patrimoine mentionné (à confirmer en disponibilité, autorisation et preuves) :** Confluence, SharePoint, Entra ID/OIDC (standard d'identité obligatoire), Kafka interne (approuvé en politique d'entreprise, disponibilité projet à confirmer), APIs métier existantes, et piste Amazon Bedrock (statut non qualifié : la documentation publique d'un fournisseur ne vaut ni autorisation de compte, ni résidence confirmée, ni conformité).
 >
-> Avant de retenir une technologie précise (RAG, agent ou Amazon Bedrock), je vous propose de cadrer d'abord le problème métier, la ligne de base existante et les critères d'arrêt : cela nous permettra de vérifier si une amélioration déterministe suffit ou si une option IA apporte un gain mesurable justifiant son coût et ses risques. *(Note : comme vous mentionnez AWS/Bedrock, nous gardons la piste ouverte avec la réserve `F10` — les références publiques AWS ne valent ni qualification de compte, ni disponibilité régionale confirmée, ni conformité.)*
+> #### Proposition préliminaire de cadrage (hypothèse de travail contestable, non approuvée)
+> - **Constat :** la documentation est dispersée entre Confluence et SharePoint avec des problèmes d'actualisation ; introduire directement un modèle génératif sur des sources contradictoires risquerait de produire des réponses fluides mais fondées sur une procédure périmée.
+> - **Hypothèses de travail :** périmètre initial en **lecture/consultation seule** (aucune écriture automatique) ; conservation des deux dépôts à court terme.
+> - **Options envisageables :** (1) ligne de base sans IA : **recherche fédérée filtrée** + désignation des sources officielles par domaine + **vérification directe des droits courants** ; (2) **recherche hybride sans génération** ; (3) **assistant génératif avec citations et abstention** (local/hybride ou Bedrock) uniquement après assainissement des sources et validation sécurité/résidence.
+> - **Proposition privilégiée :** explorer en priorité une **recherche fédérée combinée à une désignation des sources faisant autorité par domaine documentaire** comme référence obligatoire avant toute option IA.
+> - **Avantages, limites et risques :** réutilise le patrimoine existant, traite la cause racine des contradictions, limite le risque de conseil financier erroné ; peut rester insuffisant si les nouveaux conseillers ne connaissent pas le vocabulaire interne (d'où la piste recherche hybride en comparaison ultérieure).
 >
-> **Ce que je comprends déjà (y compris depuis le profil actif `synthetic-agentic`) :**
-> - **Domaine :** consultation de procédures et d'exceptions en gestion de patrimoine (exercice synthétique).
-> - **Statuts de politique déjà connus du profil :** Entra ID/OIDC (`mandatory`), registre d'habilitations faisant foi (`mandatory`), solutions déterministes sans IA (`preferred`), Bedrock (`unknown`). Je ne vous redemanderai pas ces politiques, mais nous devrons vérifier leur **existence, disponibilité et autorisation effectives pour ce mandat (`REV-R11`)**.
-> - **Inconnues majeures :** cause réelle du délai, volume et erreur critique, droits documentaires, frontière lecture/écriture.
+> **Q1 — Cette orientation de cadrage correspond-elle à votre organisation ?**  
+> *Pourquoi :* détermine si nous ancrons le cadrage sur une recherche fédérée multi-sources ou sur une consolidation préalable.  
+> *Conséquence :* oriente directement la ligne de base sans IA et les dépendances d'intégration.  
+> *Choix unique (notation courte ou réponse libre) :*
+> - `A.` Cette proposition correspond à notre organisation.
+> - `B.` Elle est partiellement adaptée (précisez ce qui diffère).
+> - `C.` Une centralisation documentaire est déjà prévue.
+> - `D.` Nous devons d'abord consulter les propriétaires documentaires.
+> - `E.` Proposez d'autres alternatives.
 >
-> Pour démarrer sans vous imposer un long questionnaire, **trois questions prioritaires** :
-> 1. **Pouvez-vous me raconter le dernier dossier difficile** vécu par un conseiller : à quelle étape précise a-t-il perdu du temps (accès au portail, recherche de la bonne version, jargon, ou rédaction) ?
->    - *Pourquoi cela compte :* si le blocage vient d'un document obsolète ou d'un défaut d'indexation/vocabulaire, un RAG génératif ne corrigera pas la cause racine.
-> 2. **Quelle erreur unique vous imposerait d'arrêter immédiatement l'essai**, même si le gain moyen de temps était excellent ?
->    - *Pourquoi cela compte :* cela fixe le critère éliminatoire qui départagera les variantes dès le cadrage (notamment entre cas courants et exceptions critiques).
-> 3. **L'outil resterait-il strictement en consultation** (la saisie et la décision restant humaines), ou envisagez-vous une écriture dans un système métier ?
->    - *Pourquoi cela compte :* toute écriture dans un système métier relève d'un profil de risque et d'une autorisation distincts (`L04` / `L21`) qu'il faut isoler immédiatement.
+> **Q2 (question factuelle — aucune réponse recommandée) — Quelle est la source faisant autorité lorsque Confluence et SharePoint présentent des informations contradictoires ?**  
+> *Pourquoi :* fixe la règle de résolution des incohérences documentaires avant toute indexation ou restitution.  
+> *Conséquence :* sans règle d'autorité claire, aucune architecture (déterministe ou IA) ne peut garantir la bonne version.  
+> *Sélection multiple (ex. « C et D ») :*
+> - `A.` SharePoint constitue la source officielle.
+> - `B.` Confluence constitue la source officielle.
+> - `C.` Chaque domaine possède sa propre source officielle.
+> - `D.` Un responsable métier arbitre les contradictions.
+> - `E.` Aucun mécanisme formel n'existe.
+> - `F.` Information inconnue, à investiguer.
+> - `G.` Reporter / Autre réponse libre.
 
 ---
 
-## Tour 2 · Réponses partielles, qualification 6D du patrimoine (`REV-R11`) et autorités (`5L`)
+### Tour 2 · Réponse courte (`C et D`), question factuelle neutre sur la classification et refus honnête de délégation
 
 **Commanditaire (synthétique) :**
-> Sur le dernier dossier, le conseiller a cherché pendant 12 minutes une exception fiscale sur un compte enregistré : notre moteur de recherche interne existe déjà mais ne reconnaît pas nos abréviations métier et remonte parfois des circulaires de l'an dernier. L'erreur inacceptable, ce serait d'omettre une exception obligatoire ou de montrer une procédure à un conseiller qui n'y a plus droit. Et oui, uniquement en consultation : aucune écriture dans le CRM. Pour les volumes exacts, je n'ai pas le relevé du trimestre sous la main.
+> Pour Q1 : B — on aime l'idée, mais Confluence devrait être migré vers SharePoint d'ici 12 mois, donc on ne veut pas sur-investir dans un connecteur Confluence lourd. Pour Q2 : C et D. Par contre, pouvez-vous vérifier directement dans notre SharePoint la classification exacte et les groupes Entra ID ?
 
 **Architecte (`frame-mandate`) :**
-> Merci, c'est très éclairant. Voici la **synthèse intermédiaire** mise à jour :
-> - **Cause racine pressentie (à confirmer par mesure) :** défaut de vocabulaire/abréviations et présence de versions périmées dans un **moteur de recherche interne déjà existant** — ce qui place naturellement une **ligne de base sans IA (`P05` — *Recherche lexicale avec filtres* + glossaire + hygiène de versions, combiné à `P03` — *Lecture directe de la source métier* pour le droit courant)** avant toute synthèse générative.
-> - **Périmètre confirmé :** lecture/consultation uniquement (saisie humaine conservée ; aucune écriture CRM).
-> - **Erreurs critiques éliminatoires :** (a) omission d'une exception obligatoire, (b) restitution d'une procédure à un conseiller dont le droit a été retiré (`RSK-R02`).
-> - **Inconnue conservée explicitement (`REV-R02`) :** volumes trimestriels exacts et temps moyen mesuré (non inventés ; à obtenir avant le comparatif).
+> Parfait, j'ai bien pris en compte vos réponses (consignées comme déclarations à appuyer par des vérifications documentées) :
+> - **Ajustement de la proposition (`Q1 = B`) :** nous bornons la fédération Confluence comme **transitoire (horizon 12 mois, faible couplage, réversibilité prioritaire)** pour ne pas créer de dette avant la migration vers SharePoint.
+> - **Gouvernance des contradictions (`Q2 = C et D`) :** autorité par domaine documentaire + arbitrage par un responsable métier en cas de conflit.
+> - **Sur votre demande de vérification directe dans SharePoint / Entra ID :** dans cet environnement d'exercice synthétique, je ne dispose **d'aucun connecteur autorisé vers vos systèmes internes**. Je ne peux donc pas inspecter SharePoint ni Entra ID ; j'inscris cette vérification comme action à confier au propriétaire des données/habilitations et à l'équipe sécurité.
 >
-> **Trois dernières questions ciblées** pour finaliser le projet de fiche `G01` :
-> 1. **Sur la qualification effective des capacités (`REV-R11`) :** au-delà du statut `mandatory` d'Entra ID et du registre d'habilitations dans la politique, **quel registre précis fait autorité** sur les droits documentaires de ce périmètre, est-il disponible et autorisé pour ce mandat, et quel est le délai toléré après retrait d'un droit ? *(De même, une projection événementielle `P04` existe-t-elle déjà ou reste-t-elle `unknown` ?)*
->    - *Pourquoi cela compte :* l'authentification Entra ID ne vaut pas autorisation documentaire (`RSK-R01`), et un index ou cache en retard sur une révocation crée directement votre erreur critique (`RSK-R02` / `RSK-R03`).
-> 2. **Quelle est la classification maximale** de ces procédures (et de leurs dérivés : index, extraits, journaux) ?
->    - *Pourquoi cela compte :* les index, prompts et journaux héritent au minimum de cette classe (`EAP-07`), ce qui conditionne tout hébergement local, hybride ou cloud.
-> 3. **Qui détient les décisions clés (`5L`) :** êtes-vous le commanditaire (`L01`), et qui porte la propriété des procédures/habilitations (`L02`/`L04`) ainsi que la validation sécurité (`L15`) ?
->    - *Pourquoi cela compte :* aucun passage à une expérimentation ou un comparatif n'est recevable sans décideur nommé.
+> **Q3 (question factuelle — aucune réponse recommandée) — Dans cet exercice de cadrage, quelle est la classe de sensibilité maximale applicable aux procédures et à tous leurs dérivés (extraits, index, requêtes, journaux) ?**  
+> *Pourquoi :* tous les artefacts dérivés héritent au minimum de cette classe de sensibilité.  
+> *Conséquence :* conditionne l'admissibilité de tout hébergement hybride ou cloud (dont Bedrock).  
+> *Choix unique (aucune option présélectionnée) :*
+> - `A.` `S0` — Synthétique public (exercice uniquement).
+> - `B.` `S1` — Synthétique interne exercice.
+> - `C.` `S2` — Synthétique restreint exercice (simule confidentiel strict).
+> - `D.` Information inconnue, à faire qualifier formellement par le propriétaire des données et la sécurité.
+> - `E.` Reporter à plus tard / Autre classification interne.
 
 ---
 
-## Tour 3 · Clarification finale et production de `G01_framing.md` (`proposed`)
+### Tour 3 · Réponse factuelle, correction tardive gérée proprement et production de `G01_framing.md` (`proposed`)
 
 **Commanditaire (synthétique) :**
-> Les procédures sont classées « Exercice interne synthétique » pour notre pilote d'évaluation. L'authentification passe bien par Entra ID (OIDC), mais honnêtement je ne sais pas quel registre gère les droits documentaires fins ni si Kafka est branché sur le moteur de recherche. Je suis le commanditaire (`L01`) ; la Direction conformité gère les procédures (`L02`), mais la sécurité (`L15`) n'a pas encore été sollicitée.
+> Q3 : C (`S2` pour notre exercice synthétique). Petite rectification aussi : on préfère confirmer que le projet reste strictement en lecture seule, mais si plus tard quelqu'un demande de créer automatiquement des fiches clients, on veut que ce soit bloqué par défaut. Pour les volumes exacts et le registre d'habilitations fin, je n'ai pas l'information aujourd'hui — on reporte.
 
 **Architecte (`frame-mandate`) :**
-> Parfait — nous conservons explicitement comme **inconnues** le registre d'habilitations documentaires faisant foi (`confirmed_existence: unknown`, `mandate_availability: unknown`), l'existence éventuelle d'un flux Kafka (`unknown`), les volumes mesurés et l'avis sécurité (`L15`).
+> Bien noté :
+> - **Classification (`S2` synthétique, héritée par tous les dérivés)** et **exclusion formelle de toute écriture/création automatique de fiches clients** (qui relèverait d'un mandat distinct avec autorisation dédiée).
+> - **Inconnues et reports conservés explicitement :** volumes exacts, registre d'habilitations documentaires faisant foi, disponibilité réelle de Kafka et qualification sécurité/résidence pour toute piste cloud ou Bedrock.
 >
-> Je viens de rédiger le projet **`G01_framing.md`** au statut **`proposed`** (`human_validation_status: pending`) — en résumé :
-> - **Décision sollicitée (`L01` / `L22`) :** valider ce cadrage pour lancer un relevé de ligne de base et un comparatif chiffré (`compare-options`), en commençant par **A (`P03` + `P05` : lecture directe des droits courants + recherche lexicale filtrée avec glossaire et nettoyage de versions sur l'existant)** avant de tester toute option `P09` (*Recherche hybride sans génération*) ou `P12` (*RAG avec citations et abstention*). **Aucune recommandation d'agent, de RAG ni de Bedrock n'est formulée à ce stade.**
-> - **Preuves (modèle 5D) :**
->   - `EV-001` (récit d'entretien commanditaire) : `availability=present`, `completeness=partial` (`covered_scope="qualification du besoin et exclusions"`, `uncovered_scope="volumes, temps moyen mesuré, registre d'habilitations"`), `temporal_validity=unknown`, `authorization=authorized`, `provenance=synthetic_exercise`.
->   - `EV-002` (relevé de volumes & temps actuels) : `availability=absent`, `completeness=unknown`, `temporal_validity=unknown`, `authorization=unverified`, `provenance=synthetic_exercise`.
-> - **Questions décisives encore ouvertes (`3` sur `0–3` max · `REV-R13`) :**
->   1. L'ajout d'un glossaire métier et le filtrage strict des versions actives sur le moteur existant (`P05` + `P03`) atteignent-ils déjà le seuil sur les exceptions sans IA ?
->   2. Quel système fait autorité sur la révocation des droits documentaires et sous quel délai maximal ?
->   3. Si une cible cloud/AWS est envisagée au-delà de l'exercice synthétique, la classification réelle et la sécurité (`L15`) autorisent-elles cette destination (réserve `F10`) ?
+> Je prépare le projet de cadrage **`G01_framing.md`** (en attente de votre validation) reprenant la qualification complète du patrimoine (Confluence, SharePoint, Entra ID, Kafka, APIs métier et piste Bedrock), la ligne de base sans IA (recherche fédérée transitoire + vérification directe des droits), la distinction entre vos déclarations et les preuves restant à recueillir, et les **2 questions décisives encore ouvertes** (registre d'habilitations et qualification résidence/sécurité).
 >
-> **Confirmation humaine requise (`L01` / `L22`) :** pouvez-vous relire ce projet `G01_framing.md` et me confirmer explicitement si le bénéfice attendu, les deux erreurs critiques éliminatoires, la ligne de base sans IA, les exclusions (zéro écriture CRM) et les inconnues recensées reflètent fidèlement votre mandat, ou si des ajustements sont nécessaires avant toute suite ?
+> **Confirmation attendue :** confirmez-vous que ce projet de cadrage reflète fidèlement le bénéfice attendu, l'erreur critique (conseil financier inexact ou divulgation), la ligne de base sans IA, l'exclusion de toute écriture et les inconnues restantes ?
+> - `A.` Approuver pour passer à la comparaison d'options (préciser votre rôle et la date).
+> - `B.` Conserver l'existant sans IA.
+> - `C.` Ajuster certains points avant validation.
+> - `D.` Suspendre le cadrage.
 
 ---
 
-> **Rappel final :** Ce dialogue est une **illustration simulée pédagogique** destinée à matérialiser le contrat comportemental de `frame-mandate`. Les résultats d'évaluation réels doivent être produits dans un répertoire isolé et consignés séparément selon [`frame-mandate-demo-guide.md`](../../human-protocols/frame-mandate-demo-guide.md) et [`frame-mandate-evaluation-rubric.md`](../../human-protocols/frame-mandate-evaluation-rubric.md).
+### Synthèse de traçabilité technique (portée dans le livrable `G01_framing.md`, non imposée dans le dialogue métier)
+
+| Élément du dialogue | Traçabilité canonique consignée dans `G01_framing.md` |
+|---|---|
+| Ligne de base sans IA et alternatives | `P05` (*Recherche lexicale avec filtres*) fédérée transitoire + `P03` (*Lecture directe de la source métier*), comparées ensuite à `P09` (*Recherche hybride sans génération*) et `P12` (*RAG avec citations et abstention*) — `EAP-01`, `EAP-02`, `EAP-04`, `EAP-06`. |
+| Risques & héritage de classification | `RSK-DC01`, `RSK-GE01`, `RSK-DA02`, `RSK-R02`, héritage dérivés `EAP-07`, réserve `F10` sur AWS/Bedrock. |
+| Gouvernance & autorités `5L` | `L01` / `L22` (validation cadrage `status: proposed` → `approved_for_comparison`), `L02` / `L04` (propriétaires documentaires et habilitations), `L10` / `L15` (résidence et sécurité), `L21` (exclusion de toute écriture/autonomie). |
+| Preuves 5D & interaction | Déclarations utilisateur qualifiées en 5D (`ADR-002`, zéro invention `REV-R02`), qualification 6D (`REV-R11`), refus honnête de délégation (`allow_delegation: false`, `enterprise_system_connectivity: forbidden`), questions factuelles neutres (`recommended_answer: null`, `REV-R14.1`/`REV-R14.2`). |
+
+---
+
+> **Rappel final :** Ce dialogue est une **illustration simulée pédagogique**. Les résultats d'évaluation réels doivent être produits en bac à sable isolé (`run-isolated-frame-mandate-eval.sh`) et consignés séparément dans [`frame-mandate-evaluation-rubric.md`](../../human-protocols/frame-mandate-evaluation-rubric.md).

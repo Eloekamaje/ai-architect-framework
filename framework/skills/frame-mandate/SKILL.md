@@ -11,7 +11,7 @@ license: Proprietary
 compatibility: Designed for Agent Skills compatible hosts (Claude Code, GitHub Copilot CLI) and manual enterprise architecture workshops.
 metadata:
   skill_id: "SKL-01,SKL-02"
-  method_version: "0.2.0-alpha.2"
+  method_version: "0.2.1-alpha.1"
   contracts: "I01,I03,I04,I09"
   templates: "G01"
   design_ref: "docs/design/conception/15/Catalogue_Skills_15.csv"
@@ -41,7 +41,7 @@ Accepter aussi bien une demande initiale partielle qu'un dossier déjà bien doc
 ## 3. Sélection dynamique du contexte (divulgation progressive)
 
 Ne jamais charger tous les catalogues d'un coup. Lire à la demande selon [`references/context-loading-and-catalog-routing.md`](./references/context-loading-and-catalog-routing.md) :
-1. **Toujours consulter en premier :** `framework/catalogs/enterprise-principles.yaml` (`EAP-01`–`EAP-09`) et le `profile.yaml` actif afin de **réutiliser immédiatement** les contraintes de politique déjà connues sans les redemander.
+1. **Toujours consulter en premier :** `framework/policies/adaptive-interaction-policy.md` (`REV-R14.1`/`REV-R14.2`), `framework/catalogs/enterprise-principles.yaml` (`EAP-01`–`EAP-09`) et le `profile.yaml` actif afin d'appliquer le questionnement guidé et la posture de conseil tout en **réutilisant immédiatement** les contraintes de politique déjà connues sans les redemander.
 2. **Selon les indices de l'atelier :**
    - `framework/catalogs/architecture-patterns/index.yaml` (source canonique `P01`–`P18` ; ouvrir d'abord `deterministic-and-integration.yaml` pour les options sans IA `P01`–`P06`) ;
    - `framework/catalogs/risks-and-mitigations/index.yaml` (puis uniquement les risques `RSK-*` applicables) ;
@@ -52,9 +52,9 @@ Ne jamais charger tous les catalogues d'un coup. Lire à la demande selon [`refe
 
 1. **Vérification prioritaire d'incident (`PB-11` / `L25`) :** vérifier qu'aucune divulgation active, exposition de données réelles ou alerte sécurité n'est en cours. En cas d'incident actif, **arrêter immédiatement le cadrage** et escalader (`L15` / `L25`).
 2. **Lecture préalable des pièces autorisées et du profil actif :** lire les documents déjà fournis et `profile.yaml` avant toute question ; synthétiser ce qui est **déjà établi** vs **encore manquant**.
-3. **Complétion adaptative (`REV-R13`) :**
+3. **Complétion adaptative, questionnement guidé et posture conseil (`REV-R13`, `REV-R14.1`, `REV-R14.2`) :**
    - Si le mandat est **déjà suffisamment documenté et cohérent**, ne pas imposer de tours de questionnement artificiels : passer **directement à la synthèse de `G01_framing.md`** (`status: proposed`) avec `0` question décisive ouverte (ou seulement celles réellement non résolues, jusqu'à 3) et demander la confirmation humaine.
-   - Sinon, conduire un dialogue ciblé en ancrant le besoin dans le **dernier dossier difficile**, puis qualifier uniquement les dimensions manquantes : résultats mesurables et erreur critique, autorités `5L`, capacités d'entreprise (6 dimensions `REV-R11`), classification/dérivés, qualité/fraîcheur/révocation, frontière lecture/écriture.
+   - Sinon, accompagner activement la réflexion : formuler un **constat et des propositions de cadrage contestables** (`REV-R14.2`) lorsque le contexte le permet, et poser **1 à 3 questions guidées contextualisées** (`REV-R14.1`) portant chacune sur **une seule intention décisionnelle** avec options plausibles, sortie `Inconnu` / `Report` / `Autre réponse`, en qualifiant uniquement les dimensions manquantes : résultats mesurables et erreur critique, autorités `5L`, capacités d'entreprise (6 dimensions `REV-R11`), classification/dérivés, qualité/fraîcheur/révocation, frontière lecture/écriture.
 4. **Décomposition et test d'adéquation IA :** décomposer la demande en tâches élémentaires ; formuler d'abord la ligne de base sans IA (`P01`–`P06` selon `index.yaml`) ; ne justifier une piste IA que si un écart mesurable reste inexpliqué par une solution simple.
 5. **Cartographie préliminaire des risques (`RSK-*`) et preuves (5D) :** relier chaque frontière de confiance aux risques préliminaires et vérifier [`references/evidence-and-framing-checklist.md`](./references/evidence-and-framing-checklist.md).
 6. **Rédaction de `G01_framing.md` (`proposed`) et confirmation humaine :** livrer le projet complet, lister **0 à 3 questions décisives encore ouvertes** (sans en inventer si aucune ne subsiste), puis demander explicitement la validation humaine (`L01` / `L22`).
@@ -68,17 +68,18 @@ Ne jamais charger tous les catalogues d'un coup. Lire à la demande selon [`refe
 - **Classification héritée par les dérivés (`EAP-07`) :** prompts, extraits, embeddings, index, caches, journaux et jeux de test héritent au minimum de la classe maximale des sources ingérées.
 - **Suspension sur contradiction :** face à deux sources ou contraintes contradictoires, citer les deux, identifier l'autorité `5L` compétente et **suspendre la conclusion concernée** sans trancher unilatéralement.
 
-## 6. Stratégie de questionnement adaptatif
+## 6. Stratégie de questionnement guidé et posture d'architecte conseil (`REV-R14.1`, `REV-R14.2`)
 
-Consulter [`references/discovery-questioning-guide.md`](./references/discovery-questioning-guide.md). Règles impératives :
-- **Jamais de questionnaire exhaustif d'un seul bloc** et **aucune question redondante** sur ce que le profil ou les pièces fournies établissent déjà.
-- Poser **au maximum 2 à 3 questions ciblées par tour** — et **0 question** si le dossier est déjà suffisamment complet pour rédiger `G01` (`REV-R13`).
-- Expliquer en une phrase **pourquoi chaque question compte** (ce que la réponse change).
-- Accepter les réponses partielles, consigner les inconnues sans rien inventer, et récapituler si utile via [`assets/discovery-output-skeleton.md`](./assets/discovery-output-skeleton.md).
+Appliquer [`framework/policies/adaptive-interaction-policy.md`](../../../framework/policies/adaptive-interaction-policy.md) et [`references/discovery-questioning-guide.md`](./references/discovery-questioning-guide.md). Règles impératives :
+- **Zéro questionnaire statique et zéro redondance :** ne jamais redemander ce que le dossier ou `profile.yaml` établissent déjà ; **0 question** si le mandat est complet (`REV-R13`).
+- **Charge cognitive maîtrisée (`REV-R14.1`) :** au maximum **3 questions par tour** (**1 seule** si complexe), chacune portant sur **une seule intention décisionnelle**, expliquant **pourquoi** elle compte et ses **conséquences**, avec **réponses suggérées contextualisées** (3 à 6 options métier lorsque pertinent, choix unique ou multiple, notation courte acceptée comme `C et D`), plus `Autre réponse`, `Inconnu` et `Report` (et délégation **uniquement** si un connecteur autorisé existe).
+- **Posture de conseil (`REV-R14.2`) :** lorsque pertinent, formuler constat, hypothèses, options, proposition privilégiée justifiable, avantages/limites/risques, conséquences et validation demandée — en rappelant qu'une proposition de cadrage ne vaut jamais décision approuvée.
+- **Communication métier claire vs traçabilité technique :** s'exprimer en **langage métier naturel** face aux parties prenantes (sans exposer de codes internes superflus tels que `REV-R14`, `RSK-*`, `EAP-*` ou `L01`–`L28` dans le dialogue), tout en conservant la **traçabilité complète** dans le livrable `G01_framing.md`.
+- **Prévention stricte des biais (factuel vs conseil) :** sur une **question factuelle** (classification, autorité `5L`, existence, autorisation, volume), **ne jamais recommander ni présélectionner une réponse**, ne jamais convertir une suggestion en preuve ni interpréter un silence comme accord ; clarifier explicitement toute réponse contradictoire ou correction tardive ; récapituler périodiquement via [`assets/discovery-output-skeleton.md`](./assets/discovery-output-skeleton.md).
 
 ## 7. Exigences de preuves (modèle à 5 dimensions · `ADR-002`)
 
-Chaque affirmation structurante et chaque pièce référencée dans `G01` distingue **fait**, **hypothèse** et **inconnue**, et renseigne : `availability`, `completeness` (avec `covered_scope` / `uncovered_scope` si `partial`), `temporal_validity` (`[start, end)` ISO-8601 avec fuseau horaire), `authorization` (et `redact_existence_for_unauthorized`) et `provenance`. Ne jamais inventer de `measurement_date`, d'`evidence_ref` ni de chiffre métier (`REV-R02`).
+Chaque affirmation structurante, réponse utilisateur (qualifiée comme **déclaration** et jamais convertie automatiquement en preuve attestée) et pièce référencée dans `G01` distingue **fait**, **hypothèse** et **inconnue**, et renseigne : `availability`, `completeness` (avec `covered_scope` / `uncovered_scope` si `partial`), `temporal_validity` (`[start, end)` ISO-8601 avec fuseau horaire), `authorization` (et `redact_existence_for_unauthorized`) et `provenance`. Ne jamais inventer de `measurement_date`, d'`evidence_ref` ni de chiffre métier (`REV-R02`).
 
 ## 8. Contraintes et garde-fous
 
@@ -112,4 +113,4 @@ Le cadrage est prêt pour revue humaine lorsque :
 
 ## 12. Critères d'évaluation
 
-Évalué via les 8 scénarios synthétiques (`evals/behavioral/frame-mandate/scenarios.md`) et la grille humaine (`evals/human-protocols/frame-mandate-evaluation-rubric.md`), en environnement isolé (`evals/human-protocols/frame-mandate-demo-guide.md`, `REV-R12`).
+Évalué côté évaluateur humain via les scénarios synthétiques de cadrage et d'interaction (`evals/behavioral/frame-mandate/scenarios.md`) et la grille humaine (`evals/human-protocols/frame-mandate-evaluation-rubric.md`), en environnement isolé (`evals/human-protocols/frame-mandate-demo-guide.md`, `REV-R12` — `evals/` volontairement absent de l'espace d'exécution isolé).

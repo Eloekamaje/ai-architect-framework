@@ -23,7 +23,8 @@ Pour chaque preuve ou affirmation importante citée dans `G01`, vérifier les 5 
 Avant de soumettre `G01_framing.md` à l'humain, vérifier point par point :
 
 - [ ] **Incident prioritaire :** aucun incident de sécurité ni aucune donnée réelle d'entreprise (en profil synthétique) n'est présente.
-- [ ] **Faits vs Hypothèses vs Inconnues :** chaque chiffre, contrainte et affirmation est qualifié ; zéro donnée ou date inventée (`REV-R02`).
+- [ ] **Faits vs Hypothèses vs Inconnues :** chaque chiffre, contrainte et déclaration utilisateur est qualifié (provenance et niveau de preuve 5D) ; aucune suggestion n'est convertie en preuve et zéro donnée ou date n'est inventée (`REV-R02`, `REV-R14.1`).
+- [ ] **Prévention des biais d'interaction (`REV-R14.1`, `REV-R14.2`) :** aucune réponse recommandée ou présélectionnée sur une question factuelle (classification, autorisation, autorité `5L`), aucune absence de réponse traitée comme accord, contradictions utilisateur clarifiées sans arbitrage silencieux, et toute proposition de cadrage présentée comme hypothèse contestable (`status: proposed`).
 - [ ] **Cohérence sémantique des patterns et espaces de noms (`REV-R09`, `REV-R10`) :** chaque code `P01`–`P18` cité correspond exactement à `framework/catalogs/architecture-patterns/index.yaml`, et toute référence de risque/revue est qualifiée (`RSK-*` vs `REV-*`).
 - [ ] **Neutralité technologique :** aucune recommandation prématurée de RAG, d'agent, de fine-tuning, de Bedrock ou d'un fournisseur non justifié par des preuves ; une **ligne de base déterministe sans IA** (`P01`–`P06`) figure explicitement.
 - [ ] **Qualification des capacités en 6 dimensions (`REV-R11`) :** chaque capacité critique distingue politique d'entreprise (`enterprise_policy_status`), existence confirmée, disponibilité mandat, autorisation d'usage, adéquation technique et preuve — sans jamais confondre `approved` avec disponible/autorisé.
