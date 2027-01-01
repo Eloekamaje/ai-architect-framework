@@ -323,6 +323,7 @@ verify_workspace() {
 
   # Verify all mandatory resources are present and readable regular files/directories.
   local mandatory_files=(
+    "${eval_dir_real}/context/framework/policies/adaptive-interaction-policy.md"
     "${eval_dir_real}/context/framework/catalogs/enterprise-principles.yaml"
     "${eval_dir_real}/context/framework/catalogs/architecture-patterns/index.yaml"
     "${eval_dir_real}/context/framework/catalogs/risks-and-mitigations/index.yaml"
@@ -451,7 +452,11 @@ prepare_workspace() {
       "framework/skills/frame-mandate"
   fi
 
-  # 2. Copy neutral catalogs, canonical templates, and selected synthetic profile only.
+  # 2. Copy shared policies, neutral catalogs, canonical templates, and selected synthetic profile only.
+  copy_whitelisted_dir \
+    "${repo_root_real}/framework/policies" \
+    "${eval_dir}/context/framework/policies" \
+    "framework/policies"
   copy_whitelisted_dir \
     "${repo_root_real}/framework/catalogs" \
     "${eval_dir}/context/framework/catalogs" \

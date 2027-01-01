@@ -8,6 +8,7 @@ Ce guide indique quels artefacts de Mission 002A charger **à la demande** duran
 
 | Phase de l'atelier | Fichier à charger | Quand le charger | Ce qu'on en extrait |
 |---|---|---|---|
+| **1. Initialisation** | `framework/policies/adaptive-interaction-policy.md` | **Toujours** dès le tour 1 | Politique transverse de questionnement guidé (`REV-R14.1`), posture conseil (`REV-R14.2`), contrat portable (15 attributs), séparation strictement neutre factuel vs conseil et dégradation progressive multi-hôtes. |
 | **1. Initialisation** | `framework/catalogs/enterprise-principles.yaml` | **Toujours** dès le tour 1 | Les 9 principes `EAP-01`–`EAP-09` (existant d'abord, déterministe avant IA, local/hybride/cloud, Kafka, Entra ID/OIDC, APIs, classification des dérivés, standards EA, gouvernance modèles). |
 | **1. Initialisation** | `profiles/examples/<active-profile>/profile.yaml` | **Toujours** si un profil est fourni | Statuts de politique (`enterprise_policy_status` : `mandatory`/`approved`/`preferred`/`unknown`/`forbidden`), `network_mode`, contraintes de données synthétiques — à réutiliser sans les redemander tout en qualifiant les 5 autres dimensions (`REV-R11`). |
 | **2. Gouvernance & droits** | `framework/catalogs/authorities/decision-rights.yaml` | Dès qu'on identifie les décideurs ou un blocage | Actes `L01`–`L28` (`L01` cadrage, `L02`/`L04` données/habilitations, `L10` destination/plateforme, `L15` sécurité/conformité, `L21` autonomie, `L22` architecture, `L25` incident). |

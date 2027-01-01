@@ -50,6 +50,8 @@ def _create_synthetic_repo(root: pathlib.Path) -> None:
         "framework/skills/frame-mandate/references/context-loading-and-catalog-routing.md": "# routing\n",
         "framework/skills/frame-mandate/references/evidence-and-framing-checklist.md": "# checklist\n",
         "framework/skills/frame-mandate/assets/discovery-output-skeleton.md": "# skeleton\n",
+        "framework/policies/README.md": "# policies\n",
+        "framework/policies/adaptive-interaction-policy.md": "# adaptive interaction policy\n",
         "framework/catalogs/enterprise-principles.yaml": "catalog_id: synthetic\n",
         "framework/catalogs/architecture-patterns/index.yaml": "catalog_id: synthetic\n",
         "framework/catalogs/risks-and-mitigations/index.yaml": "catalog_id: synthetic\n",
@@ -160,6 +162,7 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
 
         # Mandatory whitelisted resources exist; forbidden paths and optional AWS pack absent.
         self.assertTrue((eval_dir / ".claude/skills/frame-mandate/SKILL.md").is_file())
+        self.assertTrue((eval_dir / "context/framework/policies/adaptive-interaction-policy.md").is_file())
         self.assertTrue((eval_dir / "context/framework/templates/G01_framing.md").is_file())
         self.assertTrue((eval_dir / "context/profiles/examples/synthetic-agentic/profile.yaml").is_file())
         self.assertFalse((eval_dir / "evals").exists())
@@ -167,8 +170,9 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
         self.assertFalse((eval_dir / ".git").exists())
         self.assertFalse((eval_dir / "context/providers/aws").exists())
 
-        # Read-only permissions applied to copied context and skills.
+        # Read-only permissions applied to copied context, policies, and skills.
         for ro_file in (
+            eval_dir / "context/framework/policies/adaptive-interaction-policy.md",
             eval_dir / "context/framework/templates/G01_framing.md",
             eval_dir / ".claude/skills/frame-mandate/SKILL.md",
         ):
@@ -315,6 +319,29 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
         )
         self.assertNotEqual(proc.returncode, 0)
         self.assertFalse(self.launch_log.exists(), "Claude must NOT launch when mandatory profile is missing")
+        self.assertEqual(list(self.tmp_base.iterdir()), [])
+
+    def test_fails_closed_on_missing_mandatory_shared_interaction_policy(self) -> None:
+        (self.synthetic_repo / "framework/policies/adaptive-interaction-policy.md").unlink()
+        proc = self._run_runner(
+            [
+                "run",
+                "--mode",
+                "agentic",
+                "--repo-root",
+                str(self.synthetic_repo),
+                "--tmp-base",
+                str(self.tmp_base),
+                "--claude-cmd",
+                str(self.fake_claude),
+            ]
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("adaptive-interaction-policy.md", proc.stderr)
+        self.assertFalse(
+            self.launch_log.exists(),
+            "Claude must NOT launch when mandatory shared interaction policy is missing",
+        )
         self.assertEqual(list(self.tmp_base.iterdir()), [])
 
     def test_rejects_forbidden_evals_directory_and_blocks_launch(self) -> None:

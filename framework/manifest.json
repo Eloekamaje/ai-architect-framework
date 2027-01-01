@@ -1,8 +1,8 @@
 {
   "manifest_version": "1.0",
   "framework_id": "ai-architect-framework",
-  "method_version": "0.2.0-alpha.2",
-  "increment": "MVP-0A-A2-part1",
+  "method_version": "0.2.1-alpha.1",
+  "increment": "MVP-0A-A2-part1.1",
   "design_baseline": "docs/design/conception/ (v0.68, read-only)",
   "last_reviewed": "2026-12-31",
   "provider_neutral": true,
@@ -53,6 +53,13 @@
       "path": "framework/catalogs/knowledge-governance.yaml"
     }
   },
+  "policies": {
+    "version": "1.0.0",
+    "readme": "framework/policies/README.md",
+    "items": {
+      "adaptive_interaction": "framework/policies/adaptive-interaction-policy.md"
+    }
+  },
   "templates": {
     "version": "1.1.0",
     "source_design": ["7E", "13", "ADR-002", "06-agent-and-skill-implementation-strategy"],
@@ -65,7 +72,7 @@
     }
   },
   "skills": {
-    "version": "0.2.0-alpha.2",
+    "version": "0.2.1-alpha.1",
     "standard": "agentskills.io (portable subset per ADR-004)",
     "items": [
       {

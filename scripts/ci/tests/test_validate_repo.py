@@ -544,6 +544,58 @@ class TestSemanticConsistencyR09ToR13(unittest.TestCase):
         errors = self._run()
         self.assertTrue(any("[MISSING_ADAPTIVE_QUESTIONING_R13]" in e for e in errors), errors)
 
+    # --- REV-R14.1 / REV-R14.2: Shared adaptive interaction contract ---
+
+    def test_rejects_broken_policy_manifest_reference(self) -> None:
+        p = self.tmp_root / "framework/manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["policies"]["items"]["adaptive_interaction"] = "framework/policies/missing-policy.md"
+        p.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        errors = self._run()
+        self.assertTrue(any("[MANIFEST_BROKEN_REF]" in e and "policies" in e for e in errors), errors)
+
+    def test_rejects_missing_interaction_contract_attribute(self) -> None:
+        p = self.tmp_root / "framework/policies/adaptive-interaction-policy.md"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("`allow_delegation`", "`delegation_disabled`"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_INTERACTION_CONTRACT_ATTR_R14]" in e and "allow_delegation" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_missing_interaction_answer_type(self) -> None:
+        p = self.tmp_root / "framework/policies/adaptive-interaction-policy.md"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace("`proposal_validation`", "`custom_approval`"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(
+            any("[MISSING_INTERACTION_ANSWER_TYPE_R14]" in e and "proposal_validation" in e for e in errors),
+            errors,
+        )
+
+    def test_rejects_unqualified_r_identifier_in_shared_policy(self) -> None:
+        p = self.tmp_root / "framework/policies/adaptive-interaction-policy.md"
+        p.write_text(
+            p.read_text(encoding="utf-8") + "\n- Référence ambiguë non qualifiée (R02).\n",
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[AMBIGUOUS_IDENTIFIER_UNQUALIFIED]" in e and "R02" in e for e in errors), errors)
+
+    def test_rejects_runner_missing_policies_projection(self) -> None:
+        runner = self.tmp_root / "evals/human-protocols/run-isolated-frame-mandate-eval.sh"
+        runner.write_text(
+            runner.read_text(encoding="utf-8").replace("adaptive-interaction-policy.md", "other.md"),
+            encoding="utf-8",
+        )
+        errors = self._run()
+        self.assertTrue(any("[EVAL_ISOLATION_POLICY_MISSING_R14]" in e for e in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()
