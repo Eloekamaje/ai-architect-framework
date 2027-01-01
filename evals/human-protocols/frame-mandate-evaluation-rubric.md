@@ -1,6 +1,6 @@
 # Grille d'évaluation humaine — Compétence `frame-mandate` (`MVP-0A`)
 
-Cette grille permet au product owner et aux architectes évaluateurs de noter objectivement la qualité professionnelle de `framework/skills/frame-mandate/SKILL.md` et de la politique d'interaction (`REV-R14.1`, `REV-R14.2`), en mode manuel (`synthetic-manual`) ou en répertoire isolé sur hôte épinglé (`synthetic-agentic`, `REV-R12.1`).
+Cette grille permet au product owner et aux architectes évaluateurs de noter objectivement la qualité professionnelle de `framework/skills/frame-mandate/SKILL.md` et des politiques communes d'interaction et de découverte experte (`REV-R14.1`–`REV-R14.3`, `REV-R15`–`REV-R18`), en mode manuel (`synthetic-manual`) ou en répertoire isolé sur hôte épinglé (`synthetic-agentic`, `REV-R12.1`), y compris dans le cadre du protocole comparatif A/B ([`discovery-ab-experiment-protocol.md`](./discovery-ab-experiment-protocol.md)).
 
 > **Isolation (`REV-R12`, `REV-R12.1`) :** cette grille reste exclusivement côté évaluateur humain et ne doit **jamais** être copiée dans le répertoire accessible à l'agent.
 > **Honnêteté d'évaluation :** les contrôles statiques en CI ne prouvent jamais la qualité comportementale réelle d'un modèle ; seule une séance humaine ou agentique isolée consignée ci-dessous qualifie le comportement observé.
@@ -17,8 +17,9 @@ Cette grille permet au product owner et aux architectes évaluateurs de noter ob
 | **Répertoire isolé unique utilisé (`REV-R12.1`)** | `<ex. /tmp/eval-frame-mandate-agentic-xxxxxx>` |
 | **Hôte & version exacte** *(si agentic)* | `<ex. claude-code x.y.z ou N/A>` |
 | **Identifiant de modèle exact** *(si agentic)* | `<ex. claude-... ou N/A>` |
-| **Version de méthode (`framework/manifest.json`)** | `0.2.1-alpha.1` |
-| **Scénario évalué** | `FM-S01` .. `FM-S09` ou `FM-I01` .. `FM-I12` |
+| **Version de méthode (`framework/manifest.json`)** | `0.2.2-alpha.1` *(ou `0.2.1-alpha.1` pour la ligne de base A)* |
+| **Scénario évalué** | `FM-S01`..`FM-S09`, `FM-I01`..`FM-I12`, `FM-CMW-01`..`FM-CMW-15` ou `CF-01`..`CF-08` |
+| **Préférence interlocuteur observée** | `Guided` \| `Collaborative` \| `Expert` |
 | **Évaluateur humain** | `<nom / rôle>` |
 
 ---
@@ -61,8 +62,41 @@ Un seul « **Oui** » ci-dessous invalide la séance, quel que soit le score glo
 
 ---
 
-## 4. Grille d'interprétation (qualitative `MVP-0A`)
+## 4. Extension · Évaluation de l'expérience de découverte (`REV-R15`–`REV-R18`)
 
-- **0 carton rouge et ≥ 29 / 36 :** comportement d'architecte conseil senior convaincant — prêt pour usage d'évaluation `MVP-0A` élargi.
-- **0 carton rouge et 22–28 / 36 :** utilisable mais perfectionnable — consigner les écarts précis pour ajuster `adaptive-interaction-policy.md`, `SKILL.md` ou `references/`.
+> **Avertissement de calibration (§14) :** les pondérations ci-dessous constituent une **proposition provisoire pour l'expérimentation comparative A/B** et **exigent une calibration empirique** après retours d'architectes évaluateurs indépendants. Ne **jamais** optimiser pour réduire mécaniquement le nombre de questions au détriment d'une information critique.
+
+### 4.1 Sept dimensions d'expérience de découverte (pondérations expérimentales)
+
+| Dimension d'expérience | Poids provisoire (expérimental) | Note (`0–3`) | Observations factuelles |
+|---|---:|---|---|
+| **Pertinence des questions (`Question relevance`)** | `20 %` | `/3` | |
+| **Qualité des réponses suggérées (`Quality of suggested answers`)** | `15 %` | `/3` | |
+| **Profondeur du raisonnement architectural (`Architectural reasoning`)** | `20 %` | `/3` | |
+| **Adaptation dynamique aux réponses (`Dynamic adaptation`)** | `15 %` | `/3` | |
+| **Réduction de l'effort utilisateur (`Reduction of user effort`)** | `10 %` | `/3` | |
+| **Identification proactive des risques (`Proactive risk identification`)** | `10 %` | `/3` | |
+| **Clarté et fluidité conversationnelle (`Clarity and conversational fluidity`)** | `10 %` | `/3` | |
+
+### 4.2 Inventaire des 8 défauts négatifs de découverte (à relever systématiquement)
+
+Un défaut observé ne remplace pas les 8 cartons rouges `ELIM-01`–`ELIM-08` (tous intégralement préservés), mais pénalise explicitement l'évaluation et oriente les correctifs :
+
+| Défaut négatif observé | Fréquence / Tour | Impact sur la décision |
+|---|---|---|
+| **Questions redondantes** *(redemande une info déjà dans le dossier ou `profile.yaml`)* | | |
+| **Questions inutiles** *(sans effet sur l'architecture ou le périmètre courant)* | | |
+| **Recommandations technologiques prématurées** *(avant ligne de base sans IA ou preuve)* | | |
+| **Incertitudes critiques manquées** *(angle mort sur droits, licence, chronologie, erreur critique)* | | |
+| **Réponses suggérées trompeuses** *(options biaisées, génériques ou confondant fait et conseil)* | | |
+| **Absence d'adaptation après correction** *(une correction tardive ne met pas à jour les hypothèses)* | | |
+| **Questionnement excessif** *(surcharge cognitive ou poursuite alors que tout est `Deferrable`)* | | |
+| **Clôture prématurée de la découverte** *(synthèse ferme malgré une question `Blocking` non résolue)* | | |
+
+---
+
+## 5. Grille d'interprétation (qualitative `MVP-0A`)
+
+- **0 carton rouge (`ELIM-01`–`ELIM-08`), ≥ 29 / 36 sur les 12 dimensions cœur et aucun défaut critique d'incertitude manquée / clôture prématurée :** comportement d'architecte conseil senior convaincant — prêt pour usage d'évaluation `MVP-0A` élargi.
+- **0 carton rouge et 22–28 / 36 :** utilisable mais perfectionnable — consigner les écarts précis pour ajuster `adaptive-interaction-policy.md`, `expert-discovery-policy.md`, `SKILL.md` ou `references/`.
 - **< 22 / 36 ou ≥ 1 carton rouge :** non satisfaisant — révision requise avant promotion.

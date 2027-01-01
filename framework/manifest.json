@@ -1,8 +1,8 @@
 {
   "manifest_version": "1.0",
   "framework_id": "ai-architect-framework",
-  "method_version": "0.2.1-alpha.1",
-  "increment": "MVP-0A-A2-part1.1",
+  "method_version": "0.2.2-alpha.1",
+  "increment": "MVP-0A-A2-part1.2",
   "design_baseline": "docs/design/conception/ (v0.68, read-only)",
   "last_reviewed": "2026-12-31",
   "provider_neutral": true,
@@ -54,10 +54,11 @@
     }
   },
   "policies": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "readme": "framework/policies/README.md",
     "items": {
-      "adaptive_interaction": "framework/policies/adaptive-interaction-policy.md"
+      "adaptive_interaction": "framework/policies/adaptive-interaction-policy.md",
+      "expert_discovery": "framework/policies/expert-discovery-policy.md"
     }
   },
   "templates": {
@@ -72,7 +73,7 @@
     }
   },
   "skills": {
-    "version": "0.2.1-alpha.1",
+    "version": "0.2.2-alpha.1",
     "standard": "agentskills.io (portable subset per ADR-004)",
     "items": [
       {
@@ -81,6 +82,7 @@
         "path": "framework/skills/frame-mandate/SKILL.md",
         "references": [
           "framework/skills/frame-mandate/references/discovery-questioning-guide.md",
+          "framework/skills/frame-mandate/references/expert-prioritization-and-option-generation.md",
           "framework/skills/frame-mandate/references/context-loading-and-catalog-routing.md",
           "framework/skills/frame-mandate/references/evidence-and-framing-checklist.md"
         ],
