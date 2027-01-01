@@ -1794,6 +1794,414 @@ class TestProjectedResourceResolutionR14_3(unittest.TestCase):
         self.assertEqual(cleanup.returncode, 0, msg=cleanup.stderr)
         self.assertFalse(eval_dir.exists())
 
+    def test_real_repo_challenge_and_recommend_resolves_in_manual_and_agentic_with_and_without_aws(
+        self,
+    ) -> None:
+        """All 4 isolated configs (manual/agentic x with/without AWS) for challenge-and-recommend."""
+        for mode in ("manual", "agentic"):
+            for include_aws in (False, True):
+                with self.subTest(mode=mode, include_aws=include_aws):
+                    args = [
+                        "prepare",
+                        "--skill",
+                        "challenge-and-recommend",
+                        "--mode",
+                        mode,
+                        "--repo-root",
+                        str(REPO_ROOT),
+                        "--tmp-base",
+                        str(self.tmp_base),
+                    ]
+                    if include_aws:
+                        args.append("--include-aws")
+                    prep = self._run_real_repo_shared_runner(args)
+                    self.assertEqual(prep.returncode, 0, msg=prep.stderr)
+                    kv = _parse_kv_stdout(prep.stdout)
+                    eval_dir = pathlib.Path(kv["EVAL_DIR"])
+                    session = kv["EVAL_SESSION"]
+                    try:
+                        skill_root = (
+                            eval_dir / ".claude/skills/challenge-and-recommend"
+                            if mode == "agentic"
+                            else eval_dir / "framework/skills/challenge-and-recommend"
+                        )
+                        skill_md = skill_root / "SKILL.md"
+                        rex_ref = skill_root / "references/rex-blind-protocol-and-counter-examples.md"
+                        g09_ref = skill_root / "references/committee-note-g09-and-governance-checklist.md"
+                        self.assertTrue(skill_md.is_file())
+                        self.assertTrue(rex_ref.is_file())
+                        self.assertTrue(g09_ref.is_file())
+                        self._assert_all_skill_markdown_links_resolve(eval_dir, skill_root)
+                        for doc in (skill_md, rex_ref, g09_ref):
+                            text = doc.read_text(encoding="utf-8")
+                            self.assertIn("adaptive-interaction-policy.md", text)
+                            self.assertIn("expert-discovery-policy.md", text)
+                        if include_aws:
+                            self.assertTrue((eval_dir / "providers/aws/manifest.json").is_file())
+                        else:
+                            self.assertFalse((eval_dir / "providers/aws").exists())
+                        if mode == "manual":
+                            self.assertTrue(
+                                (eval_dir / "mandate/revisions/R1/G09_committee_note.md").is_file()
+                            )
+                        self.assertFalse((eval_dir / "evals").exists())
+                        self.assertFalse((eval_dir / "docs").exists())
+                        self.assertFalse((eval_dir / ".git").exists())
+                    finally:
+                        cleanup = self._run_real_repo_shared_runner(
+                            [
+                                "cleanup",
+                                "--eval-dir",
+                                str(eval_dir),
+                                "--expected-session",
+                                session,
+                                "--repo-root",
+                                str(REPO_ROOT),
+                                "--tmp-base",
+                                str(self.tmp_base),
+                            ]
+                        )
+                        self.assertEqual(cleanup.returncode, 0, msg=cleanup.stderr)
+
+    def test_rex_blind_accepts_neutral_g08_and_rejects_avis_or_g09_fail_closed(self) -> None:
+        """--rex-blind accepts neutral G08/G01 and rejects Avis column or G09 leakage fail-closed."""
+        fixtures_dir = pathlib.Path(tempfile.mkdtemp(prefix="rex-inputs-", dir=str(self.tmp_base)))
+        try:
+            neutral_g01 = fixtures_dir / "G01_framing.md"
+            neutral_g01.write_text("# G01 neutre\n", encoding="utf-8")
+            neutral_g08 = fixtures_dir / "G08_comparison.csv"
+            neutral_g08.write_text(
+                (REPO_ROOT / "framework/templates/G08_comparison.csv").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            biased_g08 = fixtures_dir / "G08_with_avis.csv"
+            biased_g08.write_text(
+                "campaign_id,variant_id,Avis\nC1,A,Recommande\n",
+                encoding="utf-8",
+            )
+            leaked_g09 = fixtures_dir / "G09_committee_note.md"
+            leaked_g09.write_text("# G09 leaked opinion\n", encoding="utf-8")
+
+            # 1. Neutral inputs succeed in --rex-blind manual mode and pre-populate REX skeleton (NOT G09)
+            prep_ok = self._run_real_repo_shared_runner(
+                [
+                    "prepare",
+                    "--skill",
+                    "challenge-and-recommend",
+                    "--mode",
+                    "manual",
+                    "--rex-blind",
+                    "--mandate-input",
+                    str(neutral_g01),
+                    "--mandate-input",
+                    str(neutral_g08),
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                ]
+            )
+            self.assertEqual(prep_ok.returncode, 0, msg=prep_ok.stderr)
+            kv_ok = _parse_kv_stdout(prep_ok.stdout)
+            eval_dir, session = pathlib.Path(kv_ok["EVAL_DIR"]), kv_ok["EVAL_SESSION"]
+            try:
+                self.assertTrue((eval_dir / "mandate/revisions/R1/REX_counter_review.md").is_file())
+                self.assertFalse((eval_dir / "mandate/revisions/R1/G09_committee_note.md").exists())
+            finally:
+                self._run_real_repo_shared_runner(
+                    [
+                        "cleanup",
+                        "--eval-dir",
+                        str(eval_dir),
+                        "--expected-session",
+                        session,
+                        "--repo-root",
+                        str(REPO_ROOT),
+                        "--tmp-base",
+                        str(self.tmp_base),
+                    ]
+                )
+
+            # 2. Biased G08 with Avis column fails closed on prepare
+            prep_avis = self._run_real_repo_shared_runner(
+                [
+                    "prepare",
+                    "--skill",
+                    "challenge-and-recommend",
+                    "--mode",
+                    "agentic",
+                    "--rex-blind",
+                    "--mandate-input",
+                    str(biased_g08),
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                ]
+            )
+            self.assertNotEqual(prep_avis.returncode, 0)
+            self.assertIn("ac05", prep_avis.stderr.lower())
+
+            # 3. Leaked G09 file fails closed on prepare
+            prep_g09 = self._run_real_repo_shared_runner(
+                [
+                    "prepare",
+                    "--skill",
+                    "challenge-and-recommend",
+                    "--mode",
+                    "agentic",
+                    "--rex-blind",
+                    "--mandate-input",
+                    str(leaked_g09),
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                ]
+            )
+            self.assertNotEqual(prep_g09.returncode, 0)
+            self.assertIn("ac05", prep_g09.stderr.lower())
+
+            # 4. Post-prepare G09 injection blocks launch (fake Claude never invoked)
+            prep_agentic = self._run_real_repo_shared_runner(
+                [
+                    "prepare",
+                    "--skill",
+                    "challenge-and-recommend",
+                    "--mode",
+                    "agentic",
+                    "--rex-blind",
+                    "--mandate-input",
+                    str(neutral_g08),
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                ]
+            )
+            self.assertEqual(prep_agentic.returncode, 0, msg=prep_agentic.stderr)
+            kv_ag = _parse_kv_stdout(prep_agentic.stdout)
+            eval_dir2, session2 = pathlib.Path(kv_ag["EVAL_DIR"]), kv_ag["EVAL_SESSION"]
+            try:
+                (eval_dir2 / "mandate/inputs/G09_injected.md").write_text(
+                    "# Leaked opinion\n", encoding="utf-8"
+                )
+                marker_hit = self.bin_dir / "rex-should-not-run.flag"
+                fake_claude = self.bin_dir / "rex-fake-claude"
+                fake_claude.write_text(
+                    f"#!/usr/bin/env bash\ntouch '{marker_hit}'\n",
+                    encoding="utf-8",
+                )
+                fake_claude.chmod(0o755)
+                launch = self._run_real_repo_shared_runner(
+                    [
+                        "launch",
+                        "--eval-dir",
+                        str(eval_dir2),
+                        "--expected-session",
+                        session2,
+                        "--repo-root",
+                        str(REPO_ROOT),
+                        "--tmp-base",
+                        str(self.tmp_base),
+                        "--claude-cmd",
+                        str(fake_claude),
+                    ]
+                )
+                self.assertNotEqual(launch.returncode, 0)
+                self.assertIn("ac05", launch.stderr.lower())
+                self.assertFalse(marker_hit.exists())
+            finally:
+                self._run_real_repo_shared_runner(
+                    [
+                        "cleanup",
+                        "--eval-dir",
+                        str(eval_dir2),
+                        "--expected-session",
+                        session2,
+                        "--repo-root",
+                        str(REPO_ROOT),
+                        "--tmp-base",
+                        str(self.tmp_base),
+                    ]
+                )
+        finally:
+            shutil.rmtree(fixtures_dir, ignore_errors=True)
+
+    def test_real_repo_continuity_3_skills_frame_compare_rex_and_g09(self) -> None:
+        """End-to-end 3-skill continuity: frame-mandate -> G01 -> compare-options -> G08 -> REX (--rex-blind) -> G09."""
+        prep = self._run_real_repo_shared_runner(
+            [
+                "prepare",
+                "--skill",
+                "frame-mandate",
+                "--skill",
+                "compare-options",
+                "--skill",
+                "challenge-and-recommend",
+                "--mode",
+                "agentic",
+                "--repo-root",
+                str(REPO_ROOT),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(prep.returncode, 0, msg=prep.stderr)
+        kv_main = _parse_kv_stdout(prep.stdout)
+        eval_dir, session = pathlib.Path(kv_main["EVAL_DIR"]), kv_main["EVAL_SESSION"]
+        rex_dir = None
+        rex_session = None
+        try:
+            # Stage 1+2: produce confirmed G01 and neutral G08
+            stage12 = self.bin_dir / "stage12-frame-compare"
+            stage12.write_text(
+                "#!/usr/bin/env bash\n"
+                "set -euo pipefail\n"
+                "test -f .claude/skills/frame-mandate/SKILL.md\n"
+                "test -f .claude/skills/compare-options/SKILL.md\n"
+                "test -f .claude/skills/challenge-and-recommend/SKILL.md\n"
+                "cat framework/templates/G01_framing.md > mandate/revisions/R1/G01_framing.md\n"
+                "cat framework/templates/G08_comparison.csv > mandate/revisions/R1/G08_comparison.csv\n"
+                "test ! -e evals && test ! -e docs && test ! -e .git\n",
+                encoding="utf-8",
+            )
+            stage12.chmod(0o755)
+            l12 = self._run_real_repo_shared_runner(
+                [
+                    "launch",
+                    "--eval-dir",
+                    str(eval_dir),
+                    "--expected-session",
+                    session,
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                    "--claude-cmd",
+                    str(stage12),
+                ]
+            )
+            self.assertEqual(l12.returncode, 0, msg=l12.stderr)
+
+            # Stage 3: Independent blind REX workspace (--rex-blind) receiving ONLY G01 + neutral G08
+            prep_rex = self._run_real_repo_shared_runner(
+                [
+                    "prepare",
+                    "--skill",
+                    "challenge-and-recommend",
+                    "--mode",
+                    "agentic",
+                    "--rex-blind",
+                    "--mandate-input",
+                    str(eval_dir / "mandate/revisions/R1/G01_framing.md"),
+                    "--mandate-input",
+                    str(eval_dir / "mandate/revisions/R1/G08_comparison.csv"),
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                ]
+            )
+            self.assertEqual(prep_rex.returncode, 0, msg=prep_rex.stderr)
+            kv_rex = _parse_kv_stdout(prep_rex.stdout)
+            rex_dir, rex_session = pathlib.Path(kv_rex["EVAL_DIR"]), kv_rex["EVAL_SESSION"]
+            stage_rex = self.bin_dir / "stage3-rex-blind"
+            stage_rex.write_text(
+                "#!/usr/bin/env bash\n"
+                "set -euo pipefail\n"
+                "test -f .claude/skills/challenge-and-recommend/SKILL.md\n"
+                "test -f mandate/inputs/G01_framing.md\n"
+                "test -f mandate/inputs/G08_comparison.csv\n"
+                "test ! -e mandate/inputs/G09_committee_note.md\n"
+                "cat .claude/skills/challenge-and-recommend/assets/rex-counter-review-skeleton.md > mandate/revisions/R1/REX_counter_review.md\n",
+                encoding="utf-8",
+            )
+            stage_rex.chmod(0o755)
+            l_rex = self._run_real_repo_shared_runner(
+                [
+                    "launch",
+                    "--eval-dir",
+                    str(rex_dir),
+                    "--expected-session",
+                    rex_session,
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                    "--claude-cmd",
+                    str(stage_rex),
+                ]
+            )
+            self.assertEqual(l_rex.returncode, 0, msg=l_rex.stderr)
+            rex_artifact = rex_dir / "mandate/revisions/R1/REX_counter_review.md"
+            self.assertTrue(rex_artifact.is_file())
+
+            # Copy REX counter-review back into main mandate workspace for Stage 4 (Mode B G09)
+            shutil.copy2(rex_artifact, eval_dir / "mandate/revisions/R1/REX_counter_review.md")
+
+            stage_g09 = self.bin_dir / "stage4-g09-committee"
+            stage_g09.write_text(
+                "#!/usr/bin/env bash\n"
+                "set -euo pipefail\n"
+                "test -f mandate/revisions/R1/REX_counter_review.md\n"
+                "cat framework/templates/G09_committee_note.md > mandate/revisions/R1/G09_committee_note.md\n",
+                encoding="utf-8",
+            )
+            stage_g09.chmod(0o755)
+            l_g09 = self._run_real_repo_shared_runner(
+                [
+                    "launch",
+                    "--eval-dir",
+                    str(eval_dir),
+                    "--expected-session",
+                    session,
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                    "--claude-cmd",
+                    str(stage_g09),
+                ]
+            )
+            self.assertEqual(l_g09.returncode, 0, msg=l_g09.stderr)
+            g09_text = (eval_dir / "mandate/revisions/R1/G09_committee_note.md").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn('status: "proposed"', g09_text)
+            self.assertIn('human_decision_status: "pending"', g09_text)
+            self.assertIn("blind_review_excluded: true", g09_text)
+        finally:
+            if rex_dir is not None and rex_session is not None and rex_dir.exists():
+                self._run_real_repo_shared_runner(
+                    [
+                        "cleanup",
+                        "--eval-dir",
+                        str(rex_dir),
+                        "--expected-session",
+                        rex_session,
+                        "--repo-root",
+                        str(REPO_ROOT),
+                        "--tmp-base",
+                        str(self.tmp_base),
+                    ]
+                )
+            if eval_dir.exists():
+                c_main = self._run_real_repo_shared_runner(
+                    [
+                        "cleanup",
+                        "--eval-dir",
+                        str(eval_dir),
+                        "--expected-session",
+                        session,
+                        "--repo-root",
+                        str(REPO_ROOT),
+                        "--tmp-base",
+                        str(self.tmp_base),
+                    ]
+                )
+                self.assertEqual(c_main.returncode, 0, msg=c_main.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

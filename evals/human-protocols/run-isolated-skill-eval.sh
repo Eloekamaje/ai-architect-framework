@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Single testable source of truth for isolated MVP-0A skill evaluation (REV-R12 / REV-R12.1).
 #
-# Supports single-skill evaluation (`--skill frame-mandate`, `--skill compare-options`)
-# and continuity evaluation (`--skill frame-mandate --skill compare-options`), using
+# Supports single-skill evaluation (`--skill frame-mandate`, `--skill compare-options`,
+# `--skill challenge-and-recommend`) and continuity evaluation (repeatable `--skill`), using
 # fail-closed preparation, verification, launch and safe cleanup of a unique temporary
-# workspace outside the main Git repository.
+# workspace outside the main Git repository (plus `--rex-blind` AC05 input guard).
 #
 # Security layer honesty (ADR-006):
 # - Layer C1: SKILL.md / prompts provide methodological guidance only (no technical boundary).
@@ -51,7 +51,7 @@ Subcommands:
   cleanup   Safely delete ONLY a verified temporary workspace created by this script.
 
 Options:
-  --skill <frame-mandate|compare-options>
+  --skill <frame-mandate|compare-options|challenge-and-recommend>
                                      Authorized MVP-0A skill to install (repeatable for continuity;
                                      default: frame-mandate).
   --mode <manual|agentic>            Evaluation mode (default: agentic).
@@ -60,6 +60,8 @@ Options:
   --repo-root <dir>                  Repository root directory (default: auto-detected).
   --tmp-base <dir>                   Parent temp directory outside repo root (default: /tmp).
   --include-aws                      Include optional providers/aws/ pack (only for AWS scenarios).
+  --rex-blind                        Fail-closed AC05 guard for blind REX inputs (rejects G09/G04/decisions
+                                     and CSVs with Avis/verdict/recommendation headers).
   --mandate-input <path>             Copy a synthetic input file/dir into mandate/inputs/ (repeatable).
   --eval-dir <dir>                   Target workspace for `launch` or `cleanup`.
   --expected-session <token>         Required non-empty session token for `launch` or `cleanup`.
@@ -101,11 +103,11 @@ generate_session_id() {
 validate_skill_name() {
   local skill="$1"
   case "$skill" in
-    frame-mandate|compare-options)
+    frame-mandate|compare-options|challenge-and-recommend)
       return 0
       ;;
     *)
-      die "Compétence non autorisée ou hors périmètre MVP-0A : '${skill}' (autorisées : frame-mandate, compare-options)."
+      die "Compétence non autorisée ou hors périmètre MVP-0A : '${skill}' (autorisées : frame-mandate, compare-options, challenge-and-recommend)."
       ;;
   esac
 }
@@ -158,10 +160,49 @@ is_valid_dir_basename() {
   local base_name="$1"
   local expected_mode="${2:-}"
   if [ -n "$expected_mode" ]; then
-    [[ "$base_name" =~ ^eval-(frame-mandate|compare-options|continuity)-${expected_mode}-.+ ]]
+    [[ "$base_name" =~ ^eval-(frame-mandate|compare-options|challenge-and-recommend|continuity)-${expected_mode}-.+ ]]
   else
-    [[ "$base_name" =~ ^eval-(frame-mandate|compare-options|continuity)-(manual|agentic)-.+ ]]
+    [[ "$base_name" =~ ^eval-(frame-mandate|compare-options|challenge-and-recommend|continuity)-(manual|agentic)-.+ ]]
   fi
+}
+
+assert_rex_blind_clean() {
+  local eval_dir_real="$1"
+  local scan_root="${eval_dir_real}/mandate"
+  [ -d "$scan_root" ] || return 0
+
+  local found=""
+  local base=""
+  local base_lc=""
+  while IFS= read -r found; do
+    [ -n "$found" ] || continue
+    base="$(basename -- "$found")"
+    base_lc="$(printf '%s' "$base" | tr '[:upper:]' '[:lower:]')"
+    case "$base_lc" in
+      g09*|g04*|decisions*|proposals)
+        die "Fuite AC05 détectée en mode --rex-blind (fichier ou répertoire exclu) : ${found}"
+        ;;
+    esac
+    if [ -f "$found" ] && [[ "$base_lc" == *.csv ]]; then
+      local header_line=""
+      header_line="$(head -n 1 -- "$found" | tr -d '\r' | tr '[:upper:]' '[:lower:]')"
+      local IFS_CSV_SAVED="$IFS"
+      IFS=',;'
+      local cols=()
+      read -r -a cols <<< "$header_line"
+      IFS="$IFS_CSV_SAVED"
+      local col=""
+      for col in "${cols[@]}"; do
+        col="${col//\"/}"
+        col="$(printf '%s' "$col" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+        case "$col" in
+          avis|verdict|recommendation|recommandation|rank|rang|status_summary|"cad par succès net admissible"|"cad par succes net admissible")
+            die "Fuite AC05 détectée en mode --rex-blind (colonne non neutre '${col}') dans ${found}"
+            ;;
+        esac
+      done
+    fi
+  done < <(find "$scan_root" -mindepth 1 -print)
 }
 
 assert_no_symlinks_in_tree() {
@@ -385,10 +426,17 @@ verify_workspace() {
   local marker_profile=""
   local marker_include_aws=""
   local marker_skills=""
+  local marker_rex_blind="false"
   marker_mode="$(read_marker_field "$marker_file" "MODE")" || die "Champ MODE absent ou dupliqué dans ${marker_file}."
   marker_profile="$(read_marker_field "$marker_file" "PROFILE")" || die "Champ PROFILE absent ou dupliqué dans ${marker_file}."
   marker_include_aws="$(read_marker_field "$marker_file" "INCLUDE_AWS")" || die "Champ INCLUDE_AWS absent ou dupliqué dans ${marker_file}."
   marker_skills="$(read_marker_field "$marker_file" "SKILLS")" || die "Champ SKILLS absent ou dupliqué dans ${marker_file}."
+  if grep -q '^REX_BLIND=' "$marker_file"; then
+    marker_rex_blind="$(read_marker_field "$marker_file" "REX_BLIND")" || die "Champ REX_BLIND invalide ou dupliqué dans ${marker_file}."
+  fi
+  if [ "$marker_rex_blind" != "true" ] && [ "$marker_rex_blind" != "false" ]; then
+    die "Valeur REX_BLIND invalide dans ${marker_file} : '${marker_rex_blind}'."
+  fi
   validate_mode_profile_pair "$marker_mode" "$marker_profile" "marqueur"
   if [ "$marker_mode" != "$mode" ] || [ "$marker_profile" != "$profile" ] || [ "$marker_include_aws" != "$include_aws" ] || [ "$marker_skills" != "$skills_csv" ]; then
     die "Incohérence entre les métadonnées du marqueur (${marker_mode}/${marker_profile}/${marker_include_aws}/${marker_skills}) et le contexte attendu (${mode}/${profile}/${include_aws}/${skills_csv})."
@@ -458,8 +506,25 @@ verify_workspace() {
       if [ "$mode" = "manual" ]; then
         mandatory_files+=("${eval_dir_real}/mandate/revisions/R1/G08_comparison.csv")
       fi
+    elif [ "$sk" = "challenge-and-recommend" ]; then
+      mandatory_files+=(
+        "${skill_root}/challenge-and-recommend/references/rex-blind-protocol-and-counter-examples.md"
+        "${skill_root}/challenge-and-recommend/references/committee-note-g09-and-governance-checklist.md"
+        "${skill_root}/challenge-and-recommend/assets/rex-counter-review-skeleton.md"
+      )
+      if [ "$mode" = "manual" ]; then
+        if [ "$marker_rex_blind" = "true" ]; then
+          mandatory_files+=("${eval_dir_real}/mandate/revisions/R1/REX_counter_review.md")
+        else
+          mandatory_files+=("${eval_dir_real}/mandate/revisions/R1/G09_committee_note.md")
+        fi
+      fi
     fi
   done
+
+  if [ "$marker_rex_blind" = "true" ]; then
+    assert_rex_blind_clean "$eval_dir_real"
+  fi
 
   if [ "$include_aws" = "true" ]; then
     mandatory_files+=(
@@ -527,10 +592,11 @@ prepare_workspace() {
   local mode="$1"
   local profile="$2"
   local include_aws="$3"
-  local skills_csv="$4"
-  local repo_root_real="$5"
-  local tmp_base_real="$6"
-  shift 6
+  local rex_blind="$4"
+  local skills_csv="$5"
+  local repo_root_real="$6"
+  local tmp_base_real="$7"
+  shift 7
   local mandate_inputs=("$@")
 
   validate_mode_profile_pair "$mode" "$profile" "prepare"
@@ -561,8 +627,8 @@ prepare_workspace() {
   AUTO_CLEANUP_ON_FAILURE="true"
 
   local marker_file="${eval_dir}/.eval-sandbox-marker"
-  if ! printf 'CREATED_BY=%s\nEVAL_SANDBOX_SESSION=%s\nMODE=%s\nPROFILE=%s\nINCLUDE_AWS=%s\nSKILLS=%s\n' \
-      "$SCRIPT_NAME" "$session_id" "$mode" "$profile" "$include_aws" "$skills_csv" > "$marker_file"; then
+  if ! printf 'CREATED_BY=%s\nEVAL_SANDBOX_SESSION=%s\nMODE=%s\nPROFILE=%s\nINCLUDE_AWS=%s\nREX_BLIND=%s\nSKILLS=%s\n' \
+      "$SCRIPT_NAME" "$session_id" "$mode" "$profile" "$include_aws" "$rex_blind" "$skills_csv" > "$marker_file"; then
     die "Impossible d'écrire le marqueur d'isolation ${marker_file}."
   fi
 
@@ -656,6 +722,18 @@ prepare_workspace() {
           "${eval_dir}/framework/templates/G08_comparison.csv" \
           "${eval_dir}/mandate/revisions/R1/G08_comparison.csv" \
           "mandate/revisions/R1/G08_comparison.csv"
+      elif [ "$sk" = "challenge-and-recommend" ]; then
+        if [ "$rex_blind" = "true" ]; then
+          copy_whitelisted_file \
+            "${eval_dir}/framework/skills/challenge-and-recommend/assets/rex-counter-review-skeleton.md" \
+            "${eval_dir}/mandate/revisions/R1/REX_counter_review.md" \
+            "mandate/revisions/R1/REX_counter_review.md"
+        else
+          copy_whitelisted_file \
+            "${eval_dir}/framework/templates/G09_committee_note.md" \
+            "${eval_dir}/mandate/revisions/R1/G09_committee_note.md" \
+            "mandate/revisions/R1/G09_committee_note.md"
+        fi
       fi
     done
   fi
@@ -780,6 +858,7 @@ main() {
   local repo_root="$DEFAULT_REPO_ROOT"
   local tmp_base="/tmp"
   local include_aws="false"
+  local rex_blind="false"
   local eval_dir=""
   local expected_session=""
   local claude_cmd="claude"
@@ -817,6 +896,10 @@ main() {
         ;;
       --include-aws)
         include_aws="true"
+        shift
+        ;;
+      --rex-blind)
+        rex_blind="true"
         shift
         ;;
       --mandate-input)
@@ -891,9 +974,9 @@ main() {
       fi
       validate_mode_profile_pair "$mode" "$profile" "prepare"
       if [ "${#mandate_inputs[@]}" -gt 0 ]; then
-        prepare_workspace "$mode" "$profile" "$include_aws" "$skills_csv" "$ACTIVE_REPO_ROOT_REAL" "$ACTIVE_TMP_BASE_REAL" "${mandate_inputs[@]}"
+        prepare_workspace "$mode" "$profile" "$include_aws" "$rex_blind" "$skills_csv" "$ACTIVE_REPO_ROOT_REAL" "$ACTIVE_TMP_BASE_REAL" "${mandate_inputs[@]}"
       else
-        prepare_workspace "$mode" "$profile" "$include_aws" "$skills_csv" "$ACTIVE_REPO_ROOT_REAL" "$ACTIVE_TMP_BASE_REAL"
+        prepare_workspace "$mode" "$profile" "$include_aws" "$rex_blind" "$skills_csv" "$ACTIVE_REPO_ROOT_REAL" "$ACTIVE_TMP_BASE_REAL"
       fi
       AUTO_CLEANUP_ON_FAILURE="false"
       printf 'EVAL_DIR=%s\n' "$CREATED_EVAL_DIR"
@@ -917,9 +1000,9 @@ main() {
       fi
       validate_mode_profile_pair "$mode" "$profile" "run"
       if [ "${#mandate_inputs[@]}" -gt 0 ]; then
-        prepare_workspace "$mode" "$profile" "$include_aws" "$skills_csv" "$ACTIVE_REPO_ROOT_REAL" "$ACTIVE_TMP_BASE_REAL" "${mandate_inputs[@]}"
+        prepare_workspace "$mode" "$profile" "$include_aws" "$rex_blind" "$skills_csv" "$ACTIVE_REPO_ROOT_REAL" "$ACTIVE_TMP_BASE_REAL" "${mandate_inputs[@]}"
       else
-        prepare_workspace "$mode" "$profile" "$include_aws" "$skills_csv" "$ACTIVE_REPO_ROOT_REAL" "$ACTIVE_TMP_BASE_REAL"
+        prepare_workspace "$mode" "$profile" "$include_aws" "$rex_blind" "$skills_csv" "$ACTIVE_REPO_ROOT_REAL" "$ACTIVE_TMP_BASE_REAL"
       fi
       local launch_rc=0
       if [ "${#claude_args[@]}" -gt 0 ]; then
