@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-architect-framework.local/schemas/cli_response_v1.schema.json",
+  "title": "CLI Contract v1.0 JSON Stdout Envelope (ADR-007)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "kernel_version",
+    "command",
+    "status",
+    "exit_code",
+    "timestamp",
+    "workspace_head",
+    "data",
+    "findings"
+  ],
+  "properties": {
+    "contract_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "kernel_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[A-Za-z0-9.]+)?$"
+    },
+    "command": {
+      "type": "string",
+      "enum": [
+        "validate",
+        "evaluate",
+        "check-access",
+        "prepare-blind-pack",
+        "check-neutrality",
+        "propose-revision",
+        "handover",
+        "recover",
+        "cli"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ok", "blocked", "conflict", "error"]
+    },
+    "exit_code": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "workspace_head": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["current_revision", "state_version", "manifest_sha256"],
+      "properties": {
+        "current_revision": {
+          "type": "string",
+          "pattern": "^R[1-9][0-9]*$"
+        },
+        "state_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manifest_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "data": {
+      "type": "object"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "severity", "contract_ref", "artifact_ref", "message"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{2,63}$"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["info", "warning", "blocking", "fatal"]
+          },
+          "contract_ref": {
+            "type": "string",
+            "minLength": 2
+          },
+          "artifact_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 3
+          }
+        }
+      }
+    }
+  }
+}
