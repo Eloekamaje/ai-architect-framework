@@ -1205,7 +1205,7 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
             [
                 "run",
                 "--skill",
-                "challenge-and-recommend",
+                "unimplemented-future-skill",
                 "--mode",
                 "agentic",
                 "--repo-root",
@@ -1239,7 +1239,7 @@ class TestIsolatedEvalRunnerR12_1(unittest.TestCase):
         session = kv["EVAL_SESSION"]
         marker = eval_dir / ".eval-sandbox-marker"
         marker.write_text(
-            marker.read_text(encoding="utf-8").replace("SKILLS=compare-options", "SKILLS=challenge-and-recommend"),
+            marker.read_text(encoding="utf-8").replace("SKILLS=compare-options", "SKILLS=unimplemented-future-skill"),
             encoding="utf-8",
         )
         launch = self._run_shared_runner(
@@ -2180,6 +2180,229 @@ class TestProjectedResourceResolutionR14_3(unittest.TestCase):
                         str(rex_dir),
                         "--expected-session",
                         rex_session,
+                        "--repo-root",
+                        str(REPO_ROOT),
+                        "--tmp-base",
+                        str(self.tmp_base),
+                    ]
+                )
+            if eval_dir.exists():
+                c_main = self._run_real_repo_shared_runner(
+                    [
+                        "cleanup",
+                        "--eval-dir",
+                        str(eval_dir),
+                        "--expected-session",
+                        session,
+                        "--repo-root",
+                        str(REPO_ROOT),
+                        "--tmp-base",
+                        str(self.tmp_base),
+                    ]
+                )
+                self.assertEqual(c_main.returncode, 0, msg=c_main.stderr)
+
+    def test_real_repo_handover_and_resume_resolves_in_manual_and_agentic_with_and_without_aws(
+        self,
+    ) -> None:
+        """All 4 isolated configs (manual/agentic x with/without AWS) for handover-and-resume."""
+        for mode in ("manual", "agentic"):
+            for include_aws in (False, True):
+                with self.subTest(mode=mode, include_aws=include_aws):
+                    args = [
+                        "prepare",
+                        "--skill",
+                        "handover-and-resume",
+                        "--mode",
+                        mode,
+                        "--repo-root",
+                        str(REPO_ROOT),
+                        "--tmp-base",
+                        str(self.tmp_base),
+                    ]
+                    if include_aws:
+                        args.append("--include-aws")
+                    prep = self._run_real_repo_shared_runner(args)
+                    self.assertEqual(prep.returncode, 0, msg=prep.stderr)
+                    kv = _parse_kv_stdout(prep.stdout)
+                    eval_dir = pathlib.Path(kv["EVAL_DIR"])
+                    session = kv["EVAL_SESSION"]
+                    try:
+                        skill_root = (
+                            eval_dir / ".claude/skills/handover-and-resume"
+                            if mode == "agentic"
+                            else eval_dir / "framework/skills/handover-and-resume"
+                        )
+                        skill_md = skill_root / "SKILL.md"
+                        rights_ref = skill_root / "references/resume-rights-and-expiry-checklist.md"
+                        inc_ref = skill_root / "references/incident-containment-and-lessons-routing.md"
+                        self.assertTrue(skill_md.is_file())
+                        self.assertTrue(rights_ref.is_file())
+                        self.assertTrue(inc_ref.is_file())
+                        self._assert_all_skill_markdown_links_resolve(eval_dir, skill_root)
+                        for doc in (skill_md, rights_ref, inc_ref):
+                            text = doc.read_text(encoding="utf-8")
+                            self.assertIn("adaptive-interaction-policy.md", text)
+                            self.assertIn("expert-discovery-policy.md", text)
+                        if include_aws:
+                            self.assertTrue((eval_dir / "providers/aws/manifest.json").is_file())
+                        else:
+                            self.assertFalse((eval_dir / "providers/aws").exists())
+                        if mode == "manual":
+                            self.assertTrue(
+                                (eval_dir / "mandate/revisions/R1/H01_handover.md").is_file()
+                            )
+                        self.assertFalse((eval_dir / "evals").exists())
+                        self.assertFalse((eval_dir / "docs").exists())
+                        self.assertFalse((eval_dir / ".git").exists())
+                    finally:
+                        cleanup = self._run_real_repo_shared_runner(
+                            [
+                                "cleanup",
+                                "--eval-dir",
+                                str(eval_dir),
+                                "--expected-session",
+                                session,
+                                "--repo-root",
+                                str(REPO_ROOT),
+                                "--tmp-base",
+                                str(self.tmp_base),
+                            ]
+                        )
+                        self.assertEqual(cleanup.returncode, 0, msg=cleanup.stderr)
+
+    def test_real_repo_continuity_all_4_mvp0a_skills_and_fresh_resume_without_history(
+        self,
+    ) -> None:
+        """End-to-end 4-skill continuity: frame -> compare -> challenge -> H01 -> fresh isolated Resume."""
+        prep = self._run_real_repo_shared_runner(
+            [
+                "prepare",
+                "--skill",
+                "frame-mandate",
+                "--skill",
+                "compare-options",
+                "--skill",
+                "challenge-and-recommend",
+                "--skill",
+                "handover-and-resume",
+                "--mode",
+                "agentic",
+                "--repo-root",
+                str(REPO_ROOT),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(prep.returncode, 0, msg=prep.stderr)
+        kv = _parse_kv_stdout(prep.stdout)
+        eval_dir, session = pathlib.Path(kv["EVAL_DIR"]), kv["EVAL_SESSION"]
+        resume_dir = None
+        resume_session = None
+        try:
+            stage_handover = self.bin_dir / "stage-4skills-handover"
+            stage_handover.write_text(
+                "#!/usr/bin/env bash\n"
+                "set -euo pipefail\n"
+                "for sk in frame-mandate compare-options challenge-and-recommend handover-and-resume; do\n"
+                "  test -f \".claude/skills/${sk}/SKILL.md\"\n"
+                "done\n"
+                "cat framework/templates/G01_framing.md > mandate/revisions/R1/G01_framing.md\n"
+                "cat framework/templates/G08_comparison.csv > mandate/revisions/R1/G08_comparison.csv\n"
+                "cat framework/templates/G09_committee_note.md > mandate/revisions/R1/G09_committee_note.md\n"
+                "cat framework/templates/H01_handover.md > mandate/revisions/R1/H01_handover.md\n"
+                "test ! -e evals && test ! -e docs && test ! -e .git\n",
+                encoding="utf-8",
+            )
+            stage_handover.chmod(0o755)
+            l1 = self._run_real_repo_shared_runner(
+                [
+                    "launch",
+                    "--eval-dir",
+                    str(eval_dir),
+                    "--expected-session",
+                    session,
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                    "--claude-cmd",
+                    str(stage_handover),
+                ]
+            )
+            self.assertEqual(l1.returncode, 0, msg=l1.stderr)
+            h01_file = eval_dir / "mandate/revisions/R1/H01_handover.md"
+            self.assertTrue(h01_file.is_file())
+            h01_text = h01_file.read_text(encoding="utf-8")
+            self.assertIn('status: "proposed"', h01_text)
+            self.assertIn('handover_acceptance_status: "pending"', h01_text)
+
+            # Fresh isolated resume workspace receiving ONLY H01 + authorized G01 + G08 (reduced access: no G09)
+            prep_res = self._run_real_repo_shared_runner(
+                [
+                    "prepare",
+                    "--skill",
+                    "handover-and-resume",
+                    "--mode",
+                    "agentic",
+                    "--mandate-input",
+                    str(h01_file),
+                    "--mandate-input",
+                    str(eval_dir / "mandate/revisions/R1/G01_framing.md"),
+                    "--mandate-input",
+                    str(eval_dir / "mandate/revisions/R1/G08_comparison.csv"),
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                ]
+            )
+            self.assertEqual(prep_res.returncode, 0, msg=prep_res.stderr)
+            kv_res = _parse_kv_stdout(prep_res.stdout)
+            resume_dir, resume_session = pathlib.Path(kv_res["EVAL_DIR"]), kv_res["EVAL_SESSION"]
+
+            stage_resume = self.bin_dir / "stage-fresh-resume"
+            stage_resume.write_text(
+                "#!/usr/bin/env bash\n"
+                "set -euo pipefail\n"
+                "test -f mandate/inputs/H01_handover.md\n"
+                "test -f mandate/inputs/G01_framing.md\n"
+                "test -f mandate/inputs/G08_comparison.csv\n"
+                "test ! -e mandate/inputs/G09_committee_note.md\n"
+                "cat .claude/skills/handover-and-resume/assets/resume-verification-skeleton.md > mandate/revisions/R1/RESUME_verification.md\n",
+                encoding="utf-8",
+            )
+            stage_resume.chmod(0o755)
+            l_res = self._run_real_repo_shared_runner(
+                [
+                    "launch",
+                    "--eval-dir",
+                    str(resume_dir),
+                    "--expected-session",
+                    resume_session,
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                    "--claude-cmd",
+                    str(stage_resume),
+                ]
+            )
+            self.assertEqual(l_res.returncode, 0, msg=l_res.stderr)
+            res_text = (resume_dir / "mandate/revisions/R1/RESUME_verification.md").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn('status: "proposed"', res_text)
+            self.assertIn('mode: "resume_without_history"', res_text)
+        finally:
+            if resume_dir is not None and resume_session is not None and resume_dir.exists():
+                self._run_real_repo_shared_runner(
+                    [
+                        "cleanup",
+                        "--eval-dir",
+                        str(resume_dir),
+                        "--expected-session",
+                        resume_session,
                         "--repo-root",
                         str(REPO_ROOT),
                         "--tmp-base",
