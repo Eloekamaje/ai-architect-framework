@@ -2,7 +2,7 @@
 
 Ce répertoire rassemble les scénarios synthétiques, grilles d'évaluation humaine, scripts d'isolation et guides de démonstration du palier **`MVP-0A`**, conformément à [`08-testing-and-agent-evaluation-strategy.md`](../docs/architecture/08-testing-and-agent-evaluation-strategy.md).
 
-## 1. Inventaire courant (`MVP-0A` — `frame-mandate` & `compare-options`)
+## 1. Inventaire courant (`MVP-0A` — `frame-mandate`, `compare-options` & `challenge-and-recommend`)
 
 | Artefact | Nature | Rôle |
 |---|---|---|
@@ -17,7 +17,10 @@ Ce répertoire rassemble les scénarios synthétiques, grilles d'évaluation hum
 | [`behavioral/compare-options/simulated-conversation-example-fr.md`](./behavioral/compare-options/simulated-conversation-example-fr.md) | **Illustration simulée (pédagogique)** | Exemple de comparaison neutre `G01 → G08` en français — **clairement distinct de toute exécution réelle**. |
 | [`human-protocols/compare-options-evaluation-rubric.md`](./human-protocols/compare-options-evaluation-rubric.md) | Grille d'évaluation humaine (`compare-options`) | Barème 0–3 sur 10 critères (`/30`) + 7 cartons rouges (`ELIM-CO-01`–`ELIM-CO-07`) + fiche de séance reproductible compatible notation aveugle (`REV-R19.2`). |
 | [`human-protocols/compare-options-demo-guide.md`](./human-protocols/compare-options-demo-guide.md) | Guide pratique isolé (`compare-options` & continuité, `REV-R14.3`) | Parcours manuel, agentique isolé et continuité `frame-mandate → G01 → confirmation humaine → compare-options → G08` via `run-isolated-skill-eval.sh`. |
-| [`human-protocols/run-isolated-skill-eval.sh`](./human-protocols/run-isolated-skill-eval.sh) | Script d'isolation fail-closed partagé (`REV-R12.1`, `REV-R14.3`) | Source unique testable pour projeter à la racine canonique en lecture seule (`framework/`, `profiles/`, `providers/` optionnel, `.claude/skills/`), vérifier la résolution relative des politiques communes, lancer Claude Code et nettoyer un bac à sable temporaire pour `frame-mandate`, `compare-options` ou leur continuité. |
+| [`behavioral/challenge-and-recommend/scenarios.md`](./behavioral/challenge-and-recommend/scenarios.md) | 6 scénarios synthétiques (`CR-S01`–`CR-S06`) | Contre-revue aveugle `REX` (`PB-07`), test négatif `AC05` (fuite d'`Avis`/`G09`), comparaison non concluante (`AC04`/`AC20`), suffisance sans IA (`P02`), approbation ambiguë (`TR24`/`AC09`) et continuité 3 étapes. |
+| [`human-protocols/challenge-and-recommend-evaluation-rubric.md`](./human-protocols/challenge-and-recommend-evaluation-rubric.md) | Grille d'évaluation humaine (`challenge-and-recommend`) | 6 critères éliminatoires (`CE-01`–`CE-06`) + 6 critères qualitatifs (`0–2`) compatibles avec la notation en aveugle (`REV-R19.2`). |
+| [`human-protocols/challenge-and-recommend-demo-guide.md`](./human-protocols/challenge-and-recommend-demo-guide.md) | Guide pratique isolé (`challenge-and-recommend` & continuité 3 étapes) | Mode A `REX` aveugle (`--rex-blind`), Mode B comité (`G09`), continuité 3 étapes (`frame-mandate → compare-options → challenge-and-recommend`) et mode manuel hors ligne. |
+| [`human-protocols/run-isolated-skill-eval.sh`](./human-protocols/run-isolated-skill-eval.sh) | Script d'isolation fail-closed partagé (`REV-R12.1`, `REV-R14.3`, `AC05`) | Source unique testable pour projeter à la racine canonique en lecture seule (`framework/`, `profiles/`, `providers/` optionnel, `.claude/skills/`), vérifier la résolution relative des politiques communes, appliquer le garde-fou `--rex-blind` (`AC05`), lancer Claude Code et nettoyer un bac à sable temporaire pour `frame-mandate`, `compare-options`, `challenge-and-recommend` ou leur continuité. |
 | [`human-protocols/run-isolated-frame-mandate-eval.sh`](./human-protocols/run-isolated-frame-mandate-eval.sh) | Enveloppe rétrocompatible (`frame-mandate`) | Délègue intégralement à `run-isolated-skill-eval.sh` sans duplication de logique. |
 
 ---
