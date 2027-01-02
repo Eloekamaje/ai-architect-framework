@@ -97,7 +97,7 @@ def test_missing_required_cli_argument_exits_2_with_json_on_stdout_and_diag_on_s
     assert proc.stderr.strip() != ""
 
 
-def test_validate_rejects_schema_violation_and_ambiguous_ok_decision_with_exit_2(
+def test_validate_rejects_ambiguous_ok_decision_with_exit_3(
     tmp_path: pathlib.Path,
 ) -> None:
     ws = tmp_path / "mandate"
@@ -120,10 +120,13 @@ def test_validate_rejects_schema_violation_and_ambiguous_ok_decision_with_exit_2
         encoding="utf-8",
     )
     proc = _run_cli("--format", "json", "validate", "--workspace", str(ws))
-    assert proc.returncode == int(ExitCode.USAGE_OR_SCHEMA_ERROR)
+    assert proc.returncode == int(ExitCode.POLICY_OR_INVARIANT_BLOCKED)
     payload = _assert_valid_json_envelope(proc)
-    assert payload["status"] == "error"
-    assert payload["findings"]
+    assert payload["status"] == "blocked"
+    assert any(
+        f["code"] == "TR24_AMBIGUOUS_APPROVAL_REJECTED"
+        for f in payload["findings"]  # type: ignore[attr-defined]
+    )
 
 
 def test_validate_detects_tampered_head_manifest_sha256_with_exit_5(
@@ -201,34 +204,6 @@ def test_check_access_rejects_timezone_less_as_of_timestamp_with_exit_2() -> Non
 @pytest.mark.parametrize(
     ("subcommand", "extra_args"),
     [
-        ("evaluate", ["--workspace", "workspaces/examples/sim-12-01-wealth"]),
-        (
-            "check-access",
-            [
-                "--workspace",
-                "workspaces/examples/sim-12-01-wealth",
-                "--profile",
-                "profiles/examples/synthetic-manual/profile.yaml",
-                "--actor",
-                "synthetic-architect",
-                "--usage",
-                "read",
-                "--destination",
-                "local",
-                "--as-of",
-                "2026-12-20T11:00:00-05:00",
-            ],
-        ),
-        (
-            "prepare-blind-pack",
-            [
-                "--workspace",
-                "workspaces/examples/sim-12-01-wealth",
-                "--output",
-                "/tmp/unused-blind-pack",
-            ],
-        ),
-        ("check-neutrality", ["--pack", "evals/fixtures/blind/sim-12-01-wealth"]),
         (
             "propose-revision",
             [
@@ -255,7 +230,7 @@ def test_check_access_rejects_timezone_less_as_of_timestamp_with_exit_2() -> Non
         ("recover", ["--workspace", "workspaces/examples/sim-12-01-wealth", "--inspect"]),
     ],
 )
-def test_all_remaining_adr007_subcommands_are_registered_and_emit_valid_envelope(
+def test_remaining_b3_subcommands_are_registered_and_emit_valid_envelope(
     subcommand: str, extra_args: list[str]
 ) -> None:
     proc = _run_cli("--format", "json", subcommand, *extra_args)
@@ -263,6 +238,6 @@ def test_all_remaining_adr007_subcommands_are_registered_and_emit_valid_envelope
     payload = _assert_valid_json_envelope(proc)
     assert payload["command"] == subcommand
     assert any(
-        f["code"] == "SUBCOMMAND_DEFERRED_TO_B2_B3"
+        f["code"] == "SUBCOMMAND_DEFERRED_TO_B3"
         for f in payload["findings"]  # type: ignore[attr-defined]
     )

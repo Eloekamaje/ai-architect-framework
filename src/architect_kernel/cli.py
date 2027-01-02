@@ -20,6 +20,10 @@ from architect_kernel.contract import (
     WorkspaceHead,
     parse_strict_iso8601_tz,
 )
+from architect_kernel.rules.access import check_access
+from architect_kernel.rules.decisions import validate_decisions_file
+from architect_kernel.rules.evaluator import evaluate_workspace
+from architect_kernel.rules.neutrality import check_neutrality, prepare_blind_pack
 from architect_kernel.schemas import load_evidence_csv_as_records, validate_against_schema
 
 
@@ -67,13 +71,13 @@ def _build_parser() -> _ContractArgumentParser:
     p_validate.add_argument("--workspace", required=True, type=pathlib.Path)
     p_validate.add_argument("--profile", required=False, type=pathlib.Path)
 
-    p_eval = sub.add_parser("evaluate", help="Deterministic G08 evaluation (implemented in B2-01).")
+    p_eval = sub.add_parser("evaluate", help="Deterministic G08 Decimal evaluation (AC13, MC-01).")
     p_eval.add_argument("--workspace", required=True, type=pathlib.Path)
     p_eval.add_argument("--revision", required=False, default=None)
     p_eval.add_argument("--as-of", required=False, default=None)
 
     p_access = sub.add_parser(
-        "check-access", help="5D evidence access/expiry checks (implemented in B2-02)."
+        "check-access", help="5D evidence access/expiry checks (AC03/AC04/AC08/AC20/AC17-core)."
     )
     p_access.add_argument("--workspace", required=True, type=pathlib.Path)
     p_access.add_argument("--profile", required=True, type=pathlib.Path)
@@ -83,14 +87,12 @@ def _build_parser() -> _ContractArgumentParser:
     p_access.add_argument("--as-of", required=True)
 
     p_blind = sub.add_parser(
-        "prepare-blind-pack", help="Whitelist REX blind pack projection (implemented in B2-03)."
+        "prepare-blind-pack", help="Whitelist REX blind pack projection (AC05)."
     )
     p_blind.add_argument("--workspace", required=True, type=pathlib.Path)
     p_blind.add_argument("--output", required=True, type=pathlib.Path)
 
-    p_neut = sub.add_parser(
-        "check-neutrality", help="REX neutrality verification (implemented in B2-03)."
-    )
+    p_neut = sub.add_parser("check-neutrality", help="REX neutrality verification (AC05).")
     p_neut.add_argument("--pack", required=True, type=pathlib.Path)
 
     p_prop = sub.add_parser(
@@ -257,30 +259,15 @@ def _handle_validate(workspace: pathlib.Path, profile_path: pathlib.Path | None)
                     )
                 )
 
-    # 4. Validate optional decisions.jsonl
+    # 4. Validate optional decisions.jsonl (TR24 / AC09 -> exit 3 on ambiguous approval)
     decisions_file = workspace / "decisions.jsonl"
+    decision_policy_blocked = False
     if decisions_file.is_file():
         checked_artifacts.append("decisions.jsonl")
-        for lineno, line in enumerate(decisions_file.read_text(encoding="utf-8").splitlines(), 1):
-            stripped = line.strip()
-            if not stripped:
-                continue
-            try:
-                dec_obj = json.loads(stripped)
-            except json.JSONDecodeError as exc:
-                findings.append(
-                    Finding(
-                        code="JSONL_SYNTAX_ERROR",
-                        severity="blocking",
-                        contract_ref="TR24/AC09",
-                        artifact_ref=f"decisions.jsonl:{lineno}",
-                        message=f"Invalid JSON line in decisions.jsonl: {exc}",
-                    )
-                )
-            else:
-                findings.extend(
-                    validate_against_schema(dec_obj, "decision", f"decisions.jsonl:{lineno}")
-                )
+        dec_code, dec_findings = validate_decisions_file(decisions_file)
+        findings.extend(dec_findings)
+        if dec_code == ExitCode.POLICY_OR_INVARIANT_BLOCKED:
+            decision_policy_blocked = True
 
     # 5. Validate optional profile.yaml
     if profile_path is not None:
@@ -313,6 +300,8 @@ def _handle_validate(workspace: pathlib.Path, profile_path: pathlib.Path | None)
 
     if integrity_failure:
         exit_code = ExitCode.AUDIT_OR_INTEGRITY_FAILURE
+    elif decision_policy_blocked:
+        exit_code = ExitCode.POLICY_OR_INVARIANT_BLOCKED
     elif findings:
         exit_code = ExitCode.USAGE_OR_SCHEMA_ERROR
     else:
@@ -349,16 +338,16 @@ def _handle_deferred_subcommand(command: str, as_of: str | None = None) -> CliRe
     return CliResponse(
         command=command,
         exit_code=ExitCode.USAGE_OR_SCHEMA_ERROR,
-        data={"implemented": False, "scheduled_epic": "MVP-0B B2/B3"},
+        data={"implemented": False, "scheduled_epic": "MVP-0B B3"},
         findings=[
             Finding(
-                code="SUBCOMMAND_DEFERRED_TO_B2_B3",
+                code="SUBCOMMAND_DEFERRED_TO_B3",
                 severity="blocking",
-                contract_ref="ADR-007/B1-03",
+                contract_ref="ADR-007/B3-01",
                 artifact_ref=command,
                 message=(
-                    f"Subcommand '{command}' CLI Contract v1.0 interface is registered in B1-03; "
-                    "deterministic rule engine will be implemented in MVP-0B Epic B2/B3."
+                    f"Subcommand '{command}' CLI Contract v1.0 interface is registered; "
+                    "transactional workspace engine will be implemented in MVP-0B Epic B3."
                 ),
             )
         ],
@@ -428,6 +417,25 @@ def execute(argv: Sequence[str]) -> tuple[CliResponse, str, str]:
             f"({len(resp.findings)} finding(s))"
         )
         return resp, fmt, stderr_msg
+    if cmd == "evaluate":
+        resp = evaluate_workspace(ns.workspace, revision=ns.revision, as_of=ns.as_of)
+        return resp, fmt, f"evaluate completed with exit_code={int(resp.exit_code)}"
+    if cmd == "check-access":
+        resp = check_access(
+            ns.workspace,
+            ns.profile,
+            actor=str(ns.actor),
+            usage=str(ns.usage),
+            destination=str(ns.destination),
+            as_of=str(ns.as_of),
+        )
+        return resp, fmt, f"check-access completed with exit_code={int(resp.exit_code)}"
+    if cmd == "prepare-blind-pack":
+        resp = prepare_blind_pack(ns.workspace, ns.output)
+        return resp, fmt, f"prepare-blind-pack completed with exit_code={int(resp.exit_code)}"
+    if cmd == "check-neutrality":
+        resp = check_neutrality(ns.pack)
+        return resp, fmt, f"check-neutrality completed with exit_code={int(resp.exit_code)}"
 
     as_of_val: str | None = getattr(ns, "as_of", None)
     resp = _handle_deferred_subcommand(cmd, as_of=as_of_val)
