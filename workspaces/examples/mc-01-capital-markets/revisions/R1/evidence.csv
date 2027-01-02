@@ -1,0 +1,4 @@
+evidence_ref,subject,availability,completeness,covered_scope,uncovered_scope,temporal_validity,valid_from_iso8601_tz,valid_until_iso8601_tz,authorization,provenance,redact_existence_for_unauthorized
+EV-MC-A,Mesures campagne MC-01 variante A sans IA,present,complete,market_variance_and_license_checks_synthetic,none,valid,2026-12-20T09:00:00-05:00,2027-03-20T09:00:00-05:00,authorized,synthetic_exercise,false
+EV-MC-B,Mesures campagne MC-01 variante B projection evenementielle,present,partial,market_variance_and_kafka_projection_synthetic,peak_close_burst_reconciliation,valid,2026-12-20T09:00:00-05:00,2027-03-20T09:00:00-05:00,authorized,synthetic_exercise,false
+EV-MC-LIC-01,Clause licence donnees de marche (redistribution externe interdite),present,complete,licensed_market_feed_redistribution_ban,none,valid,2026-12-20T09:00:00-05:00,2027-03-20T09:00:00-05:00,authorized,synthetic_exercise,false

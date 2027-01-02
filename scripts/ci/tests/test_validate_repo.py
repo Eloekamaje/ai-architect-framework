@@ -30,8 +30,20 @@ import validate_repo  # noqa: E402
 def _make_temp_repo_copy() -> tuple[tempfile.TemporaryDirectory[str], pathlib.Path]:
     tmpdir = tempfile.TemporaryDirectory(prefix="repo-validate-test-")
     dst = pathlib.Path(tmpdir.name)
-    for rel in ("framework", "profiles", "providers", "evals", ".github", "scripts"):
-        shutil.copytree(REPO_ROOT / rel, dst / rel)
+    ignore = shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache", ".mypy_cache")
+    for rel in (
+        "framework",
+        "profiles",
+        "providers",
+        "evals",
+        ".github",
+        "scripts",
+        "src",
+        "adapters",
+        "workspaces",
+        "tests",
+    ):
+        shutil.copytree(REPO_ROOT / rel, dst / rel, ignore=ignore)
     shutil.copytree(REPO_ROOT / "docs" / "architecture", dst / "docs" / "architecture")
     for rel_file in ("README.md", "AGENTS.md", ".gitleaks.toml", ".gitignore"):
         shutil.copy2(REPO_ROOT / rel_file, dst / rel_file)
