@@ -24,6 +24,8 @@ CANONICAL_SKILLS = (
     "compare-options",
     "challenge-and-recommend",
     "handover-and-resume",
+    "trace-system-flows",
+    "scope-investigation",
 )
 
 
@@ -75,7 +77,7 @@ def test_claude_code_adapter_install_verify_drift_and_lossless_uninstall(
     install_data = json.loads(proc_install.stdout)
     assert install_data["status"] == "installed"
     assert install_data["adapter_id"] == "claude-code"
-    assert install_data["skills_count"] == 4
+    assert install_data["skills_count"] == len(CANONICAL_SKILLS)
     assert install_data["with_aws"] is False
 
     # Canonical skills projected under .claude/skills/ and REV-R14.3 policy links resolve.
@@ -91,7 +93,7 @@ def test_claude_code_adapter_install_verify_drift_and_lossless_uninstall(
     # SHA-256 parity verification passes.
     proc_verify = _run_adapter(CLAUDE_INSTALL, "--target", str(ws), "--verify")
     assert proc_verify.returncode == 0, proc_verify.stderr
-    assert json.loads(proc_verify.stdout)["skills_verified"] == 4
+    assert json.loads(proc_verify.stdout)["skills_verified"] == len(CANONICAL_SKILLS)
 
     # Drift detection: modifying an installed skill fails --verify with exit 3.
     target_skill = ws / ".claude/skills/frame-mandate/SKILL.md"
@@ -149,7 +151,7 @@ def test_copilot_cli_adapter_both_roots_modes_and_lossless_uninstall(
     install_data = json.loads(proc_install.stdout)
     assert install_data["adapter_id"] == "copilot-cli"
     assert install_data["skills_root"] == skills_root
-    assert install_data["skills_count"] == 4
+    assert install_data["skills_count"] == len(CANONICAL_SKILLS)
     assert install_data["with_aws"] is True
 
     for slug in CANONICAL_SKILLS:

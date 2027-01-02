@@ -229,7 +229,7 @@ def do_install() -> None:
 
     project_framework = not (target / "framework" / "manifest.json").exists()
     if project_framework:
-        for sub in ("manifest.json", "policies", "catalogs", "templates", "schemas"):
+        for sub in ("manifest.json", "policies", "catalogs", "templates", "schemas", "playbooks"):
             src_item = repo_root / "framework" / sub
             dst_item = target / "framework" / sub
             if not src_item.exists():
@@ -268,7 +268,7 @@ def do_install() -> None:
     if project_framework:
         fw_dst = target / "framework"
         fw_dst.mkdir(parents=True, exist_ok=True)
-        for sub in ("manifest.json", "policies", "catalogs", "templates", "schemas"):
+        for sub in ("manifest.json", "policies", "catalogs", "templates", "schemas", "playbooks"):
             src_item = repo_root / "framework" / sub
             dst_item = fw_dst / sub
             if src_item.is_dir():
