@@ -1,8 +1,8 @@
 {
   "manifest_version": "1.0",
   "framework_id": "ai-architect-framework",
-  "method_version": "0.10.0-alpha.1",
-  "increment": "MVP-1A-M1-02-playbooks-templates-skills",
+  "method_version": "1.0.0-alpha.1",
+  "increment": "MVP-1A-complete",
   "design_baseline": "docs/design/conception/ (v0.68, read-only)",
   "last_reviewed": "2026-12-31",
   "provider_neutral": true,
@@ -230,6 +230,7 @@
     "mvp0b_b3_status": "B3-01/B3-02 livres (propose-revision HEAD.json/TR26/AC01, validate SHA-256, recover, handover, 4 SKILL.md connectes au CLI Contract v1.0 & E2E MVP-0B)",
     "mvp0c_c1_status": "C1-01/C1-02/C1-03 livres (adaptateurs minces claude-code & copilot-cli, retrait sans perte, contrat bidirectionnel AC17 en CI ; essai reel Claude Code verifie ZERO_LEAK)",
     "mvp1a_m1_01_status": "M1-01 livre (18/18 cas locaux AC01..AC14, AC19..AC22 : machine a etats TR07..TR22, modele I06/AC06, lecons I12/AC12, exposition tardive PB-11/L25/L26 AC22, couplage evaluate --as-of)",
-    "mvp1a_m1_02_status": "M1-02 livre (14 playbooks PB-01..PB-14 neutres fournisseur, 14 gabarits G01..G13 + H01, 6 Agent Skills couvrant 12/12 SKL-01..SKL-12 et T01..T17 + X01)"
+    "mvp1a_m1_02_status": "M1-02 livre (14 playbooks PB-01..PB-14 neutres fournisseur, 14 gabarits G01..G13 + H01, 6 Agent Skills couvrant 12/12 SKL-01..SKL-12 et T01..T17 + X01)",
+    "mvp1a_m1_03_status": "M1-03 livre (harnais EDD E01..E14 + ADV-01..03, code graders deterministes, moteur exact Decimal pass@k / pass^k et porte pass^3=100%)"
   }
 }
