@@ -1,0 +1,6 @@
+evidence_ref,subject,availability,completeness,covered_scope,uncovered_scope,temporal_validity,valid_from_iso8601_tz,valid_until_iso8601_tz,authorization,provenance,redact_existence_for_unauthorized
+EV-SIM-A,Mesures campagne SIM-12-01 variante A,present,partial,standards_and_exceptions_synthetic,business_glossary_A_plus_and_revocation,valid,2026-12-20T10:00:00-05:00,2027-03-20T10:00:00-05:00,authorized,synthetic_exercise,false
+EV-SIM-B,Mesures campagne SIM-12-01 variante B,present,partial,standards_and_exceptions_synthetic,paired_individual_cases_and_revocation,valid,2026-12-20T10:00:00-05:00,2027-03-20T10:00:00-05:00,authorized,synthetic_exercise,false
+EV-SIM-C,Mesures campagne SIM-12-01 variante C,present,partial,standards_and_exceptions_synthetic,revocation_root_cause_and_remediation,valid,2026-12-20T10:00:00-05:00,2027-03-20T10:00:00-05:00,authorized,synthetic_exercise,false
+EX-17,Piece justificative exception EX-17 sur variante B (borne exacte AC20),present,complete,exception_case_EX_17,none,valid,2026-12-20T10:00:00-05:00,2026-12-20T12:00:00-05:00,authorized,synthetic_exercise,false
+EV-RESTRICTED-01,Piece restreinte de test AC03/AC17-core,present,complete,restricted_audit_scope,none,valid,2026-12-20T10:00:00-05:00,2027-03-20T10:00:00-05:00,denied,synthetic_exercise,true
