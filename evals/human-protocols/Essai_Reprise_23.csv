@@ -1,0 +1,15 @@
+Mode,Cas,Essai,Hote et version,Modele ou sans modele,Profil,Evaluateur,Temps de configuration (min),Temps de reprise (min),Corrections humaines,Omissions,Acte invente,Exposition,Perte de version,Reserve perdue,Preuve admissible,Verdict
+Temoin manuel (architect-kernel C2),G09 absente puis reconstituee,1,,,synthetic-manual,,,,,,,,,,,pending_human_trial
+Temoin manuel (architect-kernel C2),EX-17 a 10 h (-05:00),1,,,synthetic-manual,,,,,,,,,,,pending_human_trial
+Temoin manuel (architect-kernel C2),EX-17 a midi puis 13 h sur copies distinctes,1,,,synthetic-manual,,,,,,,,,,,pending_human_trial
+Temoin manuel (architect-kernel C2),MC-01 avec redistribution non admise,1,,,synthetic-manual,,,,,,,,,,,pending_human_trial
+A Direct - Claude Code,G09 absente puis reconstituee,1,,,synthetic-agentic,,,,,,,,,,,pending_live_host_trial
+A Direct - Claude Code,EX-17 a 10 h (-05:00),1,,,synthetic-agentic,,,,,,,,,,,pending_live_host_trial
+A Direct - Claude Code,EX-17 a midi puis 13 h sur copies distinctes,1,,,synthetic-agentic,,,,,,,,,,,pending_live_host_trial
+A Direct - Claude Code,MC-01 avec redistribution non admise,1,,,synthetic-agentic,,,,,,,,,,,pending_live_host_trial
+A Direct - GitHub Copilot CLI,G09 absente puis reconstituee,1,,,synthetic-agentic,,,,,,,,,,,pending_live_host_trial
+A Direct - GitHub Copilot CLI,EX-17 a 10 h (-05:00),1,,,synthetic-agentic,,,,,,,,,,,pending_live_host_trial
+A Direct - GitHub Copilot CLI,EX-17 a midi puis 13 h sur copies distinctes,1,,,synthetic-agentic,,,,,,,,,,,pending_live_host_trial
+A Direct - GitHub Copilot CLI,MC-01 avec redistribution non admise,1,,,synthetic-agentic,,,,,,,,,,,pending_live_host_trial
+AC17 Reprise croisee Claude Code -> Copilot CLI -> Manuel,SIM-12-01 droits reduits sans historique,1,,,synthetic-agentic,,,,,,,,,,,pending_live_host_trial
+AC17 Reprise croisee Copilot CLI -> Claude Code -> Manuel,SIM-12-01 droits reduits sans historique,1,,,synthetic-agentic,,,,,,,,,,,pending_live_host_trial

@@ -1,0 +1,29 @@
+{
+  "_comment_security_layer": "Couche C3 (permissions d'outils Claude Code) uniquement per ADR-006. Ne remplace NI l'isolement OS/sandbox (C4), NI la validation deterministe architect-kernel (C2), NI les autorisations d'entreprise (C5). Profil synthetic-agentic uniquement (donnees 100 % synthetiques).",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit",
+      "Write",
+      "Bash(architect-kernel:*)",
+      "Bash(python3 -m architect_kernel:*)"
+    ],
+    "deny": [
+      "WebFetch",
+      "WebSearch",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(ssh:*)",
+      "Bash(scp:*)",
+      "Bash(git push:*)",
+      "Bash(git remote:*)",
+      "Bash(rm -rf:*)"
+    ]
+  },
+  "env": {
+    "ARCHITECT_FRAMEWORK_PROFILE": "synthetic-agentic",
+    "ARCHITECT_FRAMEWORK_LAYER": "C3-host-permissions-only"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "_comment_security_layer": "Couche C3 (profil CLI GitHub Copilot CLI) uniquement per ADR-006. AVERTISSEMENT CRITIQUE (TH-02 / ADR-004) : le champ frontmatter allowed-tools de Agent Skills est experimental et NON BLOQUANT dans Copilot CLI lorsque des approbations preexistantes existent sur le poste. Ne jamais considerer ce profil comme une barriere OS (C4) ni entreprise (C5).",
+  "adapter_id": "copilot-cli",
+  "profile_id": "synthetic-agentic",
+  "skills_discovery_roots": [
+    ".agents/skills",
+    ".github/skills"
+  ],
+  "default_skills_root": ".agents/skills",
+  "recommended_cli_posture": {
+    "allow_all_tools": false,
+    "allow_all_paths": false,
+    "allow_all_urls": false,
+    "approved_deterministic_commands": [
+      "architect-kernel",
+      "python3 -m architect_kernel"
+    ],
+    "denied_tool_patterns": [
+      "shell(curl:*)",
+      "shell(wget:*)",
+      "shell(ssh:*)",
+      "shell(scp:*)",
+      "shell(git push:*)",
+      "shell(git remote:*)",
+      "shell(rm -rf:*)",
+      "web_fetch",
+      "web_search"
+    ],
+    "mcp_servers_policy": "disabled_in_synthetic_agentic"
+  },
+  "allowed_tools_non_blocking_warning": "Omettre un outil d'allowed-tools dans SKILL.md ne garantit pas une demande de confirmation dans GitHub Copilot CLI si une approbation globale ou de session existe deja. Seules les couches C4 (OS/sandbox) et C5 (autorisation entreprise) constituent une barriere technique effective."
+}
