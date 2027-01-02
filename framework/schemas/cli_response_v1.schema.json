@@ -35,6 +35,10 @@
         "propose-revision",
         "handover",
         "recover",
+        "check-model",
+        "check-lesson",
+        "assess-exposure",
+        "edd-grade",
         "cli"
       ]
     },

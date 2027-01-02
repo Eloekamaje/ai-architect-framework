@@ -69,8 +69,10 @@ def handle_handover(
             findings=[],
         )
 
-    # Verify mode: locate H01 (handover/H01_handover.md or revisions/<rev>/H01_handover.md)
-    candidates = [workspace / "handover" / "H01_handover.md", rev_dir / "H01_handover.md"]
+    # Verify mode: locate canonical handover/H01_handover.md (fallback to legacy revisions/<rev>/)
+    canonical_h01 = workspace / "handover" / "H01_handover.md"
+    legacy_h01 = rev_dir / "H01_handover.md"
+    candidates = [canonical_h01, legacy_h01]
     h01_found = next((p for p in candidates if p.is_file()), None)
     if h01_found is None:
         return CliResponse(
@@ -87,6 +89,21 @@ def handle_handover(
                     message="Formal handover contract H01_handover.md is missing.",
                 )
             ],
+        )
+
+    extra_findings: list[Finding] = []
+    if canonical_h01.is_file() and legacy_h01.is_file():
+        extra_findings.append(
+            Finding(
+                code="DUPLICATE_H01_IN_REVISION",
+                severity="warning",
+                contract_ref="I11/ADR-002",
+                artifact_ref=f"revisions/{active_rev}/H01_handover.md",
+                message=(
+                    "Both handover/H01_handover.md (canonical) and "
+                    f"revisions/{active_rev}/H01_handover.md exist; remove duplicate in revision."
+                ),
+            )
         )
 
     # Also re-check 5D access & reduced-access gaps at current timestamp (AC17-core)
@@ -110,5 +127,5 @@ def handle_handover(
             ),
             "redacted_unauthorized_count": access_resp.data.get("redacted_unauthorized_count", 0),
         },
-        findings=access_resp.findings,
+        findings=[*extra_findings, *access_resp.findings],
     )

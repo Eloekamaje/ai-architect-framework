@@ -3,12 +3,12 @@
 ## 1. Mission et sources faisant foi
 
 Ce dépôt contient la distribution portable de l'**Atelier Architecte IA** :
-- `framework/` — Méthode commune en lecture seule (`manifest.json`, `catalogs/`, et ultérieurement `skills/`, `templates/`, `schemas/`, `playbooks/`).
+- `framework/` — Méthode commune en lecture seule (`manifest.json` `1.0.0-alpha.1`, `catalogs/`, `policies/`, `skills/` 6 compétences couvrant `SKL-01`–`SKL-12`, `playbooks/` `PB-01`–`PB-14`, `templates/` `G01`–`G13` + `H01`, `schemas/` 7 JSON Schemas Draft 2020-12).
 - `providers/` — Modules fournisseurs optionnels (ex. `providers/aws/`, **jamais chargés par défaut** et jamais obligatoires pour un mandat non-AWS).
 - `profiles/examples/` — Profils d'évaluation **strictement synthétiques** (`synthetic-manual`, `synthetic-agentic`). Tout profil `enterprise-approved` vit exclusivement dans un dépôt privé interne.
-- `scripts/ci/` & `.github/workflows/` — Validations statiques d'hygiène du dépôt (liens, références, syntaxe, secrets, validation individuelle des skills).
-- `src/architect_kernel/` *(palier `MVP-0B+`, non encore implémenté)* — Futur noyau CLI déterministe local (Python 3.12+, hors ligne, sans appel LLM, CLI Contract v1.0).
-- `adapters/` *(palier `MVP-0C+`, non encore implémenté)* — Futurs adaptateurs minces pour **Claude Code** et **GitHub Copilot CLI** (zéro logique métier).
+- `scripts/ci/` & `.github/workflows/` — Validations statiques d'hygiène du dépôt (`ci-static.yml`) et CI TDD du noyau (`ci-kernel.yml`).
+- `src/architect_kernel/` *(actif dès `MVP-0B` / `MVP-1A`)* — Noyau CLI déterministe local (Python 3.12+, hors ligne, sans appel LLM, CLI Contract v1.0, `18/18` cas locaux + moteur EDD `pass@k`/`pass^k`).
+- `adapters/` *(actif dès `MVP-0C`)* — Adaptateurs hôtes minces pour **Claude Code** et **GitHub Copilot CLI** (zéro logique métier dupliquée, retrait `--uninstall` sans perte).
 - `docs/architecture/` — Architecture d'implémentation, ADR (`ADR-001`–`ADR-007`), matrice de revue et feuille de route (`MVP-0A` → `MVP-1`).
 - `docs/design/conception/` — **Archive de conception originale v0.68 en lecture seule (NE JAMAIS MODIFIER).**
 
@@ -34,13 +34,13 @@ En cas de contradiction entre deux références, **citer explicitement les deux 
 5. **Portabilité stricte des skills (`ADR-004`, `R03`) :** dès `A2`, éditer les skills exclusivement dans `framework/skills/<name>/SKILL.md` (sous-ensemble portable `agentskills.io`, < 500 lignes, zéro champ propriétaire) et exécuter `skills-ref validate <skill_dir>` **individuellement par répertoire de compétence**.
 6. **Zéro affaiblissement :** ne jamais affaiblir un contrôle CI, un critère `AC01`–`AC22`, une permission ou une règle de sécurité pour obtenir un résultat vert.
 
-## 4. Vérifications statiques actives (`MVP-0A` Fondation)
+## 4. Vérifications CI actives (`MVP-0A` → `MVP-1A`)
 
 1. **Validation statique du dépôt, profils (`R06`), intégrité du savoir (`R07`) et intégrité `docs/design/conception/` :**
    ```bash
    python3 scripts/ci/validate_repo.py --base-ref main
    ```
-2. **Tests de régression négatifs (`R05`, `R06`, `R07`) :**
+2. **Tests de régression négatifs (`R05`, `R06`, `R07`, `REV-R09`–`REV-R18`) :**
    ```bash
    python3 -m unittest discover -s scripts/ci/tests -v
    ```
@@ -52,8 +52,14 @@ En cas de contradiction entre deux références, **citer explicitement les deux 
    ```bash
    gitleaks detect --source . --config .gitleaks.toml --no-git
    ```
+5. **Suite TDD déterministe du noyau (`MVP-0B` → `MVP-1A`, Couche C2) :**
+   ```bash
+   ruff check src/architect_kernel tests
+   mypy --strict src/architect_kernel tests
+   pytest -v tests
+   ```
 
-> **Distinction obligatoire (`R06`) :** ces contrôles assurent la **validation statique de configuration et d'intégrité du savoir** en CI ; ils ne constituent pas une barrière d'exécution runtime (C3/C4/C5). Les vérifications TDD du noyau métier (`ruff`, `mypy --strict`, `pytest`, `architect-kernel`) seront activées uniquement en **`MVP-0B`** (`B1-01`). Ne jamais prétendre qu'elles sont actives en `MVP-0A`.
+> **Distinction obligatoire (`R06`, `ADR-006`) :** les contrôles 1–4 assurent la validation statique en CI et le contrôle 5 prouve les garanties applicatives déterministes **Couche C2** (`architect-kernel`) sur données synthétiques ; ils **ne remplacent pas** l'isolement OS/sandbox (Couche C4) ni les autorisations d'entreprise (Couche C5, `MVP-1C`).
 
 ## 5. Fichiers sensibles nécessitant une revue humaine renforcée
 

@@ -9,6 +9,12 @@ from collections.abc import Sequence
 from typing import NoReturn
 
 from architect_kernel import CONTRACT_VERSION
+from architect_kernel.cli_m1 import (
+    run_assess_exposure,
+    run_check_lesson,
+    run_check_model,
+    run_edd_grade,
+)
 from architect_kernel.contract import CliResponse, ExitCode, Finding
 from architect_kernel.rules.access import check_access
 from architect_kernel.rules.evaluator import evaluate_workspace
@@ -102,6 +108,35 @@ def _build_parser() -> _ContractArgumentParser:
     rec_mode.add_argument("--inspect", action="store_true")
     rec_mode.add_argument("--quarantine", action="store_true")
 
+    p_model = sub.add_parser(
+        "check-model", help="Versioned model lifecycle & manual fallback check (I06 / AC06)."
+    )
+    p_model.add_argument("--events", required=True, type=pathlib.Path)
+    p_model.add_argument("--as-of", required=True)
+    p_model.add_argument("--no-manual-fallback", action="store_true")
+
+    p_lesson = sub.add_parser(
+        "check-lesson", help="Lesson sharing withdrawal & dependent re-exam check (I12 / AC12)."
+    )
+    p_lesson.add_argument("--registry", required=True, type=pathlib.Path)
+    p_lesson.add_argument("--lesson-id", required=True)
+    p_lesson.add_argument("--target", required=True)
+    p_lesson.add_argument("--as-of", required=True)
+    p_lesson.add_argument("--presented-visa", required=False, default=None)
+
+    p_exp = sub.add_parser(
+        "assess-exposure", help="Late exposure & PB-11/L25/L26 containment check (AC22)."
+    )
+    p_exp.add_argument("--incident", required=True, type=pathlib.Path)
+    p_exp.add_argument("--l26-act", required=False, default=None)
+
+    p_edd = sub.add_parser(
+        "edd-grade", help="Deterministic EDD code graders & pass@k / pass^k (M1-03)."
+    )
+    p_edd.add_argument("--scenarios", required=True, type=pathlib.Path)
+    p_edd.add_argument("--trials", required=True, type=pathlib.Path)
+    p_edd.add_argument("--k", required=False, type=int, default=3)
+
     return parser
 
 
@@ -188,6 +223,24 @@ def execute(argv: Sequence[str]) -> tuple[CliResponse, str, str]:
         resp = handle_handover(ns.workspace, ns.profile, generate=bool(ns.generate))
     elif cmd == "recover":
         resp = recover_workspace(ns.workspace, quarantine=bool(ns.quarantine))
+    elif cmd == "check-model":
+        resp = run_check_model(
+            ns.events,
+            as_of=str(ns.as_of),
+            manual_non_ai_route_available=not bool(ns.no_manual_fallback),
+        )
+    elif cmd == "check-lesson":
+        resp = run_check_lesson(
+            ns.registry,
+            lesson_id=str(ns.lesson_id),
+            target_population=str(ns.target),
+            as_of=str(ns.as_of),
+            presented_visa_ref=ns.presented_visa,
+        )
+    elif cmd == "assess-exposure":
+        resp = run_assess_exposure(ns.incident, l26_resume_act_ref=ns.l26_act)
+    elif cmd == "edd-grade":
+        resp = run_edd_grade(ns.scenarios, ns.trials, k=int(ns.k))
     else:  # pragma: no cover - unreachable due to argparse required subparsers
         resp = CliResponse(
             command="cli",
