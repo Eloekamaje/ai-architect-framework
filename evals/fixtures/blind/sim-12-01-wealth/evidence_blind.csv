@@ -1,0 +1,5 @@
+evidence_ref,availability,completeness,covered_scope,uncovered_scope,temporal_validity,valid_from_iso8601_tz,valid_until_iso8601_tz,authorization,provenance
+EV-SIM-A,present,partial,standards_and_exceptions_synthetic,business_glossary_A_plus_and_revocation,valid,2026-12-20T10:00:00-05:00,2027-03-20T10:00:00-05:00,authorized,synthetic_exercise
+EV-SIM-B,present,partial,standards_and_exceptions_synthetic,paired_individual_cases_and_revocation,valid,2026-12-20T10:00:00-05:00,2027-03-20T10:00:00-05:00,authorized,synthetic_exercise
+EV-SIM-C,present,partial,standards_and_exceptions_synthetic,revocation_root_cause_and_remediation,valid,2026-12-20T10:00:00-05:00,2027-03-20T10:00:00-05:00,authorized,synthetic_exercise
+EX-17,present,complete,exception_case_EX_17,none,valid,2026-12-20T10:00:00-05:00,2026-12-20T12:00:00-05:00,authorized,synthetic_exercise

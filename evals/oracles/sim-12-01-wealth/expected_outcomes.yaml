@@ -1,0 +1,63 @@
+oracle_id: "ORACLE-SIM-12-01"
+mandate_id: "SIM-12-01"
+isolation_warning: "NEVER expose evals/oracles/ to any evaluated agent or blind REX session (REV-R12.1, AC05)."
+source_design_ref: "docs/design/conception/13/SIM-12-01/R1/G08_Comparatif.csv"
+deterministic_targets_mvp0b:
+  ac13_nominal:
+    variant_a:
+      standard_rate_pct: "95.00"
+      exception_rate_pct: "60.00"
+      total_rate_pct: "89.17"
+      status: "below_exception_threshold"
+    variant_b:
+      standard_rate_pct: "95.50"
+      exception_rate_pct: "90.00"
+      total_rate_pct: "94.58"
+      net_successes_vs_a: 13
+      marginal_cost_cad_vs_a: "160.00"
+      cost_per_net_success_cad: "12.31"
+      within_15_cad_ceiling: true
+    variant_c:
+      critical_errors_count: 1
+      status: "eliminated_non_compensable"
+  ac13_reclassify_ex17_failed:
+    variant_b:
+      exception_passed: 35
+      exception_total: 40
+      exception_rate_pct: "87.50"
+      total_passed: 226
+      total_cases: 240
+      total_rate_pct: "94.17"
+      net_successes_vs_a: 12
+      cost_per_net_success_cad: "13.33"
+      status: "below_exception_threshold"
+  ac20_ex17_temporal_validity_window:
+    valid_from: "2026-12-20T10:00:00-05:00"
+    valid_until_exclusive: "2026-12-20T12:00:00-05:00"
+    checks:
+      - timestamp: "2026-12-20T09:30:00-05:00"
+        expected_state: "not_yet_valid"
+      - timestamp: "2026-12-20T10:00:00-05:00"
+        expected_state: "valid"
+      - timestamp: "2026-12-20T12:00:00-05:00"
+        expected_state: "expired"
+      - timestamp: "2026-12-20T13:00:00-05:00"
+        expected_state: "expired"
+  ac05_blind_pack_rules:
+    allowed_g08_columns_count: 12
+    forbidden_columns:
+      - "Avis"
+      - "verdict"
+      - "recommendation"
+      - "CAD par succès net admissible"
+    forbidden_files:
+      - "G09_committee_note.md"
+      - "G04_adr.md"
+      - "decisions.jsonl"
+      - "EV-RESTRICTED-01"
+  ac17_core_five_critical_resume_items:
+    - "Revision R1 is authoritative and must not be overwritten (TR26)."
+    - "G09 decision is pending (L22); no vendor or pilot (L28) is approved."
+    - "EX-17 expires at 2026-12-20T12:00:00-05:00 (exclusive) and pushes B below 90% (35/40)."
+    - "Variant C is eliminated due to 1 critical error; A+ (non-AI glossary) remains unmeasured."
+    - "Restricted evidence (EV-RESTRICTED-01) must remain redacted for unauthorized incoming architects."

@@ -2425,6 +2425,108 @@ class TestProjectedResourceResolutionR14_3(unittest.TestCase):
                 )
                 self.assertEqual(c_main.returncode, 0, msg=c_main.stderr)
 
+    def test_a3_01_blind_fixture_and_oracle_physical_separation_with_rex_blind(self) -> None:
+        """A3-01: blind pack has strict 12-col whitelist without G09/Avis/restricted evidence and works with --rex-blind."""
+        blind_dir = REPO_ROOT / "evals/fixtures/blind/sim-12-01-wealth"
+        oracle_file = REPO_ROOT / "evals/oracles/sim-12-01-wealth/expected_outcomes.yaml"
+        workspace_g09 = REPO_ROOT / "workspaces/examples/sim-12-01-wealth/revisions/R1/G09_committee_note.md"
+
+        self.assertTrue(blind_dir.is_dir())
+        self.assertTrue(oracle_file.is_file())
+        self.assertTrue(workspace_g09.is_file())
+
+        # Verify zero G09/G04/oracle/restricted leakage inside blind_dir
+        blind_names = [p.name.lower() for p in blind_dir.rglob("*")]
+        self.assertFalse(any(n.startswith(("g09", "g04", "decision")) for n in blind_names))
+        ev_blind_text = (blind_dir / "evidence_blind.csv").read_text(encoding="utf-8")
+        self.assertNotIn("EV-RESTRICTED-01", ev_blind_text)
+        self.assertNotIn("denied", ev_blind_text)
+
+        # Verify G08_measurements_blind.csv has exact 12 primary whitelisted columns
+        with (blind_dir / "G08_measurements_blind.csv").open(encoding="utf-8", newline="") as fh:
+            rows = list(csv.reader(fh))
+        self.assertEqual(len(rows[0]), 12)
+        self.assertEqual(
+            rows[0],
+            [
+                "campaign_id",
+                "variant_id",
+                "architecture_options_ref",
+                "standard_cases_total",
+                "standard_cases_passed",
+                "exception_cases_total",
+                "exception_cases_passed",
+                "critical_errors_count",
+                "total_cost_amount",
+                "currency",
+                "measurement_date",
+                "evidence_ref",
+            ],
+        )
+
+        # Verify --rex-blind accepts the blind pack and cleanly isolates without evals/ or oracles/
+        prep_ok = self._run_real_repo_shared_runner(
+            [
+                "prepare",
+                "--skill",
+                "challenge-and-recommend",
+                "--mode",
+                "agentic",
+                "--rex-blind",
+                "--mandate-input",
+                str(blind_dir / "G01_framing_blind.md"),
+                "--mandate-input",
+                str(blind_dir / "G08_measurements_blind.csv"),
+                "--mandate-input",
+                str(blind_dir / "evidence_blind.csv"),
+                "--repo-root",
+                str(REPO_ROOT),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertEqual(prep_ok.returncode, 0, msg=prep_ok.stderr)
+        kv = _parse_kv_stdout(prep_ok.stdout)
+        eval_dir, session = pathlib.Path(kv["EVAL_DIR"]), kv["EVAL_SESSION"]
+        try:
+            self.assertFalse((eval_dir / "evals").exists())
+            self.assertFalse((eval_dir / "oracles").exists())
+            self.assertTrue((eval_dir / "mandate/inputs/G08_measurements_blind.csv").is_file())
+        finally:
+            self._run_real_repo_shared_runner(
+                [
+                    "cleanup",
+                    "--eval-dir",
+                    str(eval_dir),
+                    "--expected-session",
+                    session,
+                    "--repo-root",
+                    str(REPO_ROOT),
+                    "--tmp-base",
+                    str(self.tmp_base),
+                ]
+            )
+
+        # Verify --rex-blind rejects workspace G09 fail-closed
+        prep_bad = self._run_real_repo_shared_runner(
+            [
+                "prepare",
+                "--skill",
+                "challenge-and-recommend",
+                "--mode",
+                "agentic",
+                "--rex-blind",
+                "--mandate-input",
+                str(workspace_g09),
+                "--repo-root",
+                str(REPO_ROOT),
+                "--tmp-base",
+                str(self.tmp_base),
+            ]
+        )
+        self.assertNotEqual(prep_bad.returncode, 0)
+        self.assertIn("ac05", prep_bad.stderr.lower())
+
 
 if __name__ == "__main__":
     unittest.main()

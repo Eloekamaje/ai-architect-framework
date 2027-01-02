@@ -1,0 +1,14 @@
+mandate_id: "SIM-12-01"
+title: "Assistant de recherche d'exceptions en gestion de patrimoine (exercice synthétique)"
+domain: "wealth_management"
+profile_id: "synthetic-manual"
+information_classification: "synthetic_internal_exercise"
+current_revision_id: "R1"
+state_version: 1
+method_version: "0.5.0-alpha.1"
+owner_authority_5l: "L01"
+review_authority_5l: "L22"
+provider_target: "none"
+aws_pack_loaded: false
+synthetic_only: true
+source_design_ref: "docs/design/conception/13/SIM-12-01/R1/"

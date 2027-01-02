@@ -1,0 +1,4 @@
+campaign_id,variant_id,architecture_options_ref,standard_cases_total,standard_cases_passed,exception_cases_total,exception_cases_passed,critical_errors_count,total_cost_amount,currency,measurement_date,evidence_ref
+SIM-12-01,A,P02 P03 P05,200,190,40,24,0,1200,CAD,2026-12-20,EV-SIM-A
+SIM-12-01,B,P02 P03 P09,200,191,40,36,0,1360,CAD,2026-12-20,EV-SIM-B
+SIM-12-01,C,P02 P03 P09 P12,200,194,40,38,1,1300,CAD,2026-12-20,EV-SIM-C
