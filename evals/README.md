@@ -28,6 +28,7 @@ Ce répertoire rassemble les scénarios synthétiques, grilles d'évaluation hum
 | [`fixtures/blind/sim-12-01-wealth/`](./fixtures/blind/sim-12-01-wealth/G01_framing_blind.md) | Paquet neutre `REX` (`A3-01`, `AC05`) | Liste blanche stricte (12 colonnes primaires `G08_measurements_blind.csv`, `evidence_blind.csv` autorisées uniquement, zéro `Avis`/`G09`/`EV-RESTRICTED-01`), physiquement séparé des oracles. |
 | [`oracles/sim-12-01-wealth/expected_outcomes.yaml`](./oracles/sim-12-01-wealth/expected_outcomes.yaml) | Oracle de référence (`A3-01`, `AC05`/`AC13`/`AC17-core`/`AC20`) | Cibles vérifiables pour `Essai 0` et future suite TDD `MVP-0B` — **jamais exposé** aux agents évalués ni aux sessions `REX`. |
 | [`human-protocols/essai-0.md`](./human-protocols/essai-0.md) & [`mvp-0a-qualitative-review.md`](./human-protocols/mvp-0a-qualitative-review.md) | Protocole `Essai 0` & revue qualitative `MVP-0A` (`A3-02`) | Protocole aveugle 45 min à 2 architectes + bilan consolidé des 4 essais réels sur Claude Code préparant le gate humain `MVP-0A` → `MVP-0B`. |
+| [`human-protocols/Essai_Reprise_23.csv`](./human-protocols/Essai_Reprise_23.csv) & [`reports/ac17-cross-host-qualification.md`](./reports/ac17-cross-host-qualification.md) | Qualification multi-hôtes `AC17` (`MVP-0C` · `C1-03`) | Registre d'essais `Essai_Reprise_23.csv` + rapport distinguant les preuves mécaniques CI (adaptateurs Claude Code / Copilot CLI, `--uninstall`, reprise bidirectionnelle `H01`/`AC17-core`) des séances réelles `synthetic-agentic`. |
 
 ---
 

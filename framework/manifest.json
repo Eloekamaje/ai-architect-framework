@@ -1,8 +1,8 @@
 {
   "manifest_version": "1.0",
   "framework_id": "ai-architect-framework",
-  "method_version": "0.7.0-alpha.1",
-  "increment": "MVP-0B-complete",
+  "method_version": "0.8.0-alpha.1",
+  "increment": "MVP-0C-adapters-and-ac17",
   "design_baseline": "docs/design/conception/ (v0.68, read-only)",
   "last_reviewed": "2026-12-31",
   "provider_neutral": true,
@@ -152,12 +152,30 @@
       "activation_condition": "Uniquement si le mandat declare explicitement une cible ou option AWS (reserve F10 active)."
     }
   ],
+  "host_adapters": [
+    {
+      "adapter_id": "claude-code",
+      "skills_root": ".claude/skills",
+      "install_script": "adapters/claude-code/install.sh",
+      "recommended_config": "adapters/claude-code/settings.recommended.json",
+      "limitations_doc": "adapters/claude-code/LIMITATIONS.md",
+      "business_logic_duplicated": false
+    },
+    {
+      "adapter_id": "copilot-cli",
+      "skills_roots_supported": [".agents/skills", ".github/skills"],
+      "install_script": "adapters/copilot-cli/install.sh",
+      "recommended_config": "adapters/copilot-cli/cli-profile.recommended.json",
+      "limitations_doc": "adapters/copilot-cli/LIMITATIONS.md",
+      "business_logic_duplicated": false
+    }
+  ],
   "pending_increments": {
     "mvp0a_a2_skills_status": "4/4 competences MVP-0A implementees (frame-mandate, compare-options, challenge-and-recommend, handover-and-resume)",
     "mvp0a_a3_status": "A3-01 livre (sim-12-01-wealth + separation physique blind/oracles) ; A3-02 pret pour signature humaine Essai 0",
     "mvp0b_b1_status": "B1-01/B1-02/B1-03 livres (pyproject.toml, 7 JSON Schemas Draft 2020-12, CLI Contract v1.0 + tests boite noire)",
     "mvp0b_b2_status": "B2-01..B2-04 livres (evaluate Decimal AC13/MC-01, check-access 5D AC03/04/08/20/17-core, prepare-blind-pack & check-neutrality AC05, decisions AC09 & audit I10/AC10)",
     "mvp0b_b3_status": "B3-01/B3-02 livres (propose-revision HEAD.json/TR26/AC01, validate SHA-256, recover, handover, 4 SKILL.md connectes au CLI Contract v1.0 & E2E MVP-0B)",
-    "host_adapters": "Prevu en MVP-0C (C1-01..C1-03)"
+    "mvp0c_c1_status": "C1-01/C1-02/C1-03 livres (adaptateurs minces claude-code & copilot-cli, retrait sans perte, contrat bidirectionnel AC17 en CI ; essais live synthetic-agentic prets dans Essai_Reprise_23.csv)"
   }
 }
