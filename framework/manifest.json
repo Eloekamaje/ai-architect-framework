@@ -1,8 +1,8 @@
 {
   "manifest_version": "1.0",
   "framework_id": "ai-architect-framework",
-  "method_version": "0.9.0-alpha.1",
-  "increment": "MVP-1A-M1-01-18of18-local-cases",
+  "method_version": "0.10.0-alpha.1",
+  "increment": "MVP-1A-M1-02-playbooks-templates-skills",
   "design_baseline": "docs/design/conception/ (v0.68, read-only)",
   "last_reviewed": "2026-12-31",
   "provider_neutral": true,
@@ -51,6 +51,12 @@
       "version": "0.1.0",
       "source_design": ["7F"],
       "path": "framework/catalogs/knowledge-governance.yaml"
+    },
+    "skills_index": {
+      "version": "1.0.0",
+      "source_design": ["15"],
+      "path": "framework/catalogs/skills-index.yaml",
+      "item_count": 12
     }
   },
   "policies": {
@@ -61,14 +67,46 @@
       "expert_discovery": "framework/policies/expert-discovery-policy.md"
     }
   },
+  "playbooks": {
+    "version": "1.0.0",
+    "source_design": ["03_Playbooks"],
+    "readme": "framework/playbooks/README.md",
+    "item_count": 14,
+    "items": {
+      "PB-01": "framework/playbooks/PB-01.md",
+      "PB-02": "framework/playbooks/PB-02.md",
+      "PB-03": "framework/playbooks/PB-03.md",
+      "PB-04": "framework/playbooks/PB-04.md",
+      "PB-05": "framework/playbooks/PB-05.md",
+      "PB-06": "framework/playbooks/PB-06.md",
+      "PB-07": "framework/playbooks/PB-07.md",
+      "PB-08": "framework/playbooks/PB-08.md",
+      "PB-09": "framework/playbooks/PB-09.md",
+      "PB-10": "framework/playbooks/PB-10.md",
+      "PB-11": "framework/playbooks/PB-11.md",
+      "PB-12": "framework/playbooks/PB-12.md",
+      "PB-13": "framework/playbooks/PB-13.md",
+      "PB-14": "framework/playbooks/PB-14.md"
+    }
+  },
   "templates": {
-    "version": "1.1.0",
+    "version": "2.0.0",
     "source_design": ["7E", "13", "ADR-002", "06-agent-and-skill-implementation-strategy"],
     "readme": "framework/templates/README.md",
     "items": {
       "G01": "framework/templates/G01_framing.md",
+      "G02": "framework/templates/G02_solution.md",
+      "G03": "framework/templates/G03_reference.md",
+      "G04": "framework/templates/G04_adr.md",
+      "G05": "framework/templates/G05_views.md",
+      "G06": "framework/templates/G06_risks.md",
+      "G07": "framework/templates/G07_evaluation.md",
       "G08": "framework/templates/G08_comparison.csv",
       "G09": "framework/templates/G09_committee_note.md",
+      "G10": "framework/templates/G10_trajectory.md",
+      "G11": "framework/templates/G11_rfc.md",
+      "G12": "framework/templates/G12_autonomy.md",
+      "G13": "framework/templates/G13_followup.md",
       "H01": "framework/templates/H01_handover.md"
     }
   },
@@ -141,6 +179,20 @@
         "assets": [
           "framework/skills/handover-and-resume/assets/resume-verification-skeleton.md"
         ]
+      },
+      {
+        "name": "trace-system-flows",
+        "skill_ids": ["SKL-04"],
+        "path": "framework/skills/trace-system-flows/SKILL.md",
+        "references": [],
+        "assets": []
+      },
+      {
+        "name": "scope-investigation",
+        "skill_ids": ["SKL-06"],
+        "path": "framework/skills/scope-investigation/SKILL.md",
+        "references": [],
+        "assets": []
       }
     ]
   },
@@ -177,6 +229,7 @@
     "mvp0b_b2_status": "B2-01..B2-04 livres (evaluate Decimal AC13/MC-01, check-access 5D AC03/04/08/20/17-core, prepare-blind-pack & check-neutrality AC05, decisions AC09 & audit I10/AC10)",
     "mvp0b_b3_status": "B3-01/B3-02 livres (propose-revision HEAD.json/TR26/AC01, validate SHA-256, recover, handover, 4 SKILL.md connectes au CLI Contract v1.0 & E2E MVP-0B)",
     "mvp0c_c1_status": "C1-01/C1-02/C1-03 livres (adaptateurs minces claude-code & copilot-cli, retrait sans perte, contrat bidirectionnel AC17 en CI ; essai reel Claude Code verifie ZERO_LEAK)",
-    "mvp1a_m1_01_status": "M1-01 livre (18/18 cas locaux AC01..AC14, AC19..AC22 : machine a etats TR07..TR22, modele I06/AC06, lecons I12/AC12, exposition tardive PB-11/L25/L26 AC22, couplage evaluate --as-of)"
+    "mvp1a_m1_01_status": "M1-01 livre (18/18 cas locaux AC01..AC14, AC19..AC22 : machine a etats TR07..TR22, modele I06/AC06, lecons I12/AC12, exposition tardive PB-11/L25/L26 AC22, couplage evaluate --as-of)",
+    "mvp1a_m1_02_status": "M1-02 livre (14 playbooks PB-01..PB-14 neutres fournisseur, 14 gabarits G01..G13 + H01, 6 Agent Skills couvrant 12/12 SKL-01..SKL-12 et T01..T17 + X01)"
   }
 }
