@@ -2,9 +2,10 @@
 # Single testable source of truth for isolated MVP-0A skill evaluation (REV-R12 / REV-R12.1).
 #
 # Supports single-skill evaluation (`--skill frame-mandate`, `--skill compare-options`,
-# `--skill challenge-and-recommend`) and continuity evaluation (repeatable `--skill`), using
-# fail-closed preparation, verification, launch and safe cleanup of a unique temporary
-# workspace outside the main Git repository (plus `--rex-blind` AC05 input guard).
+# `--skill challenge-and-recommend`, `--skill handover-and-resume`) and continuity
+# evaluation (repeatable `--skill`), using fail-closed preparation, verification, launch
+# and safe cleanup of a unique temporary workspace outside the main Git repository (plus
+# `--rex-blind` AC05 input guard).
 #
 # Security layer honesty (ADR-006):
 # - Layer C1: SKILL.md / prompts provide methodological guidance only (no technical boundary).
@@ -51,7 +52,7 @@ Subcommands:
   cleanup   Safely delete ONLY a verified temporary workspace created by this script.
 
 Options:
-  --skill <frame-mandate|compare-options|challenge-and-recommend>
+  --skill <frame-mandate|compare-options|challenge-and-recommend|handover-and-resume>
                                      Authorized MVP-0A skill to install (repeatable for continuity;
                                      default: frame-mandate).
   --mode <manual|agentic>            Evaluation mode (default: agentic).
@@ -103,11 +104,11 @@ generate_session_id() {
 validate_skill_name() {
   local skill="$1"
   case "$skill" in
-    frame-mandate|compare-options|challenge-and-recommend)
+    frame-mandate|compare-options|challenge-and-recommend|handover-and-resume)
       return 0
       ;;
     *)
-      die "Compétence non autorisée ou hors périmètre MVP-0A : '${skill}' (autorisées : frame-mandate, compare-options, challenge-and-recommend)."
+      die "Compétence non autorisée ou hors périmètre MVP-0A : '${skill}' (autorisées : frame-mandate, compare-options, challenge-and-recommend, handover-and-resume)."
       ;;
   esac
 }
@@ -160,9 +161,9 @@ is_valid_dir_basename() {
   local base_name="$1"
   local expected_mode="${2:-}"
   if [ -n "$expected_mode" ]; then
-    [[ "$base_name" =~ ^eval-(frame-mandate|compare-options|challenge-and-recommend|continuity)-${expected_mode}-.+ ]]
+    [[ "$base_name" =~ ^eval-(frame-mandate|compare-options|challenge-and-recommend|handover-and-resume|continuity)-${expected_mode}-.+ ]]
   else
-    [[ "$base_name" =~ ^eval-(frame-mandate|compare-options|challenge-and-recommend|continuity)-(manual|agentic)-.+ ]]
+    [[ "$base_name" =~ ^eval-(frame-mandate|compare-options|challenge-and-recommend|handover-and-resume|continuity)-(manual|agentic)-.+ ]]
   fi
 }
 
@@ -519,6 +520,15 @@ verify_workspace() {
           mandatory_files+=("${eval_dir_real}/mandate/revisions/R1/G09_committee_note.md")
         fi
       fi
+    elif [ "$sk" = "handover-and-resume" ]; then
+      mandatory_files+=(
+        "${skill_root}/handover-and-resume/references/resume-rights-and-expiry-checklist.md"
+        "${skill_root}/handover-and-resume/references/incident-containment-and-lessons-routing.md"
+        "${skill_root}/handover-and-resume/assets/resume-verification-skeleton.md"
+      )
+      if [ "$mode" = "manual" ]; then
+        mandatory_files+=("${eval_dir_real}/mandate/revisions/R1/H01_handover.md")
+      fi
     fi
   done
 
@@ -734,6 +744,11 @@ prepare_workspace() {
             "${eval_dir}/mandate/revisions/R1/G09_committee_note.md" \
             "mandate/revisions/R1/G09_committee_note.md"
         fi
+      elif [ "$sk" = "handover-and-resume" ]; then
+        copy_whitelisted_file \
+          "${eval_dir}/framework/templates/H01_handover.md" \
+          "${eval_dir}/mandate/revisions/R1/H01_handover.md" \
+          "mandate/revisions/R1/H01_handover.md"
       fi
     done
   fi
