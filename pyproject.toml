@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "architect-kernel"
+version = "0.1.0"
+description = "Minimal deterministic local validation kernel for the AI Architect Framework (CLI Contract v1.0, ADR-007)."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Proprietary" }
+# ADR-007: strictly capped at 2 mature runtime dependencies (> 7 days old).
+dependencies = [
+  "PyYAML==6.0.3",
+  "jsonschema==4.25.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3,<10.0",
+  "ruff>=0.8,<1.0",
+  "mypy>=1.13,<3.0",
+  "types-PyYAML>=6.0.12",
+  "types-jsonschema>=4.23.0",
+]
+
+[project.scripts]
+architect-kernel = "architect_kernel.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true
+mypy_path = "src"
+files = ["src/architect_kernel", "tests"]

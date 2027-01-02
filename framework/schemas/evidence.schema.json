@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-architect-framework.local/schemas/evidence.schema.json",
+  "title": "Five-Dimensional Evidence State Record (ADR-002 · AC04 · AC08 · AC20)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidence_ref",
+    "availability",
+    "completeness",
+    "temporal_validity",
+    "authorization",
+    "provenance"
+  ],
+  "properties": {
+    "evidence_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,63}$"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1
+    },
+    "availability": {
+      "type": "string",
+      "enum": ["present", "absent", "source_unavailable"]
+    },
+    "completeness": {
+      "type": "string",
+      "enum": ["complete", "partial", "unknown"]
+    },
+    "covered_scope": {
+      "type": ["string", "null"]
+    },
+    "uncovered_scope": {
+      "type": ["string", "null"]
+    },
+    "temporal_validity": {
+      "type": "string",
+      "enum": ["valid", "expired", "not_yet_valid", "unbounded", "unknown"]
+    },
+    "validity_interval": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["start", "end", "start_inclusive", "end_inclusive"],
+      "properties": {
+        "start": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "start_inclusive": {
+          "type": "boolean"
+        },
+        "end_inclusive": {
+          "type": "boolean"
+        }
+      }
+    },
+    "authorization": {
+      "type": "string",
+      "enum": ["authorized", "denied", "revoked", "unverified"]
+    },
+    "redact_existence_for_unauthorized": {
+      "type": "boolean",
+      "default": false
+    },
+    "provenance": {
+      "type": "string",
+      "enum": [
+        "primary_original",
+        "secondary_extract",
+        "reconstructed_draft",
+        "synthetic_exercise"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "completeness": { "const": "partial" }
+        },
+        "required": ["completeness"]
+      },
+      "then": {
+        "required": ["covered_scope", "uncovered_scope"],
+        "properties": {
+          "covered_scope": {
+            "type": "string",
+            "minLength": 1,
+            "not": { "enum": ["none", "—", "-"] }
+          },
+          "uncovered_scope": {
+            "type": "string",
+            "minLength": 1,
+            "not": { "enum": ["none", "—", "-"] }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "temporal_validity": {
+            "enum": ["valid", "expired", "not_yet_valid"]
+          }
+        },
+        "required": ["temporal_validity"]
+      },
+      "then": {
+        "required": ["validity_interval"],
+        "properties": {
+          "validity_interval": { "type": "object" }
+        }
+      }
+    }
+  ]
+}

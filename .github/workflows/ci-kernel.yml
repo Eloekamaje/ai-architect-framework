@@ -1,0 +1,35 @@
+name: Deterministic Kernel TDD & Contract CI (MVP-0B)
+
+on:
+  pull_request:
+    branches: [main, "feat/**", "docs/**"]
+  push:
+    branches: [main, "feat/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  kernel-tdd-and-contract:
+    name: Kernel TDD, Ruff, Mypy --strict & CLI Contract v1.0 (synthetic-manual)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install architect-kernel and dev toolchain
+        run: python3 -m pip install --no-cache-dir -e ".[dev]"
+
+      - name: Lint with ruff
+        run: ruff check src/architect_kernel tests
+
+      - name: Static type check with mypy --strict
+        run: mypy --strict src/architect_kernel tests
+
+      - name: Run schema, unit and black-box CLI Contract v1.0 tests
+        run: pytest -v tests

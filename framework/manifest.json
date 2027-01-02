@@ -1,8 +1,8 @@
 {
   "manifest_version": "1.0",
   "framework_id": "ai-architect-framework",
-  "method_version": "0.5.0-alpha.1",
-  "increment": "MVP-0A-A3-ready",
+  "method_version": "0.6.0-alpha.1",
+  "increment": "MVP-0B-B1",
   "design_baseline": "docs/design/conception/ (v0.68, read-only)",
   "last_reviewed": "2026-12-31",
   "provider_neutral": true,
@@ -72,6 +72,21 @@
       "H01": "framework/templates/H01_handover.md"
     }
   },
+  "schemas": {
+    "version": "1.0.0",
+    "draft": "https://json-schema.org/draft/2020-12/schema",
+    "source_design": ["16B", "ADR-002", "ADR-007"],
+    "readme": "framework/schemas/README.md",
+    "items": {
+      "mandate": "framework/schemas/mandate.schema.json",
+      "head": "framework/schemas/head.schema.json",
+      "revision_manifest": "framework/schemas/revision_manifest.schema.json",
+      "evidence": "framework/schemas/evidence.schema.json",
+      "decision": "framework/schemas/decision.schema.json",
+      "profile": "framework/schemas/profile.schema.json",
+      "cli_response_v1": "framework/schemas/cli_response_v1.schema.json"
+    }
+  },
   "skills": {
     "version": "0.5.0-alpha.1",
     "standard": "agentskills.io (portable subset per ADR-004)",
@@ -139,9 +154,9 @@
   ],
   "pending_increments": {
     "mvp0a_a2_skills_status": "4/4 competences MVP-0A implementees (frame-mandate, compare-options, challenge-and-recommend, handover-and-resume)",
-    "mvp0a_a3_status": "A3-01 livre (sim-12-01-wealth + separation physique blind/oracles) ; A3-02 pret pour signature humaine Essai 0 / Gate MVP-0B",
-    "schemas": "Prevu en MVP-0B (B1-02)",
-    "deterministic_kernel": "Prevu en MVP-0B (B1-03..B3-02)",
+    "mvp0a_a3_status": "A3-01 livre (sim-12-01-wealth + separation physique blind/oracles) ; A3-02 pret pour signature humaine Essai 0",
+    "mvp0b_b1_status": "B1-01/B1-02/B1-03 livres (pyproject.toml, 7 JSON Schemas Draft 2020-12, CLI Contract v1.0 + tests boite noire)",
+    "deterministic_kernel_rules": "Prevu en MVP-0B (B2-01..B3-02)",
     "host_adapters": "Prevu en MVP-0C (C1-01..C1-03)"
   }
 }
