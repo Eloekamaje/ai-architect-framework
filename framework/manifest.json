@@ -1,8 +1,8 @@
 {
   "manifest_version": "1.0",
   "framework_id": "ai-architect-framework",
-  "method_version": "0.8.0-alpha.1",
-  "increment": "MVP-0C-adapters-and-ac17",
+  "method_version": "0.9.0-alpha.1",
+  "increment": "MVP-1A-M1-01-18of18-local-cases",
   "design_baseline": "docs/design/conception/ (v0.68, read-only)",
   "last_reviewed": "2026-12-31",
   "provider_neutral": true,
@@ -176,6 +176,7 @@
     "mvp0b_b1_status": "B1-01/B1-02/B1-03 livres (pyproject.toml, 7 JSON Schemas Draft 2020-12, CLI Contract v1.0 + tests boite noire)",
     "mvp0b_b2_status": "B2-01..B2-04 livres (evaluate Decimal AC13/MC-01, check-access 5D AC03/04/08/20/17-core, prepare-blind-pack & check-neutrality AC05, decisions AC09 & audit I10/AC10)",
     "mvp0b_b3_status": "B3-01/B3-02 livres (propose-revision HEAD.json/TR26/AC01, validate SHA-256, recover, handover, 4 SKILL.md connectes au CLI Contract v1.0 & E2E MVP-0B)",
-    "mvp0c_c1_status": "C1-01/C1-02/C1-03 livres (adaptateurs minces claude-code & copilot-cli, retrait sans perte, contrat bidirectionnel AC17 en CI ; essais live synthetic-agentic prets dans Essai_Reprise_23.csv)"
+    "mvp0c_c1_status": "C1-01/C1-02/C1-03 livres (adaptateurs minces claude-code & copilot-cli, retrait sans perte, contrat bidirectionnel AC17 en CI ; essai reel Claude Code verifie ZERO_LEAK)",
+    "mvp1a_m1_01_status": "M1-01 livre (18/18 cas locaux AC01..AC14, AC19..AC22 : machine a etats TR07..TR22, modele I06/AC06, lecons I12/AC12, exposition tardive PB-11/L25/L26 AC22, couplage evaluate --as-of)"
   }
 }

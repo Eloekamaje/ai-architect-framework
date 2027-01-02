@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import pathlib
+import re
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any
@@ -149,11 +150,15 @@ def evaluate_workspace(
             ],
         )
 
-    # Check evidence expiry when --as-of is provided
+    # Check evidence expiry when --as-of is provided (never expose redacted unauthorized refs)
     expired_refs: set[str] = set()
     ev_csv = workspace / "revisions" / active_rev / "evidence.csv"
     if as_of_dt is not None and ev_csv.is_file():
         for rec in load_evidence_csv_as_records(ev_csv):
+            auth = str(rec.get("authorization") or "")
+            redacted = bool(rec.get("redact_existence_for_unauthorized", False))
+            if auth in {"denied", "revoked"} and redacted:
+                continue
             interval = rec.get("validity_interval")
             if isinstance(interval, dict) and interval.get("start") and interval.get("end"):
                 start_dt = parse_strict_iso8601_tz(str(interval["start"]))
@@ -353,19 +358,30 @@ def evaluate_workspace(
                 cost_per_net = str(_q2(delta_cost / Decimal(net_successes)))
 
         # Determine variant factual status (never compensate a critical error)
+        notes_neutral = (row.get("notes_neutral") or "").strip()
+        matched_expired = sorted(
+            ref
+            for ref in expired_refs
+            if (ev_ref and ev_ref == ref)
+            or (notes_neutral and re.search(rf"\b{re.escape(ref)}\b", notes_neutral) is not None)
+        )
         status = "admissible"
-        if ev_ref and ev_ref in expired_refs:
+        if matched_expired:
             status = "expired_evidence"
             has_blocking = True
-            findings.append(
-                Finding(
-                    code="EV_TEMPORAL_EXPIRED",
-                    severity="blocking",
-                    contract_ref="AC20/AC13",
-                    artifact_ref=f"variant:{vid}:{ev_ref}",
-                    message=f"Evidence {ev_ref} for variant {vid} is expired at {as_of}.",
+            for exp_ref in matched_expired:
+                findings.append(
+                    Finding(
+                        code="EV_TEMPORAL_EXPIRED",
+                        severity="blocking",
+                        contract_ref="AC20/AC13",
+                        artifact_ref=f"variant:{vid}:{exp_ref}",
+                        message=(
+                            f"Evidence {exp_ref} referenced by variant {vid} "
+                            f"is expired at {as_of}."
+                        ),
+                    )
                 )
-            )
         elif crit_errs > cfg.max_critical_errors:
             status = "eliminated_non_compensable"
             findings.append(
