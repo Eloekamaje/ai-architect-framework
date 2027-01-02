@@ -9,8 +9,6 @@ import shutil
 import subprocess
 import sys
 
-import pytest
-
 from architect_kernel.contract import ExitCode
 from architect_kernel.schemas import validate_against_schema
 
@@ -201,43 +199,16 @@ def test_check_access_rejects_timezone_less_as_of_timestamp_with_exit_2() -> Non
     )
 
 
-@pytest.mark.parametrize(
-    ("subcommand", "extra_args"),
-    [
-        (
-            "propose-revision",
-            [
-                "--workspace",
-                "workspaces/examples/sim-12-01-wealth",
-                "--parent",
-                "R1",
-                "--expected-state-version",
-                "1",
-                "--input",
-                "/tmp/unused-stage",
-            ],
-        ),
-        (
-            "handover",
-            [
-                "--workspace",
-                "workspaces/examples/sim-12-01-wealth",
-                "--profile",
-                "profiles/examples/synthetic-manual/profile.yaml",
-                "--verify",
-            ],
-        ),
-        ("recover", ["--workspace", "workspaces/examples/sim-12-01-wealth", "--inspect"]),
-    ],
-)
-def test_remaining_b3_subcommands_are_registered_and_emit_valid_envelope(
-    subcommand: str, extra_args: list[str]
-) -> None:
-    proc = _run_cli("--format", "json", subcommand, *extra_args)
-    assert proc.returncode == int(ExitCode.USAGE_OR_SCHEMA_ERROR)
-    payload = _assert_valid_json_envelope(proc)
-    assert payload["command"] == subcommand
-    assert any(
-        f["code"] == "SUBCOMMAND_DEFERRED_TO_B3"
-        for f in payload["findings"]  # type: ignore[attr-defined]
+def test_recover_inspect_on_clean_workspace_exits_0_with_valid_envelope() -> None:
+    proc = _run_cli(
+        "--format",
+        "json",
+        "recover",
+        "--workspace",
+        "workspaces/examples/sim-12-01-wealth",
+        "--inspect",
     )
+    assert proc.returncode == int(ExitCode.OK), proc.stderr
+    payload = _assert_valid_json_envelope(proc)
+    assert payload["command"] == "recover"
+    assert payload["status"] == "ok"

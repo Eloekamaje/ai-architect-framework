@@ -1,8 +1,8 @@
 {
   "manifest_version": "1.0",
   "framework_id": "ai-architect-framework",
-  "method_version": "0.6.0-alpha.1",
-  "increment": "MVP-0B-B2",
+  "method_version": "0.7.0-alpha.1",
+  "increment": "MVP-0B-complete",
   "design_baseline": "docs/design/conception/ (v0.68, read-only)",
   "last_reviewed": "2026-12-31",
   "provider_neutral": true,
@@ -157,7 +157,7 @@
     "mvp0a_a3_status": "A3-01 livre (sim-12-01-wealth + separation physique blind/oracles) ; A3-02 pret pour signature humaine Essai 0",
     "mvp0b_b1_status": "B1-01/B1-02/B1-03 livres (pyproject.toml, 7 JSON Schemas Draft 2020-12, CLI Contract v1.0 + tests boite noire)",
     "mvp0b_b2_status": "B2-01..B2-04 livres (evaluate Decimal AC13/MC-01, check-access 5D AC03/04/08/20/17-core, prepare-blind-pack & check-neutrality AC05, decisions AC09 & audit I10/AC10)",
-    "deterministic_kernel_transactions": "Prevu en MVP-0B (B3-01, B3-02)",
+    "mvp0b_b3_status": "B3-01/B3-02 livres (propose-revision HEAD.json/TR26/AC01, validate SHA-256, recover, handover, 4 SKILL.md connectes au CLI Contract v1.0 & E2E MVP-0B)",
     "host_adapters": "Prevu en MVP-0C (C1-01..C1-03)"
   }
 }
